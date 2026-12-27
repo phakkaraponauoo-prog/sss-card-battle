@@ -410,7 +410,7 @@
     $('pack-center').addEventListener('click', () => openSummonSheet(pack.id, packQty));
 
     $('qty-minus').addEventListener('click', () => { if (packQty > 1) { packQty--; renderPacks(); } });
-    $('qty-plus').addEventListener('click', () => { if (packQty < 5) { packQty++; renderPacks(); } });
+    $('qty-plus').addEventListener('click', () => { if (packQty < 10) { packQty++; renderPacks(); } });
     $('btn-buy-pack').addEventListener('click', () => openSummonSheet(pack.id, packQty));
 
     const og = $('odds-grid');
@@ -537,11 +537,11 @@
                 <img src="${pack.cover || 'assets/shadow_back.png'}" alt="" />
               </div>
               <div>
-                <div style="font-weight:900;font-size:13px;color:#ffffff">GOD PACK</div>
-                <div style="font-size:11px;color:#a1a1aa">เปิด 5 ซองรวด ลุ้นระดับ S / SS</div>
+                <div style="font-weight:900;font-size:13px;color:#ffffff">GOD PACK • X10</div>
+                <div style="font-size:11px;color:#a1a1aa">เปิด 10 ซองรวด • ${fmt(pack.price * 10)} เหรียญ</div>
               </div>
             </div>
-            <button class="godpack-btn${qty === 5 ? ' active' : ''}" id="sum-x5">${qty === 5 ? 'ใช้แล้ว' : 'เปิด X5'}</button>
+            <button class="godpack-btn${qty === 10 ? ' active' : ''}" id="sum-x10">${qty === 10 ? 'ใช้แล้ว' : 'เปิด X10'}</button>
           </div>
 
           <div class="godpack-banner demi">
@@ -551,11 +551,11 @@
                 <img src="${pack.cover || 'assets/shadow_back.png'}" alt="" />
               </div>
               <div>
-                <div style="font-weight:900;font-size:13px;color:#e2e8f0">DEMI GOD PACK</div>
-                <div style="font-size:11px;color:#cbd5e1">เปิด 3 ซองรวด คุ้มค่าไวทันใจ</div>
+                <div style="font-weight:900;font-size:13px;color:#e2e8f0">DEMI GOD PACK • X5</div>
+                <div style="font-size:11px;color:#cbd5e1">เปิด 5 ซองรวด • ${fmt(pack.price * 5)} เหรียญ</div>
               </div>
             </div>
-            <button class="godpack-btn${qty === 3 ? ' active' : ''}" id="sum-x3">${qty === 3 ? 'ใช้แล้ว' : 'เปิด X3'}</button>
+            <button class="godpack-btn${qty === 5 ? ' active' : ''}" id="sum-x5">${qty === 5 ? 'ใช้แล้ว' : 'เปิด X5'}</button>
           </div>
 
           <div class="summon-pack-row">
@@ -588,10 +588,10 @@
       `;
 
       $('sum-close').addEventListener('click', () => overlay.classList.add('hidden'));
+      $('sum-x10').addEventListener('click', () => { qty = 10; drawSheet(); });
       $('sum-x5').addEventListener('click', () => { qty = 5; drawSheet(); });
-      $('sum-x3').addEventListener('click', () => { qty = 3; drawSheet(); });
       $('sum-minus').addEventListener('click', () => { if (qty > 1) { qty--; drawSheet(); } });
-      $('sum-plus').addEventListener('click', () => { if (qty < 5) { qty++; drawSheet(); } });
+      $('sum-plus').addEventListener('click', () => { if (qty < 10) { qty++; drawSheet(); } });
       $('sum-confirm').addEventListener('click', () => {
         packQty = qty;
         triggerPackOpen(packId, qty);
