@@ -1082,10 +1082,18 @@
         spd: stats.spd,
         energy: 40,
         evading: false,
+        foresight: !!basePassive.foresightStart,
+        hasActed: false,
         skill: card.skill,
         passive: basePassive,
       };
     });
+
+    // Apply Cassie Team Buff Aura passives at battle start
+    const teamAuraTotal = allies.reduce((sum, u) => sum + ((u.passive && u.passive.teamAtkAura) || 0), 0);
+    if (teamAuraTotal > 0) {
+      allies.forEach(u => { u.atk = Math.round(u.atk * (1 + teamAuraTotal)); });
+    }
 
     const enemies = stageData.enemies.map((nmId, idx) => {
       const nm = NIGHTMARE_CARDS[nmId];
@@ -1405,7 +1413,7 @@
     }
   }
 
-  function applyDamageToUnit(attacker, target, rawDmg, crit) {
+  function applyDamageToUnit(attacker, target, rawDmg, crit, isSkillHit = false) {
     let dmg = rawDmg;
     // Foresight prediction: guaranteed 100% dodge + full counter-attack!
     if (target.foresight) {
@@ -1419,7 +1427,7 @@
       }
       return { dmg: 0, dodged: true };
     }
-    // Passive innate evasion chance (e.g. Elusive Mist)
+    // Passive innate evasion chance (e.g. Elusive Mist / Shadow Evasion)
     if (target.passive && target.passive.evadeChance && Math.random() < target.passive.evadeChance) {
       spawnFloatText(target.uid, 'EVADE!', 'heal');
       return { dmg: 0, dodged: true };
@@ -1438,6 +1446,9 @@
         return { dmg: 0, dodged: true };
       }
       dmg = Math.max(8, Math.round(dmg * 0.35));
+    }
+    if (isSkillHit && target.passive && target.passive.dangerSense) {
+      dmg = Math.max(8, Math.round(dmg * (1 - target.passive.dangerSense)));
     }
     if (target.passive && target.passive.guard) {
       dmg = Math.max(8, Math.round(dmg * (1 - target.passive.guard)));
@@ -1467,7 +1478,21 @@
     const actor = getCurrentActor();
     if (!actor) return;
     b.busy = true;
+    const wasEvading = !!actor.evading;
     actor.evading = false;
+
+    function getOffenseMult(u) {
+      let m = 1;
+      if (u.passive && u.passive.fierceBonus) m += u.passive.fierceBonus;
+      if (u.passive && u.passive.ambush && (!u.hasActed || wasEvading)) m += u.passive.ambush;
+      if (u.passive && u.passive.selfBurn && u.passive.burnAtkBonus) {
+        const burnCost = Math.max(1, Math.round(u.hp * u.passive.selfBurn));
+        u.hp = Math.max(1, u.hp - burnCost);
+        spawnFloatText(u.uid, `-${fmt(burnCost)} BURN`, '');
+        m += u.passive.burnAtkBonus;
+      }
+      return m;
+    }
 
     const isAlly = actor.side === 'ally';
     // Monster Turn-Start Regen Passive (e.g. Awakened Tyrant's Might)
@@ -1642,13 +1667,14 @@
         }
       } else {
         playSfx('skill');
+        const offMult = getOffenseMult(actor);
         const targets = sk.kind === 'aoe' ? foes : [isAlly ? ensureValidTarget() : foes[Math.floor(Math.random() * foes.length)]];
         let totalDmg = 0;
         targets.forEach(t => {
           if (!t) return;
           const crit = actor.passive && Math.random() < (actor.passive.crit || 0.1);
-          const raw = Math.max(12, Math.round(actor.atk * (sk.mult || 1.35) * (crit ? 1.48 : 1) * (0.94 + Math.random() * 0.12)));
-          const resHit = applyDamageToUnit(actor, t, raw, crit);
+          const raw = Math.max(12, Math.round(actor.atk * offMult * (sk.mult || 1.35) * (crit ? 1.48 : 1) * (0.94 + Math.random() * 0.12)));
+          const resHit = applyDamageToUnit(actor, t, raw, crit, true);
           totalDmg += resHit.dmg;
         });
         if (actor.passive && actor.passive.drain && totalDmg > 0) {
@@ -1669,10 +1695,11 @@
       const actorEl = document.querySelector(`[data-uid="${actor.uid}"]`);
       if (actorEl) actorEl.classList.add(isAlly ? 'lunge-up' : 'lunge-down');
       playSfx('hit');
+      const offMult = getOffenseMult(actor);
       const target = isAlly ? ensureValidTarget() : foes[Math.floor(Math.random() * foes.length)];
       const crit = actor.passive && Math.random() < (actor.passive.crit || 0.1);
-      const raw = Math.max(10, Math.round(actor.atk * (crit ? 1.42 : 1) * (0.92 + Math.random() * 0.16)));
-      const resHit = applyDamageToUnit(actor, target, raw, crit);
+      const raw = Math.max(10, Math.round(actor.atk * offMult * (crit ? 1.42 : 1) * (0.92 + Math.random() * 0.16)));
+      const resHit = applyDamageToUnit(actor, target, raw, crit, false);
       actor.energy = Math.min(100, actor.energy + 40 + ((actor.passive && actor.passive.enBonus) || 0));
       if (actor.passive && actor.passive.drain && resHit.dmg > 0) {
         const drain = Math.round(resHit.dmg * actor.passive.drain);
@@ -1683,6 +1710,7 @@
         : `${actor.name} โจมตี ${target.name} ${fmt(resHit.dmg)} ดาเมจ${crit ? ' (CRIT)' : ''}`;
     }
 
+    actor.hasActed = true;
     b.log = logMsg;
     b.turnPtr++;
 
@@ -1807,6 +1835,13 @@
     if (p.crit) pTags.push(`CRIT +${Math.round(p.crit * 100)}%`);
     if (p.drain) pTags.push(`ดูดเลือด +${Math.round(p.drain * 100)}%`);
     if (p.evadeChance) pTags.push(`หลบหลีก +${Math.round(p.evadeChance * 100)}%`);
+    if (p.ambush) pTags.push(`ซุ่มโจมตี +${Math.round(p.ambush * 100)}%`);
+    if (p.selfBurn) pTags.push(`เผาตัวเอง +${Math.round((p.burnAtkBonus || 0) * 100)}% ATK`);
+    if (p.fierceBonus) pTags.push(`จู่โจม +${Math.round(p.fierceBonus * 100)}%`);
+    if (p.reflect) pTags.push(`สะท้อน ${Math.round(p.reflect * 100)}%`);
+    if (p.foresightStart) pTags.push('พยากรณ์ FORESIGHT');
+    if (p.teamAtkAura) pTags.push(`บัพทีม +${Math.round(p.teamAtkAura * 100)}% ATK`);
+    if (p.dangerSense) pTags.push(`กันสกิล ${Math.round(p.dangerSense * 100)}%`);
     if (p.guard) pTags.push(`ลดดาเมจ ${Math.round(p.guard * 100)}%`);
 
     const flipInner = document.createElement('div');
