@@ -106,6 +106,13 @@ window.GameData = (() => {
       palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
     },
     {
+      id: 'cassie_dawn', shadow: true, name: 'Cassie, Seer of the Golden Light', rarity: 'Legendary', element: 'Solar',
+      hp: 395, atk: 106, spd: 31, live: true, img: 'assets/cassie_dawn.png',
+      skill: { name: 'Golden Revelation', kind: 'aoe', mult: 1.28, heal: 0.18, desc: 'แสงแห่งนิมิตทองคำโจมตีหมู่ 128% ATK + ฟื้นฟูทีม 18% HP' },
+      passive: { name: 'Beacon of Fate', guard: 0.16, crit: 0.16, desc: 'ลดดาเมจที่ได้รับ 16% และคริ +16%' },
+      palette: ['#18181b', '#a16207', '#fef08a'], emblem: ''
+    },
+    {
       id: 'forgotten_trio', shadow: true, name: 'Trio of the Forgotten Shore', rarity: 'Legendary', element: 'Void',
       hp: 410, atk: 114, spd: 31, live: true, img: 'assets/forgotten_trio.png',
       skill: {
