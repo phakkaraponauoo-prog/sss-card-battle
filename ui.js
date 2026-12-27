@@ -2539,4 +2539,9 @@
   };
 
   render();
+
+  const vfxParam = new URLSearchParams(window.location.search).get('vfx');
+  if (vfxParam && BY_ID[vfxParam]) {
+    setTimeout(() => window.previewRevealVfx(vfxParam), 120);
+  }
 })();
