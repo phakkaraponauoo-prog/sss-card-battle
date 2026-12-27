@@ -130,9 +130,9 @@ window.GameData = (() => {
     },
     nm_blizzard: {
       id: 'nm_blizzard', name: 'Frozen Peak Blizzard', title: 'Mountain Hazard', rarity: 'Mythic',
-      hp: 999, atk: 118, spd: 30, img: 'assets/frozen_blizzard.png',
+      hp: 999, atk: 345, spd: 30, img: 'assets/frozen_blizzard.png',
       palette: ['#020617', '#1e3a8a', '#bae6fd'], sigil: 'wings',
-      skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.45 },
+      skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.50 },
       passive: {
         name: 'Biting Gale',
         guard: 0.40, chill: 0.45,
@@ -141,46 +141,46 @@ window.GameData = (() => {
     },
     nm_comp_1: {
       id: 'nm_comp_1', name: 'นักรบผู้ภักดี (Hero)', title: 'Companion #1', rarity: 'Legendary',
-      hp: 640, atk: 115, spd: 28, img: 'assets/auro_knight.png',
+      hp: 640, atk: 235, spd: 28, img: 'assets/auro_knight.png',
       palette: ['#0c0a09', '#44403c', '#d6d3d1'], sigil: 'crown',
       skill: { name: 'Steel Strike', kind: 'single', mult: 1.35 },
       passive: {
         name: 'Vigilant Guard',
-        guard: 0.25, crit: 0.20,
-        desc: 'หากความระแวงเต็ม 100% จะชักดาบโจมตีทันที'
+        guard: 0.25, crit: 0.25,
+        desc: 'หากความระแวงเต็ม 100% จะชักดาบโจมตีอย่างรุนแรงทันที'
       }
     },
     nm_comp_2: {
       id: 'nm_comp_2', name: 'นักปราชญ์ชรา (Scholar)', title: 'Companion #2', rarity: 'Epic',
-      hp: 520, atk: 92, spd: 26, img: 'assets/scholar.png',
+      hp: 520, atk: 215, spd: 26, img: 'assets/scholar.png',
       palette: ['#09090b', '#312e81', '#a5b4fc'], sigil: 'eye',
-      skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.20 },
+      skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.25 },
       passive: {
         name: 'Sharp Eye',
-        guard: 0.15,
-        desc: 'ช่างสังเกต — เพิ่มความระแวงให้เพื่อนร่วมทีมเมื่อสงสัย'
+        guard: 0.18,
+        desc: 'ช่างสังเกต — เพิ่มความระแวงอย่างรวดเร็วและปลุกเพื่อนร่วมทีม'
       }
     },
     nm_comp_3: {
       id: 'nm_comp_3', name: 'ทหารรับจ้าง (Mercenary)', title: 'Companion #3', rarity: 'Legendary',
-      hp: 680, atk: 122, spd: 29, img: 'assets/mercenary.png',
+      hp: 680, atk: 245, spd: 29, img: 'assets/mercenary.png',
       palette: ['#09090b', '#3f1d2e', '#fda4af'], sigil: 'fangs',
-      skill: { name: 'Spear Thrust', kind: 'single', mult: 1.38 },
+      skill: { name: 'Spear Thrust', kind: 'single', mult: 1.40 },
       passive: {
         name: 'Iron Discipline',
-        guard: 0.28, crit: 0.22,
+        guard: 0.28, crit: 0.28,
         desc: 'ระวังตัวสูง — หากจับได้ขณะวางยาจะโจมตีอย่างรุนแรง'
       }
     },
     nm_auro_knight: {
       id: 'nm_auro_knight', name: 'อัศวินออโร (Auro of the Nine)', title: 'Awakened Knight', rarity: 'Astral',
-      hp: 2400, atk: 168, spd: 34, img: 'assets/auro_knight.png',
+      hp: 2400, atk: 224, spd: 36, img: 'assets/auro_knight.png',
       palette: ['#09090b', '#1e293b', '#f8fafc'], sigil: 'crown',
       skill: { name: 'Nine-Fold Execution', kind: 'aoe', mult: 1.48 },
       passive: {
         name: 'Imperial Swordsmanship',
-        guard: 0.35, regen: 0.04, crit: 0.35,
-        desc: 'ยอดอัศวินแห่งจักรวรรดิ ลดดาเมจ 35% • คริ +35% — ยากเกินกว่าจะสู้ตรงๆ ต้องหาวิธียื้อเวลา!'
+        guard: 0.35, regen: 0.04, crit: 0.36,
+        desc: 'ยอดอัศวินแห่งจักรวรรดิ ลดดาเมจ 35% • คริ +36% • ความเร็วเหนือกว่าซันนี่ ต้องยื้อเวลาสั่นกระดิ่งเงินให้ครบ!'
       }
     },
     nm_larva: {
