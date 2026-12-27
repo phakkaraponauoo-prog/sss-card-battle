@@ -133,6 +133,16 @@ window.GameData = (() => {
       passive: { name: 'Crimson Resolve', guard: 0.15, desc: 'ลดดาเมจที่ได้รับ 15%' },
       palette: ['#18181b', '#991b1b', '#e2e8f0'], emblem: ''
     },
+    {
+      id: 'sunny_escape', shadow: true, name: 'Sunny, Outcast of Dark City', rarity: 'Epic', element: 'Void',
+      hp: 345, atk: 86, spd: 34, live: true, img: 'assets/sunny_escape.png',
+      skill: {
+        name: 'Shadow Retreat (หลบหนี)', kind: 'evade_team', heal: 0.14,
+        desc: 'การ์ดหลบหนี: พาทั้งทีมหลบเข้าสู่เงามืด (EVADE ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38%) และฟื้นฟูทีม 14% HP'
+      },
+      passive: { name: 'Lone Shadow', evadeChance: 0.22, guard: 0.12, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 22% และลดดาเมจ 12%' },
+      palette: ['#09090b', '#1e1b4b', '#f59e0b'], emblem: ''
+    },
   ];
 
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
