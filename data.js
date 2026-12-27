@@ -106,13 +106,6 @@ window.GameData = (() => {
       passive: { name: "Oracle's Sight", guard: 0.14, desc: 'ลดดาเมจที่ได้รับ 14%' },
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
     },
-    {
-      id: 'kai_nightingale', shadow: true, name: 'Kai, Nightingale of the Sky', rarity: 'Epic', element: 'Gale',
-      hp: 345, atk: 88, spd: 30, live: true, img: 'assets/kai_nightingale.png',
-      skill: { name: 'Voice of Command', kind: 'aoe', mult: 1.24, desc: 'เสียงคำสั่งสะท้านเวหา โจมตีศัตรูทั้งทีม 124% ATK' },
-      passive: { name: 'Eye of Truth', crit: 0.16, guard: 0.12, desc: 'มองทะลุคำลวง คริ +16% และลดดาเมจ 12%' },
-      palette: ['#18181b', '#3f3f46', '#d4d4d8'], emblem: ''
-    },
   ];
 
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
