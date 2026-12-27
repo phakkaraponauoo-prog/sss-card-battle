@@ -1020,17 +1020,26 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   pointer-events: none;
 }
 .tear-pack-body {
-  position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
-  padding: 6px;
+  position: absolute; left: 0; right: 0; top: 66px; bottom: 0;
+  border-radius: 0 0 20px 20px; overflow: hidden;
+  padding: 0 6px 6px;
   background: linear-gradient(145deg, #27272a, #18181b, #09090b);
-  box-shadow: 0 28px 68px rgba(0,0,0,0.48), inset 0 0 0 1px rgba(255,255,255,0.3);
+  box-shadow: 0 28px 68px rgba(0,0,0,0.48), inset 0 -1px 0 rgba(255,255,255,0.28);
+  z-index: 4;
 }
-.tear-pack-body img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; border-radius: 14px; pointer-events: none; }
+.tear-pack-body img {
+  width: 100%;
+  height: calc(clamp(402px, 60vh, 489px) - 12px);
+  margin-top: -60px;
+  object-fit: cover; object-position: center center; display: block;
+  border-radius: 14px; pointer-events: none;
+}
 .tear-pack-top {
-  position: absolute; left: 0; right: 0; top: 0; height: 68px;
-  border-radius: 20px 20px 0 0; overflow: hidden; z-index: 3;
+  position: absolute; left: 0; right: 0; top: 0; height: 67px;
+  border-radius: 20px 20px 0 0; overflow: hidden; z-index: 5;
   padding: 6px 6px 0;
   background: linear-gradient(145deg, #27272a, #18181b, #09090b);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.32);
   transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .36s ease;
   pointer-events: none;
 }
@@ -1046,15 +1055,16 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 }
 .tear-inner-peek {
   position: absolute;
-  left: 10px; right: 10px; top: 44px; height: 28px;
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(180deg, #ffffff 0%, var(--tear-c, #60a5fa) 45%, rgba(15,15,20,0.95) 100%);
-  border-top: 2px solid #ffffff;
-  box-shadow: 0 -6px 24px var(--tear-c, #60a5fa);
+  left: 14px; right: 14px; top: 28px; height: 52px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, var(--tear-c, #60a5fa) 32%, #18181b 78%, #09090b 100%);
+  border: 2px solid rgba(255,255,255,0.85);
+  border-bottom: none;
+  box-shadow: 0 -8px 28px var(--tear-c, #60a5fa);
   z-index: 2;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity .28s ease, transform .32s cubic-bezier(.22,1,.36,1);
+  transform: translateY(36px);
+  transition: opacity .28s ease, transform .35s cubic-bezier(.22,1,.36,1);
   pointer-events: none;
 }
 .tear-inner-peek.show {
