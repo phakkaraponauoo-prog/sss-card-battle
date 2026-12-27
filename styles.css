@@ -1007,11 +1007,15 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 /* Tearable Booster Pack */
 .tear-pack-wrap {
   position: relative; width: 224px; height: 336px;
-  cursor: pointer; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .45s ease;
+  cursor: grab; touch-action: none; user-select: none;
+  transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .42s ease;
 }
+.tear-pack-wrap:active { cursor: grabbing; }
+.tear-pack-wrap.dragging { transition: none; }
 .tear-pack-wrap.drop-out {
-  transform: translateY(320px) scale(0.9);
+  transform: translateY(360px) scale(0.92);
   opacity: 0;
+  pointer-events: none;
 }
 .tear-pack-body {
   position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
@@ -1019,28 +1023,32 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   background: linear-gradient(145deg, #27272a, #18181b, #09090b);
   box-shadow: 0 24px 55px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.28);
 }
-.tear-pack-body img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; border-radius: 13px; }
+.tear-pack-body img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; border-radius: 13px; pointer-events: none; }
 .tear-pack-top {
   position: absolute; left: 0; right: 0; top: 0; height: 50px;
   border-radius: 18px 18px 0 0; overflow: hidden; z-index: 3;
   padding: 5px 5px 0;
   background: linear-gradient(145deg, #27272a, #18181b, #09090b);
-  transition: transform .42s ease, opacity .4s ease;
+  transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .36s ease;
+  pointer-events: none;
 }
-.tear-pack-top img { width: 214px; height: 326px; object-fit: cover; object-position: center center; display: block; border-radius: 13px 13px 0 0; }
+.tear-pack-top.dragging { transition: none; }
+.tear-pack-top img { width: 214px; height: 326px; object-fit: cover; object-position: center center; display: block; border-radius: 13px 13px 0 0; pointer-events: none; }
 .tear-pack-top.ripped {
-  transform: translate(42px, -90px) rotate(18deg);
+  transform: translate(56px, -110px) rotate(22deg);
   opacity: 0;
 }
 .laser-beam {
-  position: absolute; left: -30px; right: -30px; top: 44px; height: 7px; z-index: 8;
+  position: absolute; left: -16px; right: -16px; top: 47px; height: 5px; z-index: 8;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 0 18px 6px #38e8ff, 0 0 40px 10px rgba(56,232,255,0.75);
+  box-shadow: 0 0 14px 4px rgba(255,255,255,0.7), 0 0 28px 6px rgba(168,85,247,0.55);
   transform: scaleX(0); transform-origin: left center;
-  transition: transform .28s cubic-bezier(.16,1,.3,1), opacity .25s ease;
+  transition: transform .22s ease, opacity .25s ease;
   opacity: 0;
+  pointer-events: none;
 }
+.laser-beam.dragging { transition: none; }
 .laser-beam.slice { transform: scaleX(1); opacity: 1; }
 .tear-hint {
   position: absolute; bottom: -36px; left: 50%; transform: translateX(-50%);
