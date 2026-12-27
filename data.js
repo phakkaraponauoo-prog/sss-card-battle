@@ -1,0 +1,262 @@
+// ASTRAL DUEL — Original Card Roster, Packs, Ranks & Elemental Rules
+window.GameData = (() => {
+  const RARITIES = {
+    Common:    { rank: 1, grade: 'D',  stars: 1, color: '#22c55e', label: 'Common',    sellCoins: 35,   sellShards: 5,   mult: 1.00 },
+    Rare:      { rank: 2, grade: 'C',  stars: 2, color: '#ef4444', label: 'Rare',      sellCoins: 85,   sellShards: 12,  mult: 1.25 },
+    Epic:      { rank: 3, grade: 'B',  stars: 3, color: '#3b82f6', label: 'Epic',      sellCoins: 200,  sellShards: 28,  mult: 1.60 },
+    Legendary: { rank: 4, grade: 'A',  stars: 4, color: '#94a3b8', label: 'Legendary', sellCoins: 480,  sellShards: 65,  mult: 2.15 },
+    Mythic:    { rank: 5, grade: 'S',  stars: 5, color: '#f59e0b', label: 'Mythic',    sellCoins: 1100, sellShards: 150, mult: 2.85 },
+    Astral:    { rank: 6, grade: 'SS', stars: 6, color: '#a855f7', label: 'Astral',    sellCoins: 2800, sellShards: 380, mult: 3.80 },
+  };
+
+  const ELEMENTS = {
+    Flame: { icon: '🔥', color: '#f97316', beats: 'Gale' },
+    Gale:  { icon: '🌪️', color: '#22c55e', beats: 'Tide' },
+    Tide:  { icon: '🌊', color: '#0ea5e9', beats: 'Flame' },
+    Solar: { icon: '☀️', color: '#facc15', beats: 'Void' },
+    Void:  { icon: '🌑', color: '#8b5cf6', beats: 'Solar' },
+  };
+
+  const CARDS = [
+    // ===== SHADOW SLAVE ROSTER (Grade SS -> D) =====
+    // SS — Astral (6★)
+    {
+      id: 'sunny_web', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Astral', element: 'Void',
+      hp: 540, atk: 142, spd: 35, live: true, img: 'assets/sunny_v6.png',
+      skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 25%' },
+      passive: { name: 'Lord of Shadows', crit: 0.25, drain: 0.25, desc: 'คริ +25% และดูดเลือด 25% ทุกการโจมตี' },
+      palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
+    },
+    {
+      id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Lost from Light', rarity: 'Astral', element: 'Void',
+      hp: 560, atk: 146, spd: 35, live: true, img: 'assets/shadow_bond.png',
+      skill: { name: 'True Name Awakening', kind: 'aoe', mult: 1.50, desc: 'พันธะแห่งเงาปลดปล่อยพลังต้องห้าม 150% ATK' },
+      passive: { name: 'Fated Bond', crit: 0.26, drain: 0.25, desc: 'คริ +26% และดูดเลือด 25%' },
+      palette: ['#09090b', '#18181b', '#e4e4e7'], emblem: ''
+    },
+    // S — Mythic (5★)
+    {
+      id: 'nephis_web', shadow: true, name: 'Nephis, Changing Star', rarity: 'Mythic', element: 'Solar',
+      hp: 470, atk: 122, spd: 31, live: true, img: 'assets/nephis_v2.png',
+      skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.36, heal: 0.22, desc: 'เพลิงสีขาวโจมตีหมู่ 136% ATK + ฟื้นฟูทีม 22% HP' },
+      passive: { name: 'Immortal Flame', guard: 0.16, crit: 0.18, desc: 'ลดดาเมจ 16% และคริ +18%' },
+      palette: ['#422006', '#ca8a04', '#fef08a'], emblem: '☀️'
+    },
+    {
+      id: 'nephis_ruin', shadow: true, name: 'Nephis, Star of Ruin', rarity: 'Mythic', element: 'Solar',
+      hp: 490, atk: 126, spd: 32, live: true, img: 'assets/nephis_ruin.png',
+      skill: { name: 'Crown of Dawn', kind: 'aoe', mult: 1.40, heal: 0.20, desc: 'เปลวไฟแห่งความพินาศโจมตีหมู่ 140% ATK' },
+      passive: { name: 'Star of Ruin', guard: 0.18, crit: 0.20, desc: 'ลดดาเมจ 18% และคริ +20%' },
+      palette: ['#1e293b', '#475569', '#e2e8f0'], emblem: ''
+    },
+    // A — Legendary (4★)
+    {
+      id: 'sunny_lord', shadow: true, name: 'Sunny, Lord of Shadows', rarity: 'Legendary', element: 'Void',
+      hp: 400, atk: 112, spd: 32, live: true, img: 'assets/sunny_lord.png',
+      skill: { name: 'Shadow Shell', kind: 'aoe', mult: 1.34, desc: 'ปลดปล่อยเงาดำโจมตีหมู่ 134% ATK' },
+      passive: { name: 'Sovereign of Shadows', crit: 0.20, drain: 0.20, desc: 'คริ +20% และดูดเลือด 20%' },
+      palette: ['#09090b', '#27272a', '#d4d4d8'], emblem: ''
+    },
+    {
+      id: 'cassie_fate', shadow: true, name: 'Cassie, Weaver of Fate', rarity: 'Legendary', element: 'Void',
+      hp: 380, atk: 102, spd: 30, live: true, img: 'assets/cassie_fate.png',
+      skill: { name: 'Threads of Torment', kind: 'aoe', mult: 1.30, desc: 'ชักใยแห่งชะตากรรมโจมตีหมู่ 130% ATK' },
+      passive: { name: 'Blind Oracle', crit: 0.18, guard: 0.14, desc: 'คริ +18% และลดดาเมจ 14%' },
+      palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
+    },
+    // B — Epic (3★)
+    {
+      id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
+      hp: 310, atk: 78, spd: 26, live: true, img: 'assets/cassie_v2.png',
+      skill: { name: 'Prophecy of Fate', kind: 'heal', mult: 0.28, desc: 'ร้อยด้ายโชคชะตาฟื้นฟูพลังชีวิตทั้งทีม 28% Max HP' },
+      passive: { name: "Oracle's Sight", guard: 0.14, desc: 'ลดดาเมจที่ได้รับ 14%' },
+      palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
+    },
+  ];
+
+  const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+  const PACKS = [
+    {
+      id: 'shadow_slave', name: 'SHADOW SLAVE PACK', emblem: '', only: 'shadow', cover: 'assets/shadow_back.png',
+      desc: 'ซองสุ่มการ์ด Shadow Slave (3 ใบ/ซอง)',
+      price: 300, count: 3, minFloor: 'Grade B+',
+      gradient: 'linear-gradient(145deg, #27272a, #18181b, #09090b)',
+      odds: { Common: 0, Rare: 0, Epic: 55, Legendary: 25, Mythic: 16, Astral: 4 },
+    },
+  ];
+
+  const NIGHTMARE_CARDS = {
+    // Chapter 1: First Nightmare
+    nm_larva_1: {
+      id: 'nm_larva_1', name: 'Frostbound', title: 'Dormant Beast', rarity: 'Epic',
+      hp: 1108, atk: 204, spd: 33, img: 'assets/frostbound.png',
+      palette: ['#020617', '#1e3a8a', '#93c5fd'], sigil: 'fangs',
+      skill: { name: 'Freezing Burrow', kind: 'single', mult: 1.42 },
+      passive: {
+        name: 'Permafrost Carapace',
+        guard: 0.28, reflect: 0.15, chill: 0.40, crit: 0.22,
+        desc: 'ลดดาเมจ 28% • สะท้อนความหนาว 15% • โอกาส 40% แช่แข็งลดเกจ -20% EN • คริ +22%'
+      }
+    },
+    nm_mountain_king_s2: {
+      id: 'nm_mountain_king_s2', name: 'Mountain King', title: 'Awakened Tyrant', rarity: 'Legendary',
+      hp: 942, atk: 119, spd: 32, img: 'assets/mountain_king.png',
+      palette: ['#09090b', '#3f1d2e', '#e11d48'], sigil: 'crown',
+      skill: { name: 'Tyrant Avalanche', kind: 'aoe', mult: 1.32 },
+      passive: {
+        name: "Awakened Tyrant's Might",
+        guard: 0.26, regen: 0.05, crit: 0.30,
+        desc: 'ลดดาเมจ 26% • ฟื้นฟู 5% Max HP ทุกเทิร์น • คริ +30%'
+      }
+    },
+    nm_larva_frost: {
+      id: 'nm_larva_frost', name: 'Frostbound', title: 'Dormant Beast', rarity: 'Epic',
+      hp: 525, atk: 84, spd: 30, img: 'assets/frostbound.png',
+      palette: ['#020617', '#1e3a8a', '#93c5fd'], sigil: 'fangs',
+      skill: { name: 'Freezing Burrow', kind: 'single', mult: 1.35 },
+      passive: {
+        name: 'Permafrost Carapace',
+        guard: 0.22, reflect: 0.12, chill: 0.35, crit: 0.20,
+        desc: 'ลดดาเมจ 22% • สะท้อนความหนาว 12% • โอกาส 35% แช่แข็งลดเกจ -20% EN'
+      }
+    },
+    nm_parasitic_thrall: {
+      id: 'nm_parasitic_thrall', name: 'Parasitic Thrall', title: 'Dormant Monster', rarity: 'Legendary',
+      hp: 980, atk: 126, spd: 31, palette: ['#09090b', '#3f1d2e', '#fb7185'], sigil: 'eye',
+      skill: { name: 'Broken Chain Slash', kind: 'single', mult: 1.38 },
+      passive: {
+        name: 'Parasitic Leech',
+        guard: 0.24, drain: 0.28, crit: 0.24,
+        desc: 'ลดดาเมจ 24% • ดูดเลือด 28% จากดาเมจที่ทำได้ • คริ +24%'
+      }
+    },
+    nm_tyrant_vanguard: {
+      id: 'nm_tyrant_vanguard', name: "Tyrant's Vanguard", title: 'Awakened Beast', rarity: 'Mythic',
+      hp: 1120, atk: 136, spd: 32, palette: ['#09090b', '#450a0a', '#f43f5e'], sigil: 'eclipse',
+      skill: { name: 'Mountain Crush', kind: 'aoe', mult: 1.32 },
+      passive: {
+        name: 'Obsidian Shell',
+        guard: 0.32, reflect: 0.18, crit: 0.25,
+        desc: 'ลดดาเมจ 32% • สะท้อนดาเมจ 18% • คริ +25%'
+      }
+    },
+    nm_larva: {
+      id: 'nm_larva', name: "Mountain King's Larva", title: 'Dormant Beast', rarity: 'Epic',
+      hp: 620, atk: 96, spd: 31, img: 'assets/frostbound.png',
+      palette: ['#0c0a09', '#292524', '#a8a29e'], sigil: 'fangs',
+      skill: { name: 'Parasitic Bite', kind: 'single', mult: 1.38 },
+      passive: {
+        name: 'Swarm Frenzy',
+        guard: 0.20, crit: 0.30, enBonus: 15,
+        desc: 'ลดดาเมจ 20% • คริ +30% • ชาร์จเกจสกิลเร็วขึ้น +15% EN'
+      }
+    },
+    nm_mountain_king: {
+      id: 'nm_mountain_king', name: 'Mountain King', title: 'Awakened Tyrant', rarity: 'Astral',
+      hp: 1320, atk: 148, spd: 33, img: 'assets/mountain_king.png',
+      palette: ['#09090b', '#3f1d2e', '#e11d48'], sigil: 'crown',
+      skill: { name: 'Tyrant Avalanche', kind: 'aoe', mult: 1.44 },
+      passive: {
+        name: "Awakened Tyrant's Might",
+        guard: 0.30, regen: 0.06, crit: 0.35,
+        desc: 'ลดดาเมจ 30% • ฟื้นฟู 6% Max HP ทุกเทิร์น • คริ +35%'
+      }
+    },
+  };
+
+  const CHAPTERS = [
+    {
+      id: 1,
+      code: 'บทที่ 1',
+      name: 'First Nightmare',
+      sub: 'Temple of the Nameless God',
+      unlocked: true,
+      stages: [
+        {
+          id: '1-1', code: 'STAGE 1-1', arc: 'บทที่ 1 • First Nightmare',
+          name: 'Frostbound',
+          rank: 'Dormant Beast',
+          onlySunny: true,
+          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
+          desc: 'ซันนี่ตื่นขึ้นบนลานหินหิมะในฐานะทาสถูกโซ่ตรวน ท่ามกลางเสียงคำรามของ Frostbound ที่ซุ่มโจมตีขบวนทหาร',
+          spellIntro: '[Nightmare Spell]: "ยินดีต้อนรับสู่ฝันร้ายแรก — จงเอาชีวิตรอดจาก Frostbound ที่บุกขบวนทาส"',
+          spellClear: '[Nightmare Spell]: "เจ้าสังหาร Frostbound สำเร็จ — แต่เงามืดบนยอดเขากำลังใกล้เข้ามา"',
+          enemies: ['nm_larva_1'],
+          reward: 120, firstBonus: 100,
+        },
+        {
+          id: '1-2', code: 'STAGE 1-2', arc: 'บทที่ 1 • First Nightmare',
+          name: 'Mountain King',
+          rank: 'Awakened Tyrant',
+          onlySunny: true,
+          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
+          desc: 'รถม้าขบวนทาสพังทลายริมหน้าผา เงามหึมาของ Mountain King ก้าวออกมาท่ามกลางพายุหิมะอันโหดร้าย',
+          spellIntro: '[Nightmare Spell]: "โซ่ตรวนสั่นสะเทือน — Mountain King ปรากฏกายปิดล้อมเส้นทางริมหน้าผาแล้ว"',
+          spellClear: '[Nightmare Spell]: "เจ้าฝ่าวงล้อมของ Mountain King ออกมาได้ — เส้นทางขึ้นสู่สันเขาน้ำแข็งเปิดออก"',
+          enemies: ['nm_mountain_king_s2', 'nm_larva_frost'],
+          reward: 160, firstBonus: 120,
+        },
+        {
+          id: '1-3', code: 'STAGE 1-3', arc: 'บทที่ 1 • First Nightmare',
+          name: 'Frozen Ridge of the Fallen',
+          rank: 'Dormant Monster',
+          onlySunny: true,
+          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
+          desc: 'ปรสิตของ Mountain King สิงร่างทหารที่ล้มลง ซันนี่ต้องฝ่าร่างผู้ถูกสิงขึ้นสู่ยอดเขา',
+          spellIntro: '[Nightmare Spell]: "ร่างทหารผู้ล่วงลับลุกขึ้นยืนอีกครั้ง — ปรสิตแห่งขุนเขาเข้าครอบงำแล้ว"',
+          spellClear: '[Nightmare Spell]: "Parasitic Thrall ล้มลง — เบื้องหน้าปรากฏเงาของวิหารโบราณบนยอดเขา"',
+          enemies: ['nm_parasitic_thrall', 'nm_larva_frost'],
+          reward: 210, firstBonus: 150,
+        },
+        {
+          id: '1-4', code: 'STAGE 1-4', arc: 'บทที่ 1 • First Nightmare',
+          name: 'Gates of the Nameless Temple',
+          rank: 'Awakened Beast',
+          onlySunny: true,
+          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
+          desc: 'หน้าประตูวิหารแห่งเทพไร้นาม กองหน้าอสูรของทรราชย์แห่งขุนเขาขวางทางเข้าเอาไว้',
+          spellIntro: '[Nightmare Spell]: "ประตูวิหารอยู่ตรงหน้า — จงโค่น Tyrant\'s Vanguard ก่อนที่พายุจะกลืนกินทุกสิ่ง"',
+          spellClear: '[Nightmare Spell]: "เจ้าก้าวเข้าสู่โถงวิหารแห่งเทพไร้นาม — บททดสอบสุดท้ายกำลังรออยู่"',
+          enemies: ['nm_tyrant_vanguard', 'nm_parasitic_thrall'],
+          reward: 280, firstBonus: 200,
+        },
+        {
+          id: '1-5', code: 'STAGE 1-5 (BOSS)', arc: 'บทที่ 1 • First Nightmare',
+          name: 'Temple of the Nameless God',
+          rank: 'Awakened Tyrant',
+          onlySunny: true,
+          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น • บอสฝันร้ายความยาก ~1%',
+          desc: 'บนแท่นบูชาของเทพไร้นาม ซันนี่ต้องเผชิญหน้ากับ Mountain King ทรราชย์แห่งขุนเขาด้วยตัวเองเพื่อพิชิตฝันร้ายแรก',
+          spellIntro: '[Nightmare Spell]: "วิหารสั่นสะเทือน — Awakened Tyrant: Mountain King ปรากฏกายต่อหน้าแท่นบูชา!"',
+          spellClear: '[Nightmare Spell]: "เจ้าสังหาร Awakened Tyrant: Mountain King สำเร็จ — ฝันร้ายแรกสิ้นสุดลงแล้ว!"',
+          enemies: ['nm_mountain_king', 'nm_larva'],
+          reward: 600, firstBonus: 500,
+        },
+      ],
+    },
+    { id: 2, code: 'บทที่ 2', name: 'Forgotten Shore', sub: 'เนื้อเรื่องชายฝั่งต้องสาปทั้งหมด • เร็วๆ นี้', unlocked: false, stages: [] },
+    { id: 3, code: 'บทที่ 3', name: 'Second Nightmare', sub: 'อาณาจักรแห่งความหวัง • เร็วๆ นี้', unlocked: false, stages: [] },
+    { id: 4, code: 'บทที่ 4', name: 'Antarctica Campaign', sub: 'สมรภูมิ Falcon Scott • เร็วๆ นี้', unlocked: false, stages: [] },
+    { id: 5, code: 'บทที่ 5', name: 'Tomb of Ariel', sub: 'ฝันร้ายที่สามแห่งสายน้ำกาลเวลา • เร็วๆ นี้', unlocked: false, stages: [] },
+  ];
+
+  const STAGES = CHAPTERS.flatMap(ch => ch.stages);
+
+  const RANKS = [
+    { name: 'Bronze',   min: 0,    icon: '🥉', reward: 220 },
+    { name: 'Silver',   min: 1150, icon: '🥈', reward: 360 },
+    { name: 'Gold',     min: 1350, icon: '🥇', reward: 540 },
+    { name: 'Platinum', min: 1600, icon: '💠', reward: 780 },
+    { name: 'Diamond',  min: 1900, icon: '💎', reward: 1100 },
+    { name: 'Astral Sovereign', min: 2250, icon: '👑', reward: 1600 },
+  ];
+
+  function getRank(elo) {
+    let cur = RANKS[0];
+    for (const r of RANKS) if (elo >= r.min) cur = r;
+    return cur;
+  }
+
+  return { RARITIES, ELEMENTS, CARDS, BY_ID, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES, RANKS, getRank };
+})();
