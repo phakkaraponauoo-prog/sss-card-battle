@@ -651,19 +651,110 @@
         </div>
       `;
 
+      const wrap = $('tear-wrap');
+      const topEl = $('tear-top');
+      const beam = $('laser-beam');
+
       let torn = false;
-      function ripPack() {
-        if (torn) return;
-        torn = true;
-        playSfx('tear');
-        const hint = $('tear-hint'); if (hint) hint.style.display = 'none';
-        $('laser-beam')?.classList.add('slice');
-        setTimeout(() => { $('tear-top')?.classList.add('ripped'); }, 230);
-        setTimeout(() => { $('tear-wrap')?.classList.add('drop-out'); }, 560);
-        setTimeout(() => { showCardAt(0); }, 980);
+      let pulledDown = false;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let tearProg = 0;
+      let pullDy = 0;
+      let lastTickStep = 0;
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (pulledDown) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        tearProg = 0;
+        pullDy = 0;
+        lastTickStep = 0;
+        wrap.setPointerCapture(e.pointerId);
+        if (!torn) {
+          topEl?.classList.add('dragging');
+          beam?.classList.add('dragging');
+        } else {
+          wrap.classList.add('dragging');
+        }
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging || pulledDown) return;
+        if (!torn) {
+          // Step 1: Manual horizontal drag to gradually tear open the top seal
+          const dx = Math.abs(e.clientX - startX);
+          tearProg = Math.min(1, dx / 165);
+          if (beam) {
+            beam.style.transformOrigin = e.clientX >= startX ? 'left center' : 'right center';
+            beam.style.opacity = String(Math.min(1, tearProg * 1.4));
+            beam.style.transform = `scaleX(${tearProg})`;
+          }
+          if (topEl) {
+            const dir = e.clientX >= startX ? 1 : -1;
+            topEl.style.transform = `translate(${dir * tearProg * 12}px, ${-tearProg * 16}px) rotate(${dir * tearProg * 7}deg)`;
+          }
+          const step = Math.floor(tearProg * 5);
+          if (step > lastTickStep) {
+            lastTickStep = step;
+            playSfx('hover');
+          }
+          if (tearProg >= 0.85) {
+            // Finished tearing the top! Wait for player to manually pull the pack downward next
+            torn = true;
+            dragging = false;
+            topEl?.classList.remove('dragging');
+            beam?.classList.remove('dragging');
+            if (beam) {
+              beam.style.transform = 'scaleX(1)';
+              beam.style.opacity = '1';
+              setTimeout(() => { if (beam) beam.style.opacity = '0'; }, 240);
+            }
+            if (topEl) {
+              topEl.style.transform = '';
+              topEl.classList.add('ripped');
+            }
+            playSfx('tear');
+          }
+        } else {
+          // Step 2: Manual downward drag to gradually pull the booster pack off
+          pullDy = Math.max(0, e.clientY - startY);
+          const tilt = Math.min(5, pullDy * 0.022);
+          wrap.style.transform = `translateY(${pullDy}px) rotate(${-tilt}deg)`;
+          wrap.style.opacity = String(Math.max(0.35, 1 - pullDy / 280));
+        }
+      });
+
+      function endPackDrag() {
+        if (!dragging || pulledDown) return;
+        dragging = false;
+        if (!torn) {
+          // Spring top seal back smoothly if not torn all the way
+          topEl?.classList.remove('dragging');
+          beam?.classList.remove('dragging');
+          if (beam) { beam.style.transform = 'scaleX(0)'; beam.style.opacity = '0'; }
+          if (topEl) { topEl.style.transform = ''; }
+        } else {
+          wrap.classList.remove('dragging');
+          if (pullDy >= 115) {
+            pulledDown = true;
+            playSfx('inspect');
+            wrap.style.transform = '';
+            wrap.style.opacity = '';
+            wrap.classList.add('drop-out');
+            setTimeout(() => { showCardAt(0); }, 360);
+          } else {
+            // Spring pack back smoothly so player can pull again
+            wrap.style.transform = '';
+            wrap.style.opacity = '';
+          }
+        }
       }
 
-      $('tear-wrap').addEventListener('click', ripPack);
+      wrap.addEventListener('pointerup', endPackDrag);
+      wrap.addEventListener('pointercancel', endPackDrag);
       $('st-skip').addEventListener('click', showSummaryGrid);
     }
 
