@@ -17,6 +17,8 @@ window.GameEngine = (() => {
       deck: [],
       clearedStages: {},
       items: {},
+      myAuctions: [],
+      marketAuctions: [],
       customArt: {},
       recentPulls: [],
     };
@@ -37,6 +39,8 @@ window.GameEngine = (() => {
       parsed.deck = (parsed.deck || []).filter(id => BY_ID[id] && cleanOwned[id]);
       parsed.clearedStages = parsed.clearedStages || {};
       parsed.items = parsed.items || {};
+      parsed.myAuctions = parsed.myAuctions || [];
+      parsed.marketAuctions = parsed.marketAuctions || [];
       if (parsed.clearedStages['1-1']) parsed.items.silverBell = true;
       parsed.recentPulls = (parsed.recentPulls || []).filter(p => BY_ID[p.id]);
       return parsed;
@@ -260,6 +264,124 @@ window.GameEngine = (() => {
     return { coins, isFirst, droppedItem };
   }
 
+  const AUCTION_FEE = 3000;
+  const AUCTION_DURATION_MS = 24 * 60 * 60 * 1000; // 1 วัน (24 ชั่วโมง)
+
+  function listCardForAuction(cardId, price) {
+    const own = state.owned[cardId];
+    const card = BY_ID[cardId];
+    if (!own || !card) return { ok: false, message: 'ไม่พบการ์ดในคลัง' };
+    if (own.locked) return { ok: false, message: 'การ์ดถูกล็อกอยู่ กรุณาปลดล็อกก่อนลงประมูล' };
+    const cleanPrice = Math.max(100, Math.min(999999, Math.floor(Number(price) || 0)));
+    if (cleanPrice < 100) return { ok: false, message: 'กรุณาตั้งราคาประมูลอย่างน้อย 100 เหรียญ' };
+    if (state.coins < AUCTION_FEE) {
+      return { ok: false, message: `เหรียญไม่พอค่าธรรมเนียมลงประมูล (ต้องใช้ ${AUCTION_FEE.toLocaleString('en-US')} เหรียญ)` };
+    }
+
+    state.coins -= AUCTION_FEE;
+    const isShiny = !!own.shiny;
+    if (own.copies > 1) {
+      own.copies -= 1;
+    } else {
+      delete state.owned[cardId];
+      state.deck = (state.deck || []).filter(id => id !== cardId);
+    }
+
+    const now = Date.now();
+    if (!state.myAuctions) state.myAuctions = [];
+    const listing = {
+      id: 'auc_' + now + '_' + Math.floor(Math.random() * 9999),
+      cardId,
+      isShiny,
+      price: cleanPrice,
+      fee: AUCTION_FEE,
+      listedAt: now,
+      expiresAt: now + AUCTION_DURATION_MS,
+      status: 'active',
+    };
+    state.myAuctions.unshift(listing);
+    save();
+    return { ok: true, listing };
+  }
+
+  function resolveExpiredAuctions() {
+    if (!state.myAuctions || state.myAuctions.length === 0) return [];
+    const now = Date.now();
+    const refunded = [];
+    let changed = false;
+
+    for (const item of state.myAuctions) {
+      if (item.status !== 'active') continue;
+      if (now >= item.expiresAt) {
+        // หมดเวลา 1 วัน ไม่มีผู้ซื้อ -> คืนการ์ด + คืนค่าธรรมเนียม 3,000 เหรียญ
+        if (BY_ID[item.cardId]) {
+          const prev = state.owned[item.cardId];
+          if (!prev) {
+            state.owned[item.cardId] = { copies: 1, level: 1, fuse: 0, evo: false, shiny: !!item.isShiny, locked: false };
+          } else {
+            prev.copies += 1;
+            if (item.isShiny) prev.shiny = true;
+          }
+        }
+        state.coins += item.fee;
+        item.status = 'refunded';
+        item.resolvedAt = now;
+        refunded.push(item);
+        changed = true;
+      }
+    }
+    if (changed) save();
+    return refunded;
+  }
+
+  function ensureMarketAuctions(forceRefresh = false) {
+    const now = Date.now();
+    const valid = (state.marketAuctions || []).filter(m => !m.sold && m.expiresAt > now && BY_ID[m.cardId]);
+    if (!forceRefresh && valid.length >= 4) {
+      state.marketAuctions = valid;
+      return state.marketAuctions;
+    }
+    const sellers = ['NightmareBroker', 'ValorMerchant', 'SongTrader', 'ShadowCollector', 'SpireDealer', 'WeaverMarket'];
+    const pool = [...CARDS].sort(() => Math.random() - 0.5).slice(0, 4);
+    state.marketAuctions = pool.map((c, idx) => {
+      const r = RARITIES[c.rarity];
+      const baseVal = Math.max(350, Math.round(r.sellCoins * (6.5 + Math.random() * 3.5)));
+      const isShiny = Math.random() < 0.05;
+      const price = Math.round((isShiny ? baseVal * 2.5 : baseVal) / 10) * 10;
+      const remHrs = 4 + Math.floor(Math.random() * 20);
+      return {
+        id: 'mkt_' + now + '_' + idx,
+        cardId: c.id,
+        isShiny,
+        seller: sellers[Math.floor(Math.random() * sellers.length)],
+        price,
+        expiresAt: now + remHrs * 60 * 60 * 1000,
+        sold: false,
+      };
+    });
+    save();
+    return state.marketAuctions;
+  }
+
+  function buyMarketAuction(auctionId) {
+    const item = (state.marketAuctions || []).find(m => m.id === auctionId && !m.sold);
+    if (!item) return { ok: false, message: 'ไม่พบรายการประมูลนี้แล้ว' };
+    if (Date.now() >= item.expiresAt) return { ok: false, message: 'รายการประมูลนี้หมดเวลาแล้ว' };
+    if (state.coins < item.price) return { ok: false, message: 'เหรียญไม่พอสำหรับซื้อการ์ดใบนี้' };
+
+    state.coins -= item.price;
+    item.sold = true;
+    const prev = state.owned[item.cardId];
+    if (!prev) {
+      state.owned[item.cardId] = { copies: 1, level: 1, fuse: 0, evo: false, shiny: !!item.isShiny, locked: false };
+    } else {
+      prev.copies += 1;
+      if (item.isShiny) prev.shiny = true;
+    }
+    save();
+    return { ok: true, item };
+  }
+
   function claimBonus() {
     const now = Date.now();
     const cd = 12 * 60 * 60 * 1000; // 12 ชั่วโมง
@@ -358,6 +480,7 @@ window.GameEngine = (() => {
     getState, save, calcStats, teamPower, openPack,
     levelUpCost, levelUp, fuseCard, evolveCard, sellCard,
     toggleLock, toggleDeck, autoFillDeck, recordStageClear,
+    AUCTION_FEE, listCardForAuction, resolveExpiredAuctions, ensureMarketAuctions, buyMarketAuction,
     claimBonus, generateOpponents, recordArenaResult, setCustomArt,
   };
 })();
