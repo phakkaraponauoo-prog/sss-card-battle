@@ -371,8 +371,11 @@
 
         <div class="bento-card">
           <div class="bento-head">
-            <div class="bento-title">การ์ดแรร์ (Top Chase)</div>
-            <div class="bento-sub">ระดับ B / A / S / SS • คลิกดู 3D</div>
+            <div>
+              <div class="bento-title">การ์ดแรร์ (Top Chase)</div>
+              <div class="bento-sub">ระดับ B / A / S / SS • คลิกดู 3D</div>
+            </div>
+            <button class="btn btn-sm" id="btn-view-all-chase">ดูทั้งหมด (${topChase.length} ใบ)</button>
           </div>
           <div class="slab-row" id="top-chase-row"></div>
         </div>
@@ -434,6 +437,8 @@
       }));
     });
 
+    $('btn-view-all-chase')?.addEventListener('click', () => openAllCardsModal(pack, topChase));
+
     const rr = $('recent-row');
     if (recent.length === 0) {
       rr.innerHTML = '<div style="padding:18px;color:var(--muted);font-size:13px">เปิดซองการ์ดด้านบนเพื่อเริ่มสะสมและดูประวัติสุ่มแบบเรียลไทม์ครับ</div>';
@@ -452,6 +457,56 @@
         rr.appendChild(wrap);
       });
     }
+  }
+
+  // ---------- ALL CARDS IN PACK MODAL (Top Chase -> ดูทั้งหมด) ----------
+  function openAllCardsModal(pack, cardsList) {
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    let modalFilter = 'All';
+    const usedRarities = new Set(cardsList.map(c => c.rarity));
+    const rarities = ['All', ...Object.keys(RARITIES).reverse().filter(r => usedRarities.has(r))];
+
+    function drawAll() {
+      const st = E.getState();
+      const filtered = cardsList
+        .filter(c => modalFilter === 'All' || c.rarity === modalFilter)
+        .sort((a, b) => RARITIES[b.rarity].rank - RARITIES[a.rarity].rank);
+
+      container.className = 'reveal-container';
+      container.innerHTML = `
+        <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:20px;font-weight:900">การ์ดทั้งหมดใน ${pack.name} (${cardsList.length} ใบ)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">คลิกที่การ์ดใบไหนก็ได้เพื่อดู 3D และพลิกอ่าน Passive หลังการ์ด</div>
+          </div>
+          <button class="btn btn-sm" id="btn-close-reveal">ปิด</button>
+        </div>
+        <div class="filters" id="all-cards-filters" style="width:100%;margin-bottom:0"></div>
+        <div class="reveal-grid" id="all-cards-grid"></div>
+      `;
+
+      const rf = $('all-cards-filters');
+      rarities.forEach(r => {
+        const b = document.createElement('button');
+        b.className = `chip${modalFilter === r ? ' active' : ''}`;
+        b.textContent = r === 'All' ? `ทั้งหมด (${cardsList.length})` : `Grade ${RARITIES[r].grade} • ${RARITIES[r].label}`;
+        b.addEventListener('click', () => { modalFilter = r; drawAll(); });
+        rf.appendChild(b);
+      });
+
+      const grid = $('all-cards-grid');
+      filtered.forEach(c => {
+        grid.appendChild(createCardEl(c.id, {
+          unowned: !st.owned[c.id],
+          onClick: () => openInspectModal(c.id),
+        }));
+      });
+
+      $('btn-close-reveal')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    }
+    drawAll();
   }
 
   // ---------- SUMMON CONFIRMATION SHEET ----------
