@@ -60,6 +60,13 @@ window.GameData = (() => {
       palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
     },
     {
+      id: 'sunny_storm', shadow: true, name: 'Sunny, Devil of the Storm', rarity: 'Mythic', element: 'Void',
+      hp: 492, atk: 134, spd: 35, live: true, img: 'assets/sunny_storm.png',
+      skill: { name: 'Abyssal Tempest', kind: 'aoe', mult: 1.44, desc: 'พายุเงาทมิฬซัดกระหน่ำศัตรูทั้งทีม 144% ATK' },
+      passive: { name: 'Eye of the Abyss', crit: 0.24, drain: 0.22, desc: 'คริ +24% และดูดเลือด 22% ทุกการโจมตี' },
+      palette: ['#09090b', '#18181b', '#d4d4d8'], emblem: ''
+    },
+    {
       id: 'nephis_web', shadow: true, name: 'Nephis, Immortal Changing Star', rarity: 'Mythic', element: 'Solar',
       hp: 470, atk: 122, spd: 31, live: true, img: 'assets/nephis_v2.png',
       skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.36, heal: 0.22, desc: 'เพลิงสีขาวโจมตีหมู่ 136% ATK + ฟื้นฟูทีม 22% HP' },
