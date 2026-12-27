@@ -161,8 +161,9 @@ window.GameData = (() => {
       }
     },
     nm_comp_3: {
-      id: 'nm_comp_3', name: 'ทหารองครักษ์ (Soldier)', title: 'Companion #3', rarity: 'Legendary',
-      hp: 680, atk: 122, spd: 29, palette: ['#09090b', '#3f1d2e', '#fda4af'], sigil: 'fangs',
+      id: 'nm_comp_3', name: 'ทหารรับจ้าง (Mercenary)', title: 'Companion #3', rarity: 'Legendary',
+      hp: 680, atk: 122, spd: 29, img: 'assets/mercenary.png',
+      palette: ['#09090b', '#3f1d2e', '#fda4af'], sigil: 'fangs',
       skill: { name: 'Spear Thrust', kind: 'single', mult: 1.38 },
       passive: {
         name: 'Iron Discipline',
