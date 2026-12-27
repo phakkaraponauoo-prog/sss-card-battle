@@ -106,6 +106,16 @@ window.GameData = (() => {
       passive: { name: "Oracle's Sight", guard: 0.14, desc: 'ลดดาเมจที่ได้รับ 14%' },
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
     },
+    {
+      id: 'cohort_support', shadow: true, name: 'Cohort of the Crimson Labyrinth', rarity: 'Epic', element: 'Solar',
+      hp: 340, atk: 76, spd: 29, live: true, img: 'assets/cohort_support.png',
+      skill: {
+        name: 'Labyrinth Sanctuary', kind: 'buff_team', atkBuff: 0.18, heal: 0.25,
+        desc: 'การ์ดซัพพอร์ต: ฟื้นฟูพลังชีวิตทั้งทีม 25% HP และเพิ่มพลังโจมตี +18% ATK'
+      },
+      passive: { name: 'Crimson Resolve', guard: 0.15, desc: 'ลดดาเมจที่ได้รับ 15%' },
+      palette: ['#18181b', '#991b1b', '#e2e8f0'], emblem: ''
+    },
   ];
 
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
