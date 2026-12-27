@@ -71,13 +71,20 @@ window.GameData = (() => {
       passive: { name: 'Blind Oracle', crit: 0.18, guard: 0.14, desc: 'คริ +18% และลดดาเมจ 14%' },
       palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
     },
-    // B — Epic (3★)
+    // B — Rare (3★)
     {
       id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
       hp: 310, atk: 78, spd: 26, live: true, img: 'assets/cassie_v2.png',
       skill: { name: 'Prophecy of Fate', kind: 'heal', mult: 0.28, desc: 'ร้อยด้ายโชคชะตาฟื้นฟูพลังชีวิตทั้งทีม 28% Max HP' },
       passive: { name: "Oracle's Sight", guard: 0.14, desc: 'ลดดาเมจที่ได้รับ 14%' },
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
+    },
+    {
+      id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess', rarity: 'Epic', element: 'Solar',
+      hp: 335, atk: 84, spd: 27, live: true, img: 'assets/cassie_priestess.png',
+      skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.30, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 30% Max HP' },
+      passive: { name: 'High Priestess', guard: 0.16, desc: 'ลดดาเมจที่ได้รับ 16%' },
+      palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
   ];
 
