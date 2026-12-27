@@ -152,7 +152,8 @@ window.GameData = (() => {
     },
     nm_comp_2: {
       id: 'nm_comp_2', name: 'นักปราชญ์ชรา (Scholar)', title: 'Companion #2', rarity: 'Epic',
-      hp: 520, atk: 92, spd: 26, palette: ['#09090b', '#312e81', '#a5b4fc'], sigil: 'eye',
+      hp: 520, atk: 92, spd: 26, img: 'assets/scholar.png',
+      palette: ['#09090b', '#312e81', '#a5b4fc'], sigil: 'eye',
       skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.20 },
       passive: {
         name: 'Sharp Eye',
