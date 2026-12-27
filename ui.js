@@ -1366,6 +1366,11 @@
 
   function applyDamageToUnit(attacker, target, rawDmg, crit) {
     let dmg = rawDmg;
+    // Passive innate evasion chance (e.g. Elusive Mist)
+    if (target.passive && target.passive.evadeChance && Math.random() < target.passive.evadeChance) {
+      spawnFloatText(target.uid, 'EVADE!', 'heal');
+      return { dmg: 0, dodged: true };
+    }
     // Check Shadow Step evade & counter stance
     if (target.evading) {
       if (Math.random() < 0.38) {
@@ -1537,6 +1542,17 @@
           }
         });
         logMsg = `${actor.name} ใช้บัพ ${sk.name} เพิ่มพลังโจมตีทั้งทีม +${Math.round(pctBuff * 100)}%${sk.heal ? ` และฟื้นฟู ${Math.round(sk.heal * 100)}% HP` : ''}`;
+      } else if (sk.kind === 'evade_team') {
+        playSfx('heal');
+        friends.forEach(f => {
+          f.evading = true;
+          spawnFloatText(f.uid, 'EVADE!', 'heal');
+          if (sk.heal) {
+            const h = Math.round(f.maxHp * sk.heal);
+            f.hp = Math.min(f.maxHp, f.hp + h);
+          }
+        });
+        logMsg = `${actor.name} ใช้สกิลหลบหนี ${sk.name} มอบสถานะหลบหลีกให้ทั้งทีมและฟื้นฟู ${Math.round((sk.heal || 0) * 100)}% HP!`;
       } else if (sk.kind === 'shadow_bond') {
         playSfx('skill');
         const sunnies = friends.filter(f => f.id.startsWith('sunny_'));
@@ -1729,6 +1745,7 @@
     const pTags = [];
     if (p.crit) pTags.push(`CRIT +${Math.round(p.crit * 100)}%`);
     if (p.drain) pTags.push(`ดูดเลือด +${Math.round(p.drain * 100)}%`);
+    if (p.evadeChance) pTags.push(`หลบหลีก +${Math.round(p.evadeChance * 100)}%`);
     if (p.guard) pTags.push(`ลดดาเมจ ${Math.round(p.guard * 100)}%`);
 
     const flipInner = document.createElement('div');
