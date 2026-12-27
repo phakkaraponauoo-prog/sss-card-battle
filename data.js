@@ -85,6 +85,13 @@ window.GameData = (() => {
       passive: { name: 'Blind Oracle', crit: 0.18, guard: 0.14, desc: 'คริ +18% และลดดาเมจ 14%' },
       palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
     },
+    {
+      id: 'forgotten_trio', shadow: true, name: 'Trio of the Forgotten Shore', rarity: 'Legendary', element: 'Void',
+      hp: 410, atk: 114, spd: 31, live: true, img: 'assets/forgotten_trio.png',
+      skill: { name: 'Oath of the Forgotten Shore', kind: 'aoe', mult: 1.36, heal: 0.15, desc: 'คำสาบานแห่งสามสหาย โจมตีหมู่ 136% ATK + ฟื้นฟูทีม 15% HP' },
+      passive: { name: 'Unbroken Trio', crit: 0.18, guard: 0.15, desc: 'คริ +18% และลดดาเมจ 15%' },
+      palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
+    },
     // B — Rare (Sleeper / Awakened Tier)
     {
       id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
