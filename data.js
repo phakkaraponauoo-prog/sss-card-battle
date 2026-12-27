@@ -49,6 +49,13 @@ window.GameData = (() => {
       passive: { name: 'Star of Ruin', guard: 0.18, crit: 0.20, desc: 'ลดดาเมจ 18% และคริ +20%' },
       palette: ['#1e293b', '#475569', '#e2e8f0'], emblem: ''
     },
+    {
+      id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Assassin', rarity: 'Mythic', element: 'Void',
+      hp: 485, atk: 130, spd: 34, live: true, img: 'assets/sunny_assassin.png',
+      skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.40, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 140% ATK' },
+      passive: { name: 'Silent Blade', crit: 0.24, drain: 0.22, desc: 'คริ +24% และดูดเลือด 22% ทุกการโจมตี' },
+      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
+    },
     // A — Legendary (4★)
     {
       id: 'sunny_lord', shadow: true, name: 'Sunny, Lord of Shadows', rarity: 'Legendary', element: 'Void',
