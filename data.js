@@ -89,7 +89,7 @@ window.GameData = (() => {
       desc: 'ซองสุ่มการ์ด Shadow Slave (3 ใบ/ซอง)',
       price: 300, count: 3, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #27272a, #18181b, #09090b)',
-      odds: { Common: 0, Rare: 0, Epic: 80, Legendary: 15, Mythic: 4.2, Astral: 0.8 },
+      odds: { Common: 0, Rare: 0, Epic: 83.2, Legendary: 15, Mythic: 1.2, Astral: 0.6 },
     },
   ];
 
