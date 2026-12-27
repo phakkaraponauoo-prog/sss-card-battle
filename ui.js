@@ -684,17 +684,39 @@
     const coverImg = res.pack.cover || 'assets/shadow_back.png';
 
     function showTearStage() {
+      // Determine leaked light color from the highest-rarity card inside this pack!
+      const bestPull = pulls[0];
+      const bestR = RARITIES[bestPull.rarity] || RARITIES.Epic;
+      const leakColor = bestPull.isShiny
+        ? '#facc15'
+        : bestR.grade === 'SS'
+          ? '#c084fc'
+          : bestR.grade === 'S'
+            ? '#f59e0b'
+            : bestR.grade === 'A'
+              ? '#cbd5e1'
+              : '#3b82f6';
+      const washGrad = bestPull.isShiny
+        ? 'radial-gradient(circle at 50% 42%, rgba(250,204,21,0.55), transparent 72%)'
+        : bestR.grade === 'SS'
+          ? 'radial-gradient(circle at 50% 42%, rgba(192,132,252,0.58), rgba(56,189,248,0.22) 45%, transparent 76%)'
+          : bestR.grade === 'S'
+            ? 'radial-gradient(circle at 50% 42%, rgba(245,158,11,0.52), transparent 74%)'
+            : `radial-gradient(circle at 50% 42%, ${leakColor}48, transparent 72%)`;
+
       container.innerHTML = `
-        <div class="pack-stage">
+        <div class="pack-stage" style="--tear-c:${leakColor}">
+          <div class="stage-wash" id="tear-wash" style="background:${washGrad}"></div>
           <div class="stage-topbar">
             <button class="btn btn-sm" id="st-skip">ข้ามทั้งหมด</button>
             <span class="wallet-pill">${res.pack.name} • ${pulls.length} ใบ</span>
           </div>
           <div class="stage-center">
-            <div class="tear-pack-wrap" id="tear-wrap">
+            <div class="tear-pack-wrap" id="tear-wrap" style="--tear-c:${leakColor}">
               <div class="tear-inner-peek" id="tear-peek"></div>
               <div class="tear-pack-body"><img src="${coverImg}" alt="" /></div>
               <div class="tear-pack-top" id="tear-top"><img src="${coverImg}" alt="" /></div>
+              <div class="tear-light-leak" id="tear-leak"></div>
               <div class="tear-crack" id="tear-crack"></div>
               <div class="laser-beam" id="laser-beam"></div>
             </div>
@@ -707,6 +729,8 @@
       const topEl = $('tear-top');
       const beam = $('laser-beam');
       const crack = $('tear-crack');
+      const leak = $('tear-leak');
+      const tearWash = $('tear-wash');
       const peek = $('tear-peek');
 
       let torn = false;
@@ -724,6 +748,7 @@
         for (let i = 0; i < 2; i++) {
           const sp = document.createElement('div');
           sp.className = 'tear-spark';
+          sp.style.setProperty('--tear-c', leakColor);
           sp.style.left = `${Math.max(8, Math.min(w - 8, x))}px`;
           sp.style.top = `${60 + (Math.random() - 0.5) * 10}px`;
           sp.style.setProperty('--sx', `${(Math.random() - 0.5) * 44}px`);
@@ -745,6 +770,7 @@
         if (!torn) {
           topEl?.classList.add('dragging');
           beam?.classList.add('dragging');
+          leak?.classList.add('dragging');
           wrap.classList.add('dragging');
         } else {
           wrap.classList.add('dragging');
@@ -754,7 +780,7 @@
       wrap.addEventListener('pointermove', (e) => {
         if (!dragging || pulledDown) return;
         if (!torn) {
-          // Step 1: Realistic gradual foil tearing across the top seam
+          // Step 1: Realistic gradual foil tearing across the top seam + rarity light leaking out!
           const rawDx = e.clientX - startX;
           const dir = rawDx >= 0 ? 1 : -1;
           const dx = Math.abs(rawDx);
@@ -770,6 +796,14 @@
             crack.style.transformOrigin = origin;
             crack.style.opacity = String(Math.min(1, tearProg * 1.4));
             crack.style.transform = `scaleX(${tearProg})`;
+          }
+          if (leak) {
+            leak.style.transformOrigin = origin;
+            leak.style.opacity = String(Math.min(1, tearProg * 1.15));
+            leak.style.transform = `scaleX(${Math.max(0.15, tearProg)}) scaleY(${0.35 + tearProg * 0.95})`;
+          }
+          if (tearWash) {
+            tearWash.style.opacity = String(tearProg * 0.72);
           }
           if (topEl) {
             // Top foil peels back realistically as you rip across
@@ -788,11 +822,12 @@
           }
 
           if (tearProg >= 0.86) {
-            // Foil completely torn! Top strip flies off & glowing card edge peeks out
+            // Foil completely torn! Top strip flies off & rarity light shines from inside
             torn = true;
             dragging = false;
             topEl?.classList.remove('dragging');
             beam?.classList.remove('dragging');
+            leak?.classList.remove('dragging');
             wrap.classList.remove('dragging');
             wrap.style.transform = '';
             if (beam) {
@@ -800,6 +835,11 @@
               beam.style.opacity = '1';
               setTimeout(() => { if (beam) beam.style.opacity = '0'; }, 240);
             }
+            if (leak) {
+              leak.style.transform = 'scaleX(1.05) scaleY(1.25)';
+              leak.style.opacity = '0.95';
+            }
+            if (tearWash) tearWash.style.opacity = '0.88';
             if (crack) {
               crack.style.transform = 'scaleX(1)';
               crack.style.opacity = '0.9';
@@ -830,10 +870,13 @@
         if (!torn) {
           topEl?.classList.remove('dragging');
           beam?.classList.remove('dragging');
+          leak?.classList.remove('dragging');
           wrap.classList.remove('dragging');
           wrap.style.transform = '';
           if (beam) { beam.style.transform = 'scaleX(0)'; beam.style.opacity = '0'; }
           if (crack) { crack.style.transform = 'scaleX(0)'; crack.style.opacity = '0'; }
+          if (leak) { leak.style.transform = 'scaleX(0.1) scaleY(0.35)'; leak.style.opacity = '0'; }
+          if (tearWash) tearWash.style.opacity = '0';
           if (topEl) { topEl.style.transform = ''; }
         } else {
           wrap.classList.remove('dragging');
