@@ -1703,6 +1703,7 @@
     if (tab !== 'stage') activeBattle = null;
     currentTab = tab;
     document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
     syncStageBgm();
     render();
   }
@@ -1762,6 +1763,7 @@
   $('btn-daily').addEventListener('click', doClaimBonus);
   $('sb-welcome-btn').addEventListener('click', doClaimBonus);
   $('btn-toggle-sb').addEventListener('click', () => $('app-shell').classList.toggle('sb-collapsed'));
+  if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
 
   const savedTheme = localStorage.getItem('astral_card_theme') || 'light';
   function applyTheme(theme) {
