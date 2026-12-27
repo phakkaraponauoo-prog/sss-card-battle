@@ -87,10 +87,10 @@ window.GameData = (() => {
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
     },
     {
-      id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess', rarity: 'Epic', element: 'Solar',
-      hp: 335, atk: 84, spd: 27, live: true, img: 'assets/cassie_priestess.png',
-      skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.30, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 30% Max HP' },
-      passive: { name: 'High Priestess', guard: 0.16, desc: 'ลดดาเมจที่ได้รับ 16%' },
+      id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess', rarity: 'Astral', element: 'Solar',
+      hp: 530, atk: 138, spd: 34, live: true, img: 'assets/cassie_priestess.png',
+      skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.38, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 38% Max HP' },
+      passive: { name: 'High Priestess', guard: 0.24, crit: 0.22, desc: 'ลดดาเมจที่ได้รับ 24% และคริ +22%' },
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
   ];
