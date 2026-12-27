@@ -142,6 +142,15 @@
       } else if (kind === 'locked') {
         tone(220, 0.12, 'triangle', 0.06, 0);
         tone(185, 0.14, 'triangle', 0.05, 0.08);
+      } else if (kind === 'legend') {
+        // Golden heroic Legend (S) fanfare
+        tone(196, 0.28, 'triangle', 0.11, 0);
+        [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.50, 'triangle', 0.11, i * 0.055));
+      } else if (kind === 'mythic') {
+        // Epic Sovereign Mythic (SS) supernova sub-drop + celestial chord
+        tone(110, 0.55, 'sawtooth', 0.10, 0);
+        tone(220, 0.45, 'triangle', 0.11, 0.04);
+        [523, 659, 784, 988, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f, 0.68, 'sine', 0.10, 0.06 + i * 0.05));
       } else if (kind === 'high') {
         [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.45, 'triangle', 0.11, i * 0.06));
       } else {
@@ -150,7 +159,7 @@
     } catch {}
   }
 
-  // Particle explosion burst on reveal canvas
+  // Particle explosion burst on reveal canvas (Supercharged for S & SS!)
   function fireRevealBurst(canvas, grade, color) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -159,49 +168,86 @@
     const cx = w * 0.5, cy = h * 0.44;
     const isSS = grade === 'SS';
     const isS = grade === 'S';
-    const count = isSS ? 110 : isS ? 80 : grade === 'A' ? 58 : 40;
-    const rainbow = ['#f43f5e', '#f59e0b', '#fde047', '#22c55e', '#38e8ff', '#a855f7', '#ffffff'];
-    const palette = isSS ? rainbow : [color, '#ffffff', '#fde047'];
+    const count = isSS ? 220 : isS ? 140 : grade === 'A' ? 62 : 40;
+    const mythicPalette = ['#f43f5e', '#e879f9', '#a855f7', '#38bdf8', '#fde047', '#ffffff'];
+    const legendPalette = ['#fef08a', '#fde047', '#f59e0b', '#fb923c', '#ffffff'];
+    const palette = isSS ? mythicPalette : (isS ? legendPalette : [color, '#ffffff', '#fde047']);
 
-    const parts = Array.from({ length: count }, () => {
+    const parts = Array.from({ length: count }, (_, idx) => {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 2.2 + Math.random() * (isSS ? 9.5 : 6.8);
+      const spd = (isSS ? 2.6 : 2.0) + Math.random() * (isSS ? 12.5 : isS ? 9.2 : 6.5);
       return {
-        x: cx + (Math.random() - 0.5) * 40,
-        y: cy + (Math.random() - 0.5) * 60,
+        x: cx + (Math.random() - 0.5) * 44,
+        y: cy + (Math.random() - 0.5) * 64,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 1.5,
-        r: 2 + Math.random() * (isSS ? 5.5 : 4),
+        vy: Math.sin(ang) * spd - (isSS ? 2.2 : 1.5),
+        r: (isSS ? 2.4 : 2.0) + Math.random() * (isSS ? 6.2 : isS ? 4.8 : 3.8),
         life: 1,
-        decay: 0.012 + Math.random() * 0.016,
+        decay: (isSS ? 0.008 : isS ? 0.010 : 0.014) + Math.random() * 0.013,
         c: palette[Math.floor(Math.random() * palette.length)],
-        star: Math.random() < 0.45,
+        star: Math.random() < (isSS ? 0.62 : isS ? 0.55 : 0.45),
+        streak: (isSS || isS) && idx % 5 === 0,
       };
     });
+
+    // Radiant lightning / energy arcs for SS Mythic
+    const arcs = isSS ? Array.from({ length: 14 }, () => {
+      const ang = Math.random() * Math.PI * 2;
+      return { ang, len: 130 + Math.random() * 140, life: 1, c: mythicPalette[Math.floor(Math.random() * mythicPalette.length)] };
+    }) : [];
 
     function frame() {
       ctx.clearRect(0, 0, w, h);
       let alive = 0;
+      for (const a of arcs) {
+        if (a.life <= 0) continue;
+        alive++;
+        a.life -= 0.025;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, a.life * 0.85);
+        ctx.strokeStyle = a.c;
+        ctx.shadowColor = a.c;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        const midX = cx + Math.cos(a.ang + 0.14) * (a.len * 0.52);
+        const midY = cy + Math.sin(a.ang + 0.14) * (a.len * 0.52);
+        const endX = cx + Math.cos(a.ang) * a.len;
+        const endY = cy + Math.sin(a.ang) * a.len;
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.restore();
+      }
       for (const p of parts) {
         if (p.life <= 0) continue;
         alive++;
+        const px = p.x, py = p.y;
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.97;
-        p.vy = p.vy * 0.97 + 0.09;
+        p.vx *= 0.968;
+        p.vy = p.vy * 0.968 + 0.08;
         p.life -= p.decay;
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.c;
+        ctx.strokeStyle = p.c;
         ctx.shadowColor = p.c;
-        ctx.shadowBlur = 10;
-        if (p.star) {
+        ctx.shadowBlur = isSS ? 14 : 10;
+        if (p.streak) {
+          ctx.lineWidth = p.r * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(px - p.vx * 2.2, py - p.vy * 2.2);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        } else if (p.star) {
           ctx.translate(p.x, p.y);
           ctx.beginPath();
           for (let i = 0; i < 4; i++) {
             const a = (i * Math.PI) / 2;
-            ctx.lineTo(Math.cos(a) * p.r * 2.1, Math.sin(a) * p.r * 2.1);
-            ctx.lineTo(Math.cos(a + Math.PI / 4) * p.r * 0.55, Math.sin(a + Math.PI / 4) * p.r * 0.55);
+            ctx.lineTo(Math.cos(a) * p.r * 2.2, Math.sin(a) * p.r * 2.2);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * p.r * 0.52, Math.sin(a + Math.PI / 4) * p.r * 0.52);
           }
           ctx.closePath();
           ctx.fill();
@@ -654,19 +700,35 @@
       const card = BY_ID[pull.id];
       const r = RARITIES[card.rarity];
       const isLast = idx === pulls.length - 1;
-      const isHigh = r.rank >= 5 || pull.isShiny;
+      const isSS = r.grade === 'SS';
+      const isS = r.grade === 'S';
+      const isHigh = isSS || isS || pull.isShiny;
 
       const washBg = pull.isShiny
-        ? 'radial-gradient(circle at 50% 45%, rgba(250,204,21,0.55), rgba(217,119,6,0.24) 48%, transparent 78%)'
-        : r.grade === 'SS'
-          ? 'radial-gradient(circle at 50% 45%, rgba(168,85,247,0.5), rgba(236,72,153,0.26) 48%, transparent 78%)'
-          : `radial-gradient(circle at 50% 45%, ${r.color}58, ${r.color}18 52%, transparent 80%)`;
-      const rayColor = pull.isShiny ? 'rgba(250,204,21,0.42)' : r.grade === 'SS' ? 'rgba(192,132,252,0.34)' : `${r.color}44`;
+        ? 'radial-gradient(circle at 50% 45%, rgba(250,204,21,0.68), rgba(217,119,6,0.34) 48%, transparent 80%)'
+        : isSS
+          ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+          : isS
+            ? 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)'
+            : `radial-gradient(circle at 50% 45%, ${r.color}58, ${r.color}18 52%, transparent 80%)`;
+      const rayColor = pull.isShiny
+        ? 'rgba(250,204,21,0.55)'
+        : isSS
+          ? 'rgba(232,121,249,0.52)'
+          : isS
+            ? 'rgba(250,204,21,0.56)'
+            : `${r.color}44`;
+      const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+      const tierBannerTxt = isSS ? 'MYTHIC • SS' : (isS ? 'LEGEND • S' : '');
 
       container.innerHTML = `
         <div class="pack-stage" id="pack-stage">
           <div class="stage-wash" id="st-wash" style="background:${washBg}"></div>
-          <div class="fx-rays" id="fx-rays" style="--ray-c:${rayColor}"></div>
+          <div class="fx-rays${isSS ? ' rays-fast' : ''}" id="fx-rays" style="--ray-c:${rayColor}"></div>
+          ${(isSS || isS) ? `<div class="fx-rays-2" id="fx-rays-2" style="--ray-c2:${rayColor2}"></div>` : ''}
+          ${(isSS || isS) ? `<div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'}" id="fx-sw-1"></div>` : ''}
+          ${isSS ? `<div class="fx-shockwave tier-ss delay-1" id="fx-sw-2"></div><div class="fx-shockwave tier-ss delay-2" id="fx-sw-3"></div>` : ''}
+          ${tierBannerTxt ? `<div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'}" id="fx-banner">${tierBannerTxt}</div>` : ''}
           <div class="fx-flash" id="fx-flash"></div>
           <canvas class="fx-canvas" id="fx-canvas"></canvas>
           <div class="stage-topbar">
@@ -675,7 +737,7 @@
           </div>
           <div class="stage-center">
             <div class="slab-reveal-box" id="slab-box">
-              <div class="reveal-glow-ring" id="glow-ring" style="background:${pull.isShiny ? 'linear-gradient(135deg,#b45309,#f59e0b,#fef08a,#d97706)' : r.grade === 'SS' ? 'linear-gradient(135deg,#f43f5e,#f59e0b,#06b6d4,#a855f7)' : r.color}"></div>
+              <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''}" id="glow-ring" style="background:${pull.isShiny ? 'linear-gradient(135deg,#b45309,#f59e0b,#fef08a,#d97706)' : isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : isS ? 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)' : r.color}"></div>
               <div id="slab-mount"></div>
               <div class="card-lid" id="card-lid" style="--pack-border:${res.pack.gradient}">
                 <img src="${coverImg}" alt="" />
@@ -722,14 +784,20 @@
         lid.style.transform = '';
         lid.classList.add('opened');
 
-        // Epic reveal VFX: flash, rays, glow, particle burst, impact shake & sound!
-        $('fx-flash')?.classList.add('boom');
+        // Epic reveal VFX: flash, counter-rotating rays, shockwaves, tier banner, particle supernova, impact shake & sound!
+        $('fx-flash')?.classList.add(isSS ? 'boom-ss' : isS ? 'boom-s' : 'boom');
         $('fx-rays')?.classList.add('on');
+        $('fx-rays-2')?.classList.add('on');
+        $('fx-sw-1')?.classList.add('go');
+        $('fx-sw-2')?.classList.add('go');
+        $('fx-sw-3')?.classList.add('go');
+        $('fx-banner')?.classList.add('on');
         if (wash) { wash.style.opacity = ''; wash.classList.add('on'); }
         if (glow) { glow.style.opacity = ''; glow.classList.add('on'); }
-        if (isHigh) $('pack-stage')?.classList.add('impact-shake');
-        fireRevealBurst($('fx-canvas'), pull.isShiny ? 'S' : r.grade, pull.isShiny ? '#facc15' : r.color);
-        playSfx(isHigh ? 'high' : 'open');
+        if (isSS) $('pack-stage')?.classList.add('impact-shake-ss');
+        else if (isHigh) $('pack-stage')?.classList.add('impact-shake');
+        fireRevealBurst($('fx-canvas'), pull.isShiny && !isSS ? 'S' : r.grade, pull.isShiny ? '#facc15' : r.color);
+        playSfx(isSS ? 'mythic' : isS ? 'legend' : isHigh ? 'high' : 'open');
         setTimeout(() => { $('rev-sheet')?.classList.add('show'); }, 220);
       }
 
@@ -811,7 +879,65 @@
       $('btn-reopen').addEventListener('click', () => triggerPackOpen(packId, qty));
       $('btn-close-reveal').addEventListener('click', () => {
         overlay.classList.add('hidden');
-        render();
+        // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
+  window.previewRevealVfx = (cardId) => {
+    const card = BY_ID[cardId] || CARDS[0];
+    const r = RARITIES[card.rarity];
+    const pack = PACKS[0];
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    container.className = '';
+    const isSS = r.grade === 'SS';
+    const isS = r.grade === 'S';
+    const washBg = isSS
+      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    container.innerHTML = `
+      <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
+        <div class="stage-wash on" style="background:${washBg}"></div>
+        <div class="fx-rays on${isSS ? ' rays-fast' : ''}" style="--ray-c:${rayColor}"></div>
+        <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
+        <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
+        ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+        <div class="stage-topbar">
+          <button class="btn btn-sm" id="st-skip">ปิด</button>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+        </div>
+        <div class="stage-center">
+          <div class="slab-reveal-box">
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div id="slab-mount"></div>
+          </div>
+        </div>
+        <div class="reveal-sheet show">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:17px">${card.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
+                <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">มูลค่าขายคืน</div>
+              <div style="font-weight:900;color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+  };
+
+  render();
       });
     }
 
@@ -1901,12 +2027,128 @@
         updateHUD();
         if (res.removed) overlay.classList.add('hidden');
         else openInspectModal(cardId, true);
-        render();
+        // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
+  window.previewRevealVfx = (cardId) => {
+    const card = BY_ID[cardId] || CARDS[0];
+    const r = RARITIES[card.rarity];
+    const pack = PACKS[0];
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    container.className = '';
+    const isSS = r.grade === 'SS';
+    const isS = r.grade === 'S';
+    const washBg = isSS
+      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    container.innerHTML = `
+      <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
+        <div class="stage-wash on" style="background:${washBg}"></div>
+        <div class="fx-rays on${isSS ? ' rays-fast' : ''}" style="--ray-c:${rayColor}"></div>
+        <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
+        <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
+        ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+        <div class="stage-topbar">
+          <button class="btn btn-sm" id="st-skip">ปิด</button>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+        </div>
+        <div class="stage-center">
+          <div class="slab-reveal-box">
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div id="slab-mount"></div>
+          </div>
+        </div>
+        <div class="reveal-sheet show">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:17px">${card.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
+                <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">มูลค่าขายคืน</div>
+              <div style="font-weight:900;color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+  };
+
+  render();
       });
       $('ins-lock').addEventListener('click', () => {
         E.toggleLock(cardId);
         openInspectModal(cardId, true);
-        render();
+        // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
+  window.previewRevealVfx = (cardId) => {
+    const card = BY_ID[cardId] || CARDS[0];
+    const r = RARITIES[card.rarity];
+    const pack = PACKS[0];
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    container.className = '';
+    const isSS = r.grade === 'SS';
+    const isS = r.grade === 'S';
+    const washBg = isSS
+      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    container.innerHTML = `
+      <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
+        <div class="stage-wash on" style="background:${washBg}"></div>
+        <div class="fx-rays on${isSS ? ' rays-fast' : ''}" style="--ray-c:${rayColor}"></div>
+        <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
+        <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
+        ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+        <div class="stage-topbar">
+          <button class="btn btn-sm" id="st-skip">ปิด</button>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+        </div>
+        <div class="stage-center">
+          <div class="slab-reveal-box">
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div id="slab-mount"></div>
+          </div>
+        </div>
+        <div class="reveal-sheet show">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:17px">${card.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
+                <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">มูลค่าขายคืน</div>
+              <div style="font-weight:900;color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+  };
+
+  render();
       });
     }
   }
@@ -2107,7 +2349,65 @@
     document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
     syncStageBgm();
-    render();
+    // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
+  window.previewRevealVfx = (cardId) => {
+    const card = BY_ID[cardId] || CARDS[0];
+    const r = RARITIES[card.rarity];
+    const pack = PACKS[0];
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    container.className = '';
+    const isSS = r.grade === 'SS';
+    const isS = r.grade === 'S';
+    const washBg = isSS
+      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    container.innerHTML = `
+      <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
+        <div class="stage-wash on" style="background:${washBg}"></div>
+        <div class="fx-rays on${isSS ? ' rays-fast' : ''}" style="--ray-c:${rayColor}"></div>
+        <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
+        <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
+        ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+        <div class="stage-topbar">
+          <button class="btn btn-sm" id="st-skip">ปิด</button>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+        </div>
+        <div class="stage-center">
+          <div class="slab-reveal-box">
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div id="slab-mount"></div>
+          </div>
+        </div>
+        <div class="reveal-sheet show">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:17px">${card.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
+                <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">มูลค่าขายคืน</div>
+              <div style="font-weight:900;color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+  };
+
+  render();
   }
 
   function render() {
@@ -2179,6 +2479,64 @@
   document.querySelectorAll('.theme-opt').forEach(b => {
     b.addEventListener('click', () => applyTheme(b.dataset.themeSet));
   });
+
+  // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
+  window.previewRevealVfx = (cardId) => {
+    const card = BY_ID[cardId] || CARDS[0];
+    const r = RARITIES[card.rarity];
+    const pack = PACKS[0];
+    const overlay = $('reveal-overlay');
+    const container = $('reveal-container');
+    overlay.classList.remove('hidden');
+    container.className = '';
+    const isSS = r.grade === 'SS';
+    const isS = r.grade === 'S';
+    const washBg = isSS
+      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    container.innerHTML = `
+      <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
+        <div class="stage-wash on" style="background:${washBg}"></div>
+        <div class="fx-rays on${isSS ? ' rays-fast' : ''}" style="--ray-c:${rayColor}"></div>
+        <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
+        <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
+        ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
+        <canvas class="fx-canvas" id="fx-canvas"></canvas>
+        <div class="stage-topbar">
+          <button class="btn btn-sm" id="st-skip">ปิด</button>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+        </div>
+        <div class="stage-center">
+          <div class="slab-reveal-box">
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div id="slab-mount"></div>
+          </div>
+        </div>
+        <div class="reveal-sheet show">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:17px">${card.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
+                <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">มูลค่าขายคืน</div>
+              <div style="font-weight:900;color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+  };
 
   render();
 })();
