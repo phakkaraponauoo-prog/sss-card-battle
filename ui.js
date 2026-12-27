@@ -130,8 +130,58 @@
         tone(680, 0.085, 'sine', 0.065, 0.028);
         tone(1046, 0.14, 'sine', 0.045, 0.06);
       } else if (kind === 'tear') {
-        tone(620, 0.16, 'sawtooth', 0.06, 0);
-        tone(980, 0.22, 'triangle', 0.08, 0.06);
+        // Realistic final metallic foil snap-rip (filtered noise + crisp pop)
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.16);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(3200, now);
+        filt.frequency.exponentialRampToValueAtTime(5600, now + 0.14);
+        filt.Q.value = 1.4;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+        src.start(now);
+        tone(880, 0.10, 'triangle', 0.05, 0.02);
+      } else if (kind === 'foil_crinkle') {
+        // Tiny realistic foil crinkle tick while gradually tearing across
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.045);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'highpass';
+        filt.frequency.setValueAtTime(2600 + Math.random() * 1800, now);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+        src.start(now);
+      } else if (kind === 'card_slide') {
+        // Soft papery card sliding out of foil pack
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.14);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(1400, now);
+        filt.frequency.exponentialRampToValueAtTime(2400, now + 0.13);
+        filt.Q.value = 1.2;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+        src.start(now);
       } else if (kind === 'welcome') {
         // Distinct Welcome Pack unwrap + warm golden coin chime
         tone(392, 0.14, 'triangle', 0.09, 0);
@@ -642,8 +692,10 @@
           </div>
           <div class="stage-center">
             <div class="tear-pack-wrap" id="tear-wrap">
+              <div class="tear-inner-peek" id="tear-peek"></div>
               <div class="tear-pack-body"><img src="${coverImg}" alt="" /></div>
               <div class="tear-pack-top" id="tear-top"><img src="${coverImg}" alt="" /></div>
+              <div class="tear-crack" id="tear-crack"></div>
               <div class="laser-beam" id="laser-beam"></div>
             </div>
           </div>
@@ -654,6 +706,8 @@
       const wrap = $('tear-wrap');
       const topEl = $('tear-top');
       const beam = $('laser-beam');
+      const crack = $('tear-crack');
+      const peek = $('tear-peek');
 
       let torn = false;
       let pulledDown = false;
@@ -662,7 +716,22 @@
       let startY = 0;
       let tearProg = 0;
       let pullDy = 0;
-      let lastTickStep = 0;
+      let lastCrinkleStep = 0;
+
+      function spawnTearSpark(prog, dir) {
+        const w = wrap.offsetWidth || 300;
+        const x = dir >= 0 ? prog * w : (1 - prog) * w;
+        for (let i = 0; i < 2; i++) {
+          const sp = document.createElement('div');
+          sp.className = 'tear-spark';
+          sp.style.left = `${Math.max(8, Math.min(w - 8, x))}px`;
+          sp.style.top = `${60 + (Math.random() - 0.5) * 10}px`;
+          sp.style.setProperty('--sx', `${(Math.random() - 0.5) * 44}px`);
+          sp.style.setProperty('--sy', `${-16 - Math.random() * 34}px`);
+          wrap.appendChild(sp);
+          setTimeout(() => sp.remove(), 440);
+        }
+      }
 
       wrap.addEventListener('pointerdown', (e) => {
         if (pulledDown) return;
@@ -671,11 +740,12 @@
         startY = e.clientY;
         tearProg = 0;
         pullDy = 0;
-        lastTickStep = 0;
+        lastCrinkleStep = 0;
         wrap.setPointerCapture(e.pointerId);
         if (!torn) {
           topEl?.classList.add('dragging');
           beam?.classList.add('dragging');
+          wrap.classList.add('dragging');
         } else {
           wrap.classList.add('dragging');
         }
@@ -684,46 +754,73 @@
       wrap.addEventListener('pointermove', (e) => {
         if (!dragging || pulledDown) return;
         if (!torn) {
-          // Step 1: Manual horizontal drag to gradually tear open the top seal
-          const dx = Math.abs(e.clientX - startX);
+          // Step 1: Realistic gradual foil tearing across the top seam
+          const rawDx = e.clientX - startX;
+          const dir = rawDx >= 0 ? 1 : -1;
+          const dx = Math.abs(rawDx);
           tearProg = Math.min(1, dx / 210);
+          const origin = dir >= 0 ? 'left center' : 'right center';
+
           if (beam) {
-            beam.style.transformOrigin = e.clientX >= startX ? 'left center' : 'right center';
-            beam.style.opacity = String(Math.min(1, tearProg * 1.4));
+            beam.style.transformOrigin = origin;
+            beam.style.opacity = String(Math.min(0.95, tearProg * 1.3));
             beam.style.transform = `scaleX(${tearProg})`;
           }
+          if (crack) {
+            crack.style.transformOrigin = origin;
+            crack.style.opacity = String(Math.min(1, tearProg * 1.4));
+            crack.style.transform = `scaleX(${tearProg})`;
+          }
           if (topEl) {
-            const dir = e.clientX >= startX ? 1 : -1;
-            topEl.style.transform = `translate(${dir * tearProg * 12}px, ${-tearProg * 16}px) rotate(${dir * tearProg * 7}deg)`;
+            // Top foil peels back realistically as you rip across
+            topEl.style.transformOrigin = dir >= 0 ? 'right bottom' : 'left bottom';
+            topEl.style.transform = `translate(${dir * tearProg * 16}px, ${-tearProg * 26}px) rotate(${dir * tearProg * 11}deg) skewX(${-dir * tearProg * 6}deg)`;
           }
-          const step = Math.floor(tearProg * 5);
-          if (step > lastTickStep) {
-            lastTickStep = step;
-            playSfx('hover');
+          // Subtle tactile pack tension micro-shake while ripping foil
+          const jitter = Math.sin(tearProg * 36) * 1.8;
+          wrap.style.transform = `translateX(${jitter}px) rotate(${dir * tearProg * 1.2}deg)`;
+
+          const step = Math.floor(tearProg * 10);
+          if (step > lastCrinkleStep) {
+            lastCrinkleStep = step;
+            playSfx('foil_crinkle');
+            spawnTearSpark(tearProg, dir);
           }
-          if (tearProg >= 0.85) {
-            // Finished tearing the top! Wait for player to manually pull the pack downward next
+
+          if (tearProg >= 0.86) {
+            // Foil completely torn! Top strip flies off & glowing card edge peeks out
             torn = true;
             dragging = false;
             topEl?.classList.remove('dragging');
             beam?.classList.remove('dragging');
+            wrap.classList.remove('dragging');
+            wrap.style.transform = '';
             if (beam) {
               beam.style.transform = 'scaleX(1)';
               beam.style.opacity = '1';
               setTimeout(() => { if (beam) beam.style.opacity = '0'; }, 240);
             }
+            if (crack) {
+              crack.style.transform = 'scaleX(1)';
+              crack.style.opacity = '0.9';
+            }
             if (topEl) {
               topEl.style.transform = '';
               topEl.classList.add('ripped');
             }
+            peek?.classList.add('show');
             playSfx('tear');
+            spawnTearSpark(0.92, dir);
           }
         } else {
-          // Step 2: Manual downward drag to gradually pull the booster pack off
+          // Step 2: Realistic downward pull of the torn foil sleeve off the card
           pullDy = Math.max(0, e.clientY - startY);
-          const tilt = Math.min(5, pullDy * 0.022);
+          const tilt = Math.min(5, pullDy * 0.02);
           wrap.style.transform = `translateY(${pullDy}px) rotate(${-tilt}deg)`;
-          wrap.style.opacity = String(Math.max(0.35, 1 - pullDy / 280));
+          wrap.style.opacity = String(Math.max(0.32, 1 - pullDy / 320));
+          if (peek) {
+            peek.style.transform = `translateY(${-Math.min(48, pullDy * 0.35)}px)`;
+          }
         }
       });
 
@@ -731,24 +828,26 @@
         if (!dragging || pulledDown) return;
         dragging = false;
         if (!torn) {
-          // Spring top seal back smoothly if not torn all the way
           topEl?.classList.remove('dragging');
           beam?.classList.remove('dragging');
+          wrap.classList.remove('dragging');
+          wrap.style.transform = '';
           if (beam) { beam.style.transform = 'scaleX(0)'; beam.style.opacity = '0'; }
+          if (crack) { crack.style.transform = 'scaleX(0)'; crack.style.opacity = '0'; }
           if (topEl) { topEl.style.transform = ''; }
         } else {
           wrap.classList.remove('dragging');
           if (pullDy >= 135) {
             pulledDown = true;
-            playSfx('inspect');
+            playSfx('card_slide');
             wrap.style.transform = '';
             wrap.style.opacity = '';
             wrap.classList.add('drop-out');
             setTimeout(() => { showCardAt(0); }, 360);
           } else {
-            // Spring pack back smoothly so player can pull again
             wrap.style.transform = '';
             wrap.style.opacity = '';
+            if (peek) peek.style.transform = 'translateY(0)';
           }
         }
       }
