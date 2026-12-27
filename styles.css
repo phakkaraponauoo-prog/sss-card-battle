@@ -1041,14 +1041,55 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   object-fit: cover; object-position: center center; display: block; border-radius: 14px 14px 0 0; pointer-events: none;
 }
 .tear-pack-top.ripped {
-  transform: translate(64px, -130px) rotate(22deg);
+  transform: translate(86px, -150px) rotate(28deg) scale(0.92);
   opacity: 0;
 }
+.tear-inner-peek {
+  position: absolute;
+  left: 10px; right: 10px; top: 44px; height: 26px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(216,180,254,0.55) 45%, rgba(15,15,20,0.95) 100%);
+  border-top: 2px solid rgba(255,255,255,0.85);
+  box-shadow: 0 -4px 18px rgba(255,255,255,0.45);
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .28s ease, transform .32s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.tear-inner-peek.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tear-crack {
+  position: absolute;
+  left: 6px; right: 6px; top: 62px; height: 10px;
+  z-index: 7; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(254,240,138,0.85), rgba(255,255,255,0.95));
+  clip-path: polygon(0% 50%, 6% 10%, 12% 85%, 19% 18%, 26% 90%, 33% 15%, 40% 82%, 48% 12%, 56% 88%, 63% 16%, 71% 85%, 78% 15%, 86% 88%, 93% 18%, 100% 50%, 100% 100%, 0% 100%);
+  filter: drop-shadow(0 0 8px rgba(255,255,255,0.85));
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+}
+.tear-spark {
+  position: absolute;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px #fef08a, 0 0 16px #ffffff;
+  z-index: 12; pointer-events: none;
+  animation: sparkPop .42s ease-out forwards;
+}
+@keyframes sparkPop {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx, 12px), var(--sy, -26px)) scale(0.2); }
+}
 .laser-beam {
-  position: absolute; left: -18px; right: -18px; top: 64px; height: 5px; z-index: 8;
+  position: absolute; left: -12px; right: -12px; top: 64px; height: 3px; z-index: 8;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 0 14px 4px rgba(255,255,255,0.7), 0 0 28px 6px rgba(168,85,247,0.55);
+  box-shadow: 0 0 12px 3px rgba(255,255,255,0.8), 0 0 24px 5px rgba(250,204,21,0.45);
   transform: scaleX(0); transform-origin: left center;
   transition: transform .22s ease, opacity .25s ease;
   opacity: 0;
