@@ -221,6 +221,7 @@
     packs: 'Shadow Slave • เปิดซองการ์ด',
     stage: 'STAGE • สู้กับการ์ดจากฝันร้าย',
     collection: 'คลังการ์ดสะสม • ดู 3D',
+    auction: 'ประมูลการ์ด • ตลาดประมูล 24 ชม.',
   };
 
   function toast(msg) {
@@ -241,9 +242,17 @@
   }
 
   function updateHUD() {
+    const refunded = E.resolveExpiredAuctions();
+    if (refunded.length > 0) {
+      refunded.forEach(item => {
+        const c = BY_ID[item.cardId];
+        toast(`หมดเวลาประมูล 1 วัน (ไม่มีผู้ซื้อ): คืนการ์ด ${c ? c.name : ''} และคืนเงิน +${fmt(item.fee)} เหรียญแล้ว`);
+      });
+    }
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
     $('topbar-title').textContent = TAB_TITLES[currentTab] || 'SHADOW CARD';
+    $('btn-auction')?.classList.toggle('btn-primary', currentTab === 'auction');
   }
 
   function starsText(rarity) {
@@ -1700,6 +1709,191 @@
     $('inspect-overlay').classList.add('hidden');
   });
 
+  // ---------- 4. AUCTION HOUSE TAB ----------
+  function formatTimeLeft(expiresAt) {
+    const remMs = Math.max(0, expiresAt - Date.now());
+    const totalMin = Math.ceil(remMs / 60000);
+    const hrs = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    if (hrs > 0) return `เหลือ ${hrs} ชม. ${mins} นาที`;
+    return `เหลือ ${mins} นาที`;
+  }
+
+  function renderAuction() {
+    const st = E.getState();
+    const myList = st.myAuctions || [];
+    const activeMine = myList.filter(a => a.status === 'active');
+    const market = E.ensureMarketAuctions(false);
+    const listableIds = Object.keys(st.owned).filter(id => BY_ID[id] && !st.owned[id].locked);
+
+    const stage = $('stage');
+    stage.innerHTML = `
+      <div class="section-head">
+        <div>
+          <div class="section-title">ประมูลการ์ด (Auction House)</div>
+          <div class="section-desc">ตั้งขายการ์ดในตลาดประมูล 24 ชั่วโมง หรือเลือกซื้อการ์ดจากนักสะสมคนอื่น</div>
+        </div>
+        <span class="wallet-pill">กำลังลงประมูล ${activeMine.length} รายการ</span>
+      </div>
+
+      <div class="auction-rule-bar">
+        <span>ค่าธรรมเนียมลงประมูล: <strong style="color:var(--gold)">${fmt(E.AUCTION_FEE)} เหรียญ</strong></span>
+        <span>ระยะเวลาประมูล: <strong style="color:var(--text)">1 วัน (24 ชั่วโมง)</strong></span>
+        <span>หากหมดเวลาไม่มีผู้ซื้อ: <strong style="color:#22c55e">คืนการ์ด + คืนเงิน ${fmt(E.AUCTION_FEE)} เหรียญเต็มจำนวน</strong></span>
+      </div>
+
+      <section class="auction-create-box">
+        <div class="bento-head" style="margin-bottom:4px">
+          <div class="bento-title">ลงประมูลการ์ดของคุณ</div>
+          <div class="bento-sub">ค่าธรรมเนียม ${fmt(E.AUCTION_FEE)} เหรียญ / รายการ</div>
+        </div>
+        ${listableIds.length > 0 ? `
+          <div class="auction-form-row">
+            <select class="auction-select" id="auc-card-select">
+              ${listableIds.map(id => {
+                const c = BY_ID[id];
+                const own = st.owned[id];
+                const r = RARITIES[c.rarity];
+                return `<option value="${id}">[${r.grade} • ${r.label}] ${c.name}${own.shiny ? ' (SHINY)' : ''} — มี x${own.copies} ใบ</option>`;
+              }).join('')}
+            </select>
+            <input class="auction-input" id="auc-price-input" type="number" min="100" max="999999" step="50" value="1500" placeholder="ตั้งราคาขาย (เหรียญ)" />
+            <button class="btn btn-primary" id="btn-list-auction">ลงประมูล (-${fmt(E.AUCTION_FEE)} เหรียญ)</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            <button class="chip" data-quick-price="500">500 เหรียญ</button>
+            <button class="chip" data-quick-price="1500">1,500 เหรียญ</button>
+            <button class="chip" data-quick-price="3000">3,000 เหรียญ</button>
+            <button class="chip" data-quick-price="5000">5,000 เหรียญ</button>
+          </div>
+        ` : `
+          <div style="padding:10px 0;font-size:13px;color:var(--muted)">
+            ยังไม่มีการ์ดที่พร้อมลงประมูล (ต้องมีการ์ดที่ปลดล็อกแล้วอย่างน้อย 1 ใบในคลัง)
+          </div>
+        `}
+      </section>
+
+      <section class="bento-card" style="margin-bottom:18px">
+        <div class="bento-head">
+          <div class="bento-title">รายการประมูลของคุณ</div>
+          <div class="bento-sub">${myList.length > 0 ? `${activeMine.length} กำลังเปิดประมูล` : 'ยังไม่มีรายการประมูล'}</div>
+        </div>
+        <div class="auction-grid" id="my-auction-grid"></div>
+      </section>
+
+      <section class="bento-card">
+        <div class="bento-head">
+          <div>
+            <div class="bento-title">ตลาดประมูลการ์ด</div>
+            <div class="bento-sub">คลิกการ์ดเพื่อดู 3D หรือกดซื้อทันที</div>
+          </div>
+          <button class="btn btn-sm" id="btn-refresh-market">รีเฟรชตลาด</button>
+        </div>
+        <div class="auction-grid" id="market-auction-grid"></div>
+      </section>
+    `;
+
+    stage.querySelectorAll('[data-quick-price]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = $('auc-price-input');
+        if (inp) inp.value = btn.dataset.quickPrice;
+      });
+    });
+
+    $('btn-list-auction')?.addEventListener('click', () => {
+      const cardId = $('auc-card-select')?.value;
+      const price = Number($('auc-price-input')?.value || 0);
+      const res = E.listCardForAuction(cardId, price);
+      if (!res.ok) {
+        playSfx('locked');
+        toast(res.message);
+        return;
+      }
+      playSfx('sell');
+      toast(`ลงประมูล ${BY_ID[cardId].name} ราคา ${fmt(res.listing.price)} เหรียญแล้ว (หักค่าธรรมเนียม ${fmt(E.AUCTION_FEE)} เหรียญ • หมดเวลาใน 24 ชม.)`);
+      updateHUD();
+      renderAuction();
+    });
+
+    const myGrid = $('my-auction-grid');
+    if (myList.length === 0) {
+      myGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:6px 0">คุณยังไม่ได้ลงประมูลการ์ด — เลือกการ์ดด้านบนเพื่อเริ่มลงประมูลได้เลย</div>';
+    } else {
+      myList.slice(0, 12).forEach(item => {
+        if (!BY_ID[item.cardId]) return;
+        const box = document.createElement('div');
+        box.className = 'auction-item';
+        box.appendChild(createCardEl(item.cardId, {
+          entry: { copies: 1, shiny: item.isShiny, locked: false },
+          badge: item.status === 'active' ? 'AUCTION' : 'คืนแล้ว',
+          onClick: () => openInspectModal(item.cardId),
+        }));
+        const statusTxt = item.status === 'active'
+          ? formatTimeLeft(item.expiresAt)
+          : 'หมดเวลา 1 วัน • คืนการ์ด + เงินแล้ว';
+        box.insertAdjacentHTML('beforeend', `
+          <div class="auction-item-meta">
+            <span>ราคาตั้งขาย</span>
+            <span class="auction-price">${fmt(item.price)} เหรียญ</span>
+          </div>
+          <div class="auction-item-meta">
+            <span>ค่าธรรมเนียมมัดจำ</span>
+            <span>${fmt(item.fee)} เหรียญ</span>
+          </div>
+          <div class="auction-status-pill${item.status === 'refunded' ? ' refunded' : ''}" style="text-align:center">${statusTxt}</div>
+        `);
+        myGrid.appendChild(box);
+      });
+    }
+
+    const mGrid = $('market-auction-grid');
+    const available = market.filter(m => !m.sold && BY_ID[m.cardId]);
+    if (available.length === 0) {
+      mGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:6px 0">สินค้าในรอบนี้ถูกซื้อหมดแล้ว — กดรีเฟรชตลาดเพื่อดูรอบใหม่</div>';
+    } else {
+      available.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'auction-item';
+        box.appendChild(createCardEl(item.cardId, {
+          entry: { copies: 1, shiny: item.isShiny, locked: false },
+          badge: item.isShiny ? 'SHINY' : null,
+          onClick: () => openInspectModal(item.cardId),
+        }));
+        box.insertAdjacentHTML('beforeend', `
+          <div class="auction-item-meta">
+            <span>ผู้ขาย: ${item.seller}</span>
+            <span>${formatTimeLeft(item.expiresAt)}</span>
+          </div>
+          <div class="auction-item-meta" style="align-items:center">
+            <span class="auction-price">${fmt(item.price)} เหรียญ</span>
+            <button class="btn btn-sm btn-primary" data-buy-mkt="${item.id}">ซื้อเลย</button>
+          </div>
+        `);
+        mGrid.appendChild(box);
+      });
+    }
+
+    mGrid.querySelectorAll('[data-buy-mkt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const res = E.buyMarketAuction(btn.dataset.buyMkt);
+        if (!res.ok) {
+          playSfx('locked');
+          toast(res.message);
+          return;
+        }
+        playSfx('sell');
+        toast(`ประมูลซื้อ ${BY_ID[res.item.cardId].name} สำเร็จ!`);
+        updateHUD();
+        renderAuction();
+      });
+    });
+
+    $('btn-refresh-market')?.addEventListener('click', () => {
+      E.ensureMarketAuctions(true);
+      renderAuction();
+    });
+  }
+
   // ---------- NAVIGATION & THEME ----------
   function switchTab(tab) {
     if (tab !== 'stage') activeBattle = null;
@@ -1714,6 +1908,7 @@
     updateHUD();
     if (currentTab === 'packs') renderPacks();
     else if (currentTab === 'stage') renderStage();
+    else if (currentTab === 'auction') renderAuction();
     else renderCollection();
   }
 
@@ -1765,6 +1960,7 @@
   $('btn-daily').addEventListener('click', doClaimBonus);
   $('sb-welcome-btn').addEventListener('click', doClaimBonus);
   $('btn-toggle-sb').addEventListener('click', () => $('app-shell').classList.toggle('sb-collapsed'));
+  $('btn-auction')?.addEventListener('click', () => switchTab('auction'));
   if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
 
   const savedTheme = localStorage.getItem('astral_card_theme') || 'light';
