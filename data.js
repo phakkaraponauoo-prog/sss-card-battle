@@ -18,32 +18,46 @@ window.GameData = (() => {
   };
 
   const CARDS = [
-    // ===== SHADOW SLAVE ROSTER (Grade SS -> D) =====
-    // SS — Astral (6★)
+    // ===== SHADOW SLAVE ROSTER (Grade SS -> B) =====
+    // SS — Mythic (Supreme / Sovereign Tier)
     {
-      id: 'sunny_web', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Astral', element: 'Void',
+      id: 'sunny_web', shadow: true, name: 'Sunny, Sovereign of Shadows', rarity: 'Astral', element: 'Void',
       hp: 540, atk: 142, spd: 35, live: true, img: 'assets/sunny_v6.png',
       skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 25%' },
       passive: { name: 'Lord of Shadows', crit: 0.25, drain: 0.25, desc: 'คริ +25% และดูดเลือด 25% ทุกการโจมตี' },
       palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
     },
     {
-      id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Lost from Light', rarity: 'Astral', element: 'Void',
+      id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Astral', element: 'Void',
       hp: 560, atk: 146, spd: 35, live: true, img: 'assets/shadow_bond.png',
       skill: { name: 'True Name Awakening', kind: 'aoe', mult: 1.50, desc: 'พันธะแห่งเงาปลดปล่อยพลังต้องห้าม 150% ATK' },
       passive: { name: 'Fated Bond', crit: 0.26, drain: 0.25, desc: 'คริ +26% และดูดเลือด 25%' },
       palette: ['#09090b', '#18181b', '#e4e4e7'], emblem: ''
     },
     {
-      id: 'nephis_crown', shadow: true, name: 'Nephis, Crown of White Flame', rarity: 'Astral', element: 'Solar',
+      id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
       hp: 555, atk: 145, spd: 34, live: true, img: 'assets/nephis_crown.png',
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.52, heal: 0.24, desc: 'เพลิงสีขาวอันศักดิ์สิทธิ์เผาผลาญศัตรูทั้งทีม 152% ATK + ฟื้นฟูทีม 24% HP' },
       passive: { name: 'Crown of Immortal Flame', guard: 0.22, crit: 0.26, desc: 'ลดดาเมจ 22% และคริ +26%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
     },
-    // S — Mythic (5★)
     {
-      id: 'nephis_web', shadow: true, name: 'Nephis, Changing Star', rarity: 'Mythic', element: 'Solar',
+      id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess of Fate', rarity: 'Astral', element: 'Solar',
+      hp: 530, atk: 138, spd: 34, live: true, img: 'assets/cassie_priestess.png',
+      skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.38, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 38% Max HP' },
+      passive: { name: 'High Priestess', guard: 0.24, crit: 0.22, desc: 'ลดดาเมจที่ได้รับ 24% และคริ +22%' },
+      palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
+    },
+    // S — Legend (Transcendent / Saint Tier)
+    {
+      id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Saint', rarity: 'Mythic', element: 'Void',
+      hp: 485, atk: 130, spd: 34, live: true, img: 'assets/sunny_assassin.png',
+      skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.40, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 140% ATK' },
+      passive: { name: 'Silent Blade', crit: 0.24, drain: 0.22, desc: 'คริ +24% และดูดเลือด 22% ทุกการโจมตี' },
+      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
+    },
+    {
+      id: 'nephis_web', shadow: true, name: 'Nephis, Immortal Changing Star', rarity: 'Mythic', element: 'Solar',
       hp: 470, atk: 122, spd: 31, live: true, img: 'assets/nephis_v2.png',
       skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.36, heal: 0.22, desc: 'เพลิงสีขาวโจมตีหมู่ 136% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'Immortal Flame', guard: 0.16, crit: 0.18, desc: 'ลดดาเมจ 16% และคริ +18%' },
@@ -56,16 +70,9 @@ window.GameData = (() => {
       passive: { name: 'Star of Ruin', guard: 0.18, crit: 0.20, desc: 'ลดดาเมจ 18% และคริ +20%' },
       palette: ['#1e293b', '#475569', '#e2e8f0'], emblem: ''
     },
+    // A — Epic (Ascended / Master Tier)
     {
-      id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Assassin', rarity: 'Mythic', element: 'Void',
-      hp: 485, atk: 130, spd: 34, live: true, img: 'assets/sunny_assassin.png',
-      skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.40, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 140% ATK' },
-      passive: { name: 'Silent Blade', crit: 0.24, drain: 0.22, desc: 'คริ +24% และดูดเลือด 22% ทุกการโจมตี' },
-      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
-    },
-    // A — Legendary (4★)
-    {
-      id: 'sunny_lord', shadow: true, name: 'Sunny, Lord of Shadows', rarity: 'Legendary', element: 'Void',
+      id: 'sunny_lord', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Legendary', element: 'Void',
       hp: 400, atk: 112, spd: 32, live: true, img: 'assets/sunny_lord.png',
       skill: { name: 'Shadow Shell', kind: 'aoe', mult: 1.34, desc: 'ปลดปล่อยเงาดำโจมตีหมู่ 134% ATK' },
       passive: { name: 'Sovereign of Shadows', crit: 0.20, drain: 0.20, desc: 'คริ +20% และดูดเลือด 20%' },
@@ -78,20 +85,13 @@ window.GameData = (() => {
       passive: { name: 'Blind Oracle', crit: 0.18, guard: 0.14, desc: 'คริ +18% และลดดาเมจ 14%' },
       palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
     },
-    // B — Rare (3★)
+    // B — Rare (Sleeper / Awakened Tier)
     {
       id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
       hp: 310, atk: 78, spd: 26, live: true, img: 'assets/cassie_v2.png',
       skill: { name: 'Prophecy of Fate', kind: 'heal', mult: 0.28, desc: 'ร้อยด้ายโชคชะตาฟื้นฟูพลังชีวิตทั้งทีม 28% Max HP' },
       passive: { name: "Oracle's Sight", guard: 0.14, desc: 'ลดดาเมจที่ได้รับ 14%' },
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: '🔮'
-    },
-    {
-      id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess', rarity: 'Astral', element: 'Solar',
-      hp: 530, atk: 138, spd: 34, live: true, img: 'assets/cassie_priestess.png',
-      skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.38, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 38% Max HP' },
-      passive: { name: 'High Priestess', guard: 0.24, crit: 0.22, desc: 'ลดดาเมจที่ได้รับ 24% และคริ +22%' },
-      palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
   ];
 
