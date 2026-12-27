@@ -16,6 +16,7 @@ window.GameEngine = (() => {
       owned: {},
       deck: [],
       clearedStages: {},
+      items: {},
       customArt: {},
       recentPulls: [],
     };
@@ -35,6 +36,8 @@ window.GameEngine = (() => {
       parsed.owned = cleanOwned;
       parsed.deck = (parsed.deck || []).filter(id => BY_ID[id] && cleanOwned[id]);
       parsed.clearedStages = parsed.clearedStages || {};
+      parsed.items = parsed.items || {};
+      if (parsed.clearedStages['1-1']) parsed.items.silverBell = true;
       parsed.recentPulls = (parsed.recentPulls || []).filter(p => BY_ID[p.id]);
       return parsed;
     } catch {
@@ -235,14 +238,20 @@ window.GameEngine = (() => {
 
   function recordStageClear(stageId) {
     const stage = (window.GameData.STAGES || []).find(s => s.id === stageId);
-    if (!stage) return { coins: 0, isFirst: false };
+    if (!stage) return { coins: 0, isFirst: false, droppedItem: null };
     if (!state.clearedStages) state.clearedStages = {};
+    if (!state.items) state.items = {};
     const isFirst = !state.clearedStages[stageId];
     const coins = stage.reward + (isFirst ? stage.firstBonus : 0);
     state.clearedStages[stageId] = true;
     state.coins += coins;
+    let droppedItem = null;
+    if (stage.dropItem && !state.items[stage.dropItem]) {
+      state.items[stage.dropItem] = true;
+      droppedItem = stage.dropItemName || stage.dropItem;
+    }
     save();
-    return { coins, isFirst };
+    return { coins, isFirst, droppedItem };
   }
 
   function claimBonus() {
