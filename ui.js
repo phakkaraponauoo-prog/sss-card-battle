@@ -1552,7 +1552,7 @@
     for (const r of rarities) {
       const b = document.createElement('button');
       b.className = `chip${filterRarity === r ? ' active' : ''}`;
-      b.textContent = r === 'All' ? 'ทุกระดับ' : `Grade ${RARITIES[r].grade} • ${r}`;
+      b.textContent = r === 'All' ? 'ทุกระดับ' : `Grade ${RARITIES[r].grade} • ${RARITIES[r].label}`;
       b.addEventListener('click', () => { filterRarity = r; renderCollection(); });
       rf.appendChild(b);
     }
