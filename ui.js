@@ -1007,7 +1007,7 @@
         spd: nm.spd,
         energy: 25,
         poison: 0,
-        suspicion: 0,
+        suspicion: stageData.mode === 'poison' ? 35 : 0,
         skill: nm.skill,
         passive: nm.passive || null,
       };
@@ -1362,15 +1362,15 @@
 
     let logMsg = '';
     if (b.mode === 'climb' && isAlly && (action === 'climb' || doingSkill)) {
-      const gain = doingSkill ? 35 : (22 + Math.floor(Math.random() * 8));
+      const gain = doingSkill ? 20 : (11 + Math.floor(Math.random() * 5));
       if (doingSkill) {
         actor.energy = 0;
-        const healAmt = Math.round(actor.maxHp * 0.22);
+        const healAmt = Math.round(actor.maxHp * 0.18);
         actor.hp = Math.min(actor.maxHp, actor.hp + healAmt);
         spawnFloatText(actor.uid, `+${fmt(healAmt)}`, 'heal');
         playSfx('skill');
       } else {
-        actor.energy = Math.min(100, actor.energy + 35);
+        actor.energy = Math.min(100, actor.energy + 30);
         playSfx('click');
       }
       b.climbProgress = Math.min(100, b.climbProgress + gain);
@@ -1379,24 +1379,24 @@
       if (b.climbProgress >= 100) {
         b.enemies.forEach(e => { e.hp = 0; });
       } else {
-        b.blizzardNext = Math.random() < 0.55;
+        b.blizzardNext = Math.random() < 0.60;
       }
     } else if (b.mode === 'poison' && isAlly && (action === 'poison' || action === 'distract' || doingSkill)) {
       const target = ensureValidTarget();
       if (action === 'distract') {
         playSfx('heal');
         b.enemies.forEach(e => {
-          if (e.hp > 0) e.suspicion = Math.max(0, (e.suspicion || 0) - 35);
+          if (e.hp > 0) e.suspicion = Math.max(0, (e.suspicion || 0) - 19);
         });
-        actor.energy = Math.min(100, actor.energy + 45);
+        actor.energy = Math.min(100, actor.energy + 30);
         spawnFloatText(actor.uid, 'CALM', 'heal');
-        logMsg = `${actor.name} ชวนคุยเบี่ยงเบนความสนใจ — ความระแวงของทุกคนลดลง -35% และ +45% EN`;
+        logMsg = `${actor.name} ชวนคุยเบี่ยงเบนความสนใจ — ความระแวงของทุกคนลดลง -19% และ +30% EN`;
       } else if (target) {
         playSfx(doingSkill ? 'skill' : 'poison');
-        const pGain = doingSkill ? 55 : (35 + Math.floor(Math.random() * 14));
-        const sGain = doingSkill ? 0 : (30 + Math.floor(Math.random() * 16));
+        const pGain = doingSkill ? 34 : (17 + Math.floor(Math.random() * 9));
+        const sGain = doingSkill ? 0 : (42 + Math.floor(Math.random() * 14));
         if (doingSkill) actor.energy = 0;
-        else actor.energy = Math.min(100, actor.energy + 35);
+        else actor.energy = Math.min(100, actor.energy + 30);
         target.poison = Math.min(100, (target.poison || 0) + pGain);
         target.suspicion = Math.min(100, (target.suspicion || 0) + sGain);
         spawnFloatText(target.uid, `+${pGain}% พิษ`, 'crit');
@@ -1408,23 +1408,23 @@
         }
       }
     } else if (b.mode === 'poison' && !isAlly) {
-      // Companion turn: only attacks if Suspicion >= 100%, otherwise grows slightly suspicious
+      // Companion turn: attacks hard if Suspicion >= 100%, otherwise grows suspicious quickly
       if ((actor.suspicion || 0) >= 100) {
-        actor.suspicion = 45;
+        actor.suspicion = 65;
         playSfx('hit');
         const target = foes[Math.floor(Math.random() * foes.length)];
-        const raw = Math.round(actor.atk * 1.25);
+        const raw = Math.round(actor.atk * (1.28 + Math.random() * 0.25));
         const resHit = applyDamageToUnit(actor, target, raw, true);
         logMsg = `${actor.name} จับพิรุธได้และชักอาวุธฟัน ${target.name} ${fmt(resHit.dmg)} ดาเมจ!`;
       } else {
-        actor.suspicion = Math.min(100, (actor.suspicion || 0) + 18);
+        actor.suspicion = Math.min(100, (actor.suspicion || 0) + 36);
         logMsg = `${actor.name} มองซันนี่ด้วยสายตาจับจ้อง (ความระแวงเพิ่มเป็น ${actor.suspicion}%)`;
       }
     } else if (b.mode === 'bell_boss' && isAlly && action === 'bell') {
       playSfx('bell');
       b.bellRings += 1;
-      b.bellProgress = Math.min(100, b.bellProgress + 34);
-      actor.energy = Math.min(100, actor.energy + 35);
+      b.bellProgress = Math.min(100, b.bellProgress + 17);
+      actor.energy = Math.min(100, actor.energy + 30);
       spawnFloatText(actor.uid, 'SILVER BELL', 'crit');
       b.enemies.forEach(e => { if (e.hp > 0) e.energy = Math.min(100, e.energy + 25); });
       if (b.bellProgress >= 100) {
@@ -1436,9 +1436,9 @@
             e.hp = 0;
           }
         });
-        logMsg = '[Mountain King] เสียงกระดิ่งเงินครั้งที่ 3 ดังก้อง! Mountain King พุ่งทะลายวิหารเข้าสังหารอัศวินออโรในพริบตา!';
+        logMsg = '[Mountain King] เสียงกระดิ่งเงินกังวานครบ! Mountain King พุ่งทะลายวิหารเข้าสังหารอัศวินออโรในพริบตา!';
       } else {
-        logMsg = `${actor.name} สั่นกระดิ่งเงิน (${b.bellRings}/3) — เสียงกังวานเรียก Mountain King ใกล้เข้ามา (${b.bellProgress}%)!`;
+        logMsg = `${actor.name} สั่นกระดิ่งเงิน (${b.bellRings}/6) — เสียงกังวานเรียก Mountain King ใกล้เข้ามา (${b.bellProgress}%)!`;
       }
     } else if (doingEvade) {
       actor.evading = true;
