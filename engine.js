@@ -1,0 +1,348 @@
+// ASTRAL DUEL — Game State, Pack RNG, Upgrade Logic & PVP Arena Engine
+window.GameEngine = (() => {
+  const SAVE_KEY = 'astral_duel_save_v1';
+  const { RARITIES, ELEMENTS, CARDS, BY_ID, PACKS, getRank } = window.GameData;
+
+  function defaultState() {
+    return {
+      coins: 5000,
+      shards: 150,
+      elo: 1000,
+      wins: 0,
+      losses: 0,
+      streak: 0,
+      lastBonusAt: 0,
+      // owned[cardId] = { copies, level, fuse, evo, shiny, locked }
+      owned: {},
+      deck: [],
+      clearedStages: {},
+      customArt: {},
+      recentPulls: [],
+    };
+  }
+
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultState();
+      const parsed = Object.assign(defaultState(), JSON.parse(raw));
+      const cleanOwned = {};
+      for (const [id, entry] of Object.entries(parsed.owned || {})) {
+        if (BY_ID[id]) cleanOwned[id] = entry;
+      }
+      parsed.owned = cleanOwned;
+      parsed.deck = (parsed.deck || []).filter(id => BY_ID[id] && cleanOwned[id]);
+      parsed.clearedStages = parsed.clearedStages || {};
+      parsed.recentPulls = (parsed.recentPulls || []).filter(p => BY_ID[p.id]);
+      return parsed;
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function getState() { return state; }
+
+  // Compute effective stats for a card instance
+  function calcStats(cardId, entryOverride) {
+    const base = BY_ID[cardId];
+    const own = entryOverride || state.owned[cardId] || { level: 1, fuse: 0, evo: false, shiny: false };
+    const lvMult = 1 + (own.level - 1) * 0.11;
+    const fuseMult = 1 + (own.fuse || 0) * 0.16;
+    const evoMult = own.evo ? 1.35 : 1.0;
+    const shinyMult = own.shiny ? 1.25 : 1.0;
+    const total = lvMult * fuseMult * evoMult * shinyMult;
+    const hp = Math.round(base.hp * total);
+    const atk = Math.round(base.atk * total);
+    const spd = Math.round(base.spd + (own.level - 1) * 0.5 + (own.fuse || 0) * 1.5 + (own.evo ? 4 : 0));
+    const power = Math.round(hp * 0.45 + atk * 3.2 + spd * 4);
+    return { hp, atk, spd, power };
+  }
+
+  function teamPower(deckIds = state.deck) {
+    return deckIds.reduce((sum, id) => sum + (state.owned[id] ? calcStats(id).power : 0), 0);
+  }
+
+  // Weighted rarity roll
+  function rollRarity(odds, minRank = 1) {
+    const entries = Object.entries(odds).filter(([r, w]) => w > 0 && RARITIES[r].rank >= minRank);
+    const total = entries.reduce((s, [, w]) => s + w, 0);
+    let roll = Math.random() * total;
+    for (const [r, w] of entries) {
+      roll -= w;
+      if (roll <= 0) return r;
+    }
+    return entries[entries.length - 1][0];
+  }
+
+  function openPack(packId, qty = 1) {
+    const pack = PACKS.find(p => p.id === packId);
+    if (!pack) return { ok: false, message: 'ไม่พบซองการ์ด' };
+    const n = Math.max(1, Math.min(10, Math.floor(qty || 1)));
+    const totalPrice = pack.price * n;
+    if (state.coins < totalPrice) return { ok: false, message: 'เหรียญไม่พอ! กดรับโบนัส 🎁 หรือลงอารีน่า PVP เพื่อหาเหรียญ' };
+
+    state.coins -= totalPrice;
+    const pulls = [];
+    const shinyRate = 0.001 * (pack.shinyBoost || 1); // 0.1% ultra-rare Golden Shiny
+    const totalCards = pack.count * n;
+
+    for (let i = 0; i < totalCards; i++) {
+      const isPackEnd = (i + 1) % pack.count === 0;
+      const minRank = (pack.guarantee && isPackEnd) ? RARITIES[pack.guarantee].rank : 1;
+      const rarity = rollRarity(pack.odds, minRank);
+      const pool = CARDS.filter(c => c.rarity === rarity && (!pack.only || (pack.only === 'shadow' && c.shadow)));
+      const fallbackPool = pool.length > 0 ? pool : CARDS.filter(c => c.rarity === rarity);
+      const card = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+      const isShiny = Math.random() < shinyRate;
+      const prev = state.owned[card.id];
+      const isNew = !prev;
+      if (!prev) {
+        state.owned[card.id] = { copies: 1, level: 1, fuse: 0, evo: false, shiny: isShiny, locked: RARITIES[card.rarity].rank >= 5 };
+      } else {
+        prev.copies += 1;
+        if (isShiny) prev.shiny = true;
+      }
+      pulls.push({ id: card.id, isNew, isShiny, rarity });
+    }
+    pulls.sort((a, b) => RARITIES[b.rarity].rank - RARITIES[a.rarity].rank);
+    if (!state.recentPulls) state.recentPulls = [];
+    const now = Date.now();
+    for (const p of pulls.slice(0, 6)) {
+      state.recentPulls.unshift({ id: p.id, rarity: p.rarity, isShiny: p.isShiny, at: now });
+    }
+    state.recentPulls = state.recentPulls.slice(0, 20);
+    save();
+    return { ok: true, pack, qty: n, pulls };
+  }
+
+  // Upgrade: Level Up
+  function levelUpCost(cardId) {
+    const own = state.owned[cardId];
+    if (!own) return null;
+    return {
+      coins: Math.round(120 * Math.pow(1.22, own.level - 1)),
+      shards: Math.round(12 + (own.level - 1) * 6),
+    };
+  }
+
+  function levelUp(cardId) {
+    const own = state.owned[cardId];
+    if (!own) return { ok: false, message: 'ไม่มีการ์ดใบนี้' };
+    if (own.level >= 30) return { ok: false, message: 'เลเวลเต็ม 30 แล้ว!' };
+    const cost = levelUpCost(cardId);
+    if (state.coins < cost.coins) return { ok: false, message: 'เหรียญไม่พอ' };
+    if (state.shards < cost.shards) return { ok: false, message: 'เศษวิญญาณ (✨) ไม่พอ — ย่อยการ์ดซ้ำเพื่อรับเศษวิญญาณ' };
+    state.coins -= cost.coins;
+    state.shards -= cost.shards;
+    own.level += 1;
+    save();
+    return { ok: true, level: own.level };
+  }
+
+  // Upgrade: Star Fuse (+1★ to +5★ using duplicate copies)
+  function fuseCard(cardId) {
+    const own = state.owned[cardId];
+    if (!own) return { ok: false, message: 'ไม่มีการ์ดใบนี้' };
+    if (own.fuse >= 5) return { ok: false, message: 'อัปดาวเต็ม +5★ แล้ว!' };
+    const needCopies = own.fuse + 1;
+    const spare = own.copies - 1;
+    if (spare < needCopies) return { ok: false, message: `ต้องใช้ใบซ้ำ ${needCopies} ใบ (ตอนนี้มีใบซ้ำ ${spare} ใบ)` };
+    own.copies -= needCopies;
+    own.fuse += 1;
+    save();
+    return { ok: true, fuse: own.fuse };
+  }
+
+  // Upgrade: Awaken / EVO (requires Lv.10+ and +2★)
+  function evolveCard(cardId) {
+    const own = state.owned[cardId];
+    if (!own) return { ok: false, message: 'ไม่มีการ์ดใบนี้' };
+    if (own.evo) return { ok: false, message: 'การ์ดใบนี้ EVO แล้ว!' };
+    if (own.level < 10 || own.fuse < 2) return { ok: false, message: 'ต้องมี Lv.10+ และอัปดาว +2★ ขึ้นไป' };
+    const coinCost = 1200, shardCost = 150;
+    if (state.coins < coinCost || state.shards < shardCost) {
+      return { ok: false, message: `ต้องใช้ 💰 ${coinCost} และ ✨ ${shardCost}` };
+    }
+    state.coins -= coinCost;
+    state.shards -= shardCost;
+    own.evo = true;
+    save();
+    return { ok: true };
+  }
+
+  // Sell or Salvage duplicate copies (and optionally sell last copy if unlocked & not in deck!)
+  function sellCard(cardId, mode = 'coins', includeLast = false) {
+    const own = state.owned[cardId];
+    const card = BY_ID[cardId];
+    if (!own || !card) return { ok: false, message: 'ไม่พบการ์ด' };
+    if (own.locked) return { ok: false, message: 'การ์ดถูกล็อกอยู่ กรุณาปลดล็อกก่อน' };
+
+    const spare = own.copies - 1;
+    if (spare < 1 && !includeLast) {
+      return { ok: false, message: 'ไม่มีใบซ้ำให้ขาย (หากต้องการขายใบนี้ ให้กดขายจากหน้าคลังการ์ด)' };
+    }
+
+    const r = RARITIES[card.rarity];
+    const count = spare >= 1 ? spare : 1;
+    const gain = (mode === 'shards' ? r.sellShards : r.sellCoins) * count;
+    if (mode === 'shards') state.shards += gain;
+    else state.coins += gain;
+
+    if (spare >= 1) {
+      own.copies -= count;
+    } else {
+      delete state.owned[cardId];
+    }
+    save();
+    return { ok: true, count, gain, mode, removed: !state.owned[cardId] };
+  }
+
+  function toggleLock(cardId) {
+    const own = state.owned[cardId];
+    if (!own) return;
+    own.locked = !own.locked;
+    save();
+  }
+
+  function toggleDeck(cardId) {
+    if (!state.owned[cardId]) return { ok: false, message: 'ยังไม่มีการ์ดใบนี้' };
+    const idx = state.deck.indexOf(cardId);
+    if (idx >= 0) {
+      if (state.deck.length <= 1) return { ok: false, message: 'ทีมต้องมีการ์ดอย่างน้อย 1 ใบ' };
+      state.deck.splice(idx, 1);
+    } else {
+      if (state.deck.length >= 3) return { ok: false, message: 'ทีมเต็ม 3 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
+      state.deck.push(cardId);
+    }
+    save();
+    return { ok: true };
+  }
+
+  function autoFillDeck() {
+    if (state.deck.length > 0) return state.deck;
+    const ownedIds = Object.keys(state.owned).filter(id => BY_ID[id]);
+    ownedIds.sort((a, b) => calcStats(b).power - calcStats(a).power);
+    state.deck = ownedIds.slice(0, 3);
+    save();
+    return state.deck;
+  }
+
+  function recordStageClear(stageId) {
+    const stage = (window.GameData.STAGES || []).find(s => s.id === stageId);
+    if (!stage) return { coins: 0, isFirst: false };
+    if (!state.clearedStages) state.clearedStages = {};
+    const isFirst = !state.clearedStages[stageId];
+    const coins = stage.reward + (isFirst ? stage.firstBonus : 0);
+    state.clearedStages[stageId] = true;
+    state.coins += coins;
+    save();
+    return { coins, isFirst };
+  }
+
+  function claimBonus() {
+    const now = Date.now();
+    const cd = 12 * 60 * 60 * 1000; // 12 ชั่วโมง
+    if (now - state.lastBonusAt < cd) {
+      const remSec = Math.ceil((cd - (now - state.lastBonusAt)) / 1000);
+      const hrs = Math.floor(remSec / 3600);
+      const mins = Math.floor((remSec % 3600) / 60);
+      const secs = remSec % 60;
+      const waitTxt = hrs > 0 ? `${hrs} ชม. ${mins} นาที` : (mins > 0 ? `${mins} นาที ${secs} วินาที` : `${secs} วินาที`);
+      return { ok: false, message: `รับ Welcome Pack ไปแล้ว! รออีก ${waitTxt}` };
+    }
+    state.lastBonusAt = now;
+    state.coins += 500;
+    save();
+    return { ok: true, coins: 500 };
+  }
+
+  // Generate 3 realistic PVP opponents scaled near player's ELO & team power
+  function generateOpponents() {
+    const names = [
+      'KuroShadow', 'AetherKing', 'LunaBlade', 'DracoVN', 'SoraTH',
+      'NyxEclipse', 'Valkyrie99', 'ZedMaster', 'HoshiStar', 'CrimsonFox',
+      'MirageX', 'KaitoDuel'
+    ];
+    const shuffled = [...names].sort(() => Math.random() - 0.5);
+    const diffs = [
+      { tag: 'สูสี', eloOffset: -40, mult: 0.90 },
+      { tag: 'ท้าทาย', eloOffset: +35, mult: 1.05 },
+      { tag: 'คู่ปรับแรงก์สูง', eloOffset: +110, mult: 1.22 },
+    ];
+    const myPow = Math.max(1200, teamPower());
+
+    return diffs.map((d, idx) => {
+      const oppElo = Math.max(900, state.elo + d.eloOffset + Math.floor(Math.random() * 40 - 20));
+      const targetLv = Math.max(1, Math.min(28, Math.round((myPow * d.mult) / 680)));
+      const pool = CARDS.filter(c => {
+        const rk = RARITIES[c.rarity].rank;
+        if (oppElo < 1150) return rk <= 4;
+        if (oppElo < 1450) return rk >= 2 && rk <= 5;
+        return rk >= 3;
+      });
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      const team = picked.map(c => {
+        const entry = {
+          level: Math.max(1, targetLv + Math.floor(Math.random() * 3 - 1)),
+          fuse: oppElo > 1500 ? Math.min(4, Math.floor((oppElo - 1300) / 250)) : 0,
+          evo: oppElo > 1750,
+          shiny: oppElo > 1950 && Math.random() < 0.35,
+        };
+        return { id: c.id, entry, stats: calcStats(c.id, entry) };
+      });
+      const power = team.reduce((s, u) => s + u.stats.power, 0);
+      return {
+        id: 'opp_' + idx + '_' + Date.now(),
+        name: shuffled[idx],
+        tag: d.tag,
+        elo: oppElo,
+        rank: getRank(oppElo),
+        team,
+        power,
+      };
+    });
+  }
+
+  function recordArenaResult(won, opp) {
+    const rank = getRank(state.elo);
+    let eloDelta, coins, shards;
+    if (won) {
+      state.wins += 1;
+      state.streak += 1;
+      eloDelta = 24 + Math.min(18, Math.max(0, Math.round((opp.elo - state.elo) / 10)));
+      coins = rank.reward + Math.min(250, state.streak * 35);
+      shards = 25 + Math.floor(RARITIES[BY_ID[opp.team[0].id].rarity].rank * 5);
+    } else {
+      state.losses += 1;
+      state.streak = 0;
+      eloDelta = -14;
+      coins = Math.round(rank.reward * 0.3);
+      shards = 8;
+    }
+    state.elo = Math.max(800, state.elo + eloDelta);
+    state.coins += coins;
+    state.shards += shards;
+    save();
+    return { won, eloDelta, coins, shards, newElo: state.elo, streak: state.streak };
+  }
+
+  function setCustomArt(cardId, dataUrlOrLink) {
+    if (!state.customArt) state.customArt = {};
+    if (!dataUrlOrLink) delete state.customArt[cardId];
+    else state.customArt[cardId] = dataUrlOrLink;
+    save();
+  }
+
+  return {
+    getState, save, calcStats, teamPower, openPack,
+    levelUpCost, levelUp, fuseCard, evolveCard, sellCard,
+    toggleLock, toggleDeck, autoFillDeck, recordStageClear,
+    claimBonus, generateOpponents, recordArenaResult, setCustomArt,
+  };
+})();
