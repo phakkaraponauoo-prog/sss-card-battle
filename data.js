@@ -80,6 +80,16 @@ window.GameData = (() => {
       passive: { name: 'Radiant Seraph', guard: 0.20, crit: 0.22, desc: 'ลดดาเมจ 20% และคริ +22%' },
       palette: ['#18181b', '#94a3b8', '#ffffff'], emblem: ''
     },
+    {
+      id: 'cassie_foresight', shadow: true, name: 'Cassie, Seer of Precognition', rarity: 'Mythic', element: 'Solar',
+      hp: 465, atk: 118, spd: 35, live: true, img: 'assets/cassie_foresight.png',
+      skill: {
+        name: 'Precognition (ทำนายการโจมตี)', kind: 'predict',
+        desc: 'ทำนายการโจมตีล่วงหน้า: เปิดเผยท่าต่อไปของศัตรู และมอบสถานะ FORESIGHT ให้ทั้งทีม หลบการโจมตีครั้งถัดไปพ้น 100% พร้อมสวนกลับทันที!'
+      },
+      passive: { name: 'Unveiled Eye', evadeChance: 0.28, guard: 0.18, desc: 'มองเห็นอนาคตล่วงหน้า โอกาสหลบการโจมตีติดตัว 28% และลดดาเมจ 18%' },
+      palette: ['#09090b', '#1e293b', '#bae6fd'], emblem: ''
+    },
     // A — Epic (Ascended / Master Tier)
     {
       id: 'sunny_lord', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Legendary', element: 'Void',
