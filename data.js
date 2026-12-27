@@ -121,24 +121,54 @@ window.GameData = (() => {
         desc: 'ลดดาเมจ 22% • สะท้อนความหนาว 12% • โอกาส 35% แช่แข็งลดเกจ -20% EN'
       }
     },
-    nm_parasitic_thrall: {
-      id: 'nm_parasitic_thrall', name: 'Parasitic Thrall', title: 'Dormant Monster', rarity: 'Legendary',
-      hp: 980, atk: 126, spd: 31, palette: ['#09090b', '#3f1d2e', '#fb7185'], sigil: 'eye',
-      skill: { name: 'Broken Chain Slash', kind: 'single', mult: 1.38 },
+    nm_blizzard: {
+      id: 'nm_blizzard', name: 'Frozen Peak Blizzard', title: 'Mountain Hazard', rarity: 'Mythic',
+      hp: 999, atk: 118, spd: 30, palette: ['#020617', '#1e3a8a', '#bae6fd'], sigil: 'wings',
+      skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.45 },
       passive: {
-        name: 'Parasitic Leech',
-        guard: 0.24, drain: 0.28, crit: 0.24,
-        desc: 'ลดดาเมจ 24% • ดูดเลือด 28% จากดาเมจที่ทำได้ • คริ +24%'
+        name: 'Biting Gale',
+        guard: 0.40, chill: 0.45,
+        desc: 'พายุหิมะกัดกร่อนพลังชีวิตและลดเกจสกิล — ต้องปีนให้ถึงยอดเขา 100%'
       }
     },
-    nm_tyrant_vanguard: {
-      id: 'nm_tyrant_vanguard', name: "Tyrant's Vanguard", title: 'Awakened Beast', rarity: 'Mythic',
-      hp: 1120, atk: 136, spd: 32, palette: ['#09090b', '#450a0a', '#f43f5e'], sigil: 'eclipse',
-      skill: { name: 'Mountain Crush', kind: 'aoe', mult: 1.32 },
+    nm_comp_1: {
+      id: 'nm_comp_1', name: 'นักรบผู้ภักดี (Hero)', title: 'Companion #1', rarity: 'Legendary',
+      hp: 640, atk: 115, spd: 28, palette: ['#0c0a09', '#44403c', '#d6d3d1'], sigil: 'crown',
+      skill: { name: 'Steel Strike', kind: 'single', mult: 1.35 },
       passive: {
-        name: 'Obsidian Shell',
-        guard: 0.32, reflect: 0.18, crit: 0.25,
-        desc: 'ลดดาเมจ 32% • สะท้อนดาเมจ 18% • คริ +25%'
+        name: 'Vigilant Guard',
+        guard: 0.25, crit: 0.20,
+        desc: 'หากความระแวงเต็ม 100% จะชักดาบโจมตีทันที'
+      }
+    },
+    nm_comp_2: {
+      id: 'nm_comp_2', name: 'นักปราชญ์ชรา (Scholar)', title: 'Companion #2', rarity: 'Epic',
+      hp: 520, atk: 92, spd: 26, palette: ['#09090b', '#312e81', '#a5b4fc'], sigil: 'eye',
+      skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.20 },
+      passive: {
+        name: 'Sharp Eye',
+        guard: 0.15,
+        desc: 'ช่างสังเกต — เพิ่มความระแวงให้เพื่อนร่วมทีมเมื่อสงสัย'
+      }
+    },
+    nm_comp_3: {
+      id: 'nm_comp_3', name: 'ทหารองครักษ์ (Soldier)', title: 'Companion #3', rarity: 'Legendary',
+      hp: 680, atk: 122, spd: 29, palette: ['#09090b', '#3f1d2e', '#fda4af'], sigil: 'fangs',
+      skill: { name: 'Spear Thrust', kind: 'single', mult: 1.38 },
+      passive: {
+        name: 'Iron Discipline',
+        guard: 0.28, crit: 0.22,
+        desc: 'ระวังตัวสูง — หากจับได้ขณะวางยาจะโจมตีอย่างรุนแรง'
+      }
+    },
+    nm_auro_knight: {
+      id: 'nm_auro_knight', name: 'อัศวินออโร (Auro of the Nine)', title: 'Awakened Knight', rarity: 'Astral',
+      hp: 2400, atk: 168, spd: 34, palette: ['#09090b', '#1e293b', '#f8fafc'], sigil: 'crown',
+      skill: { name: 'Nine-Fold Execution', kind: 'aoe', mult: 1.48 },
+      passive: {
+        name: 'Imperial Swordsmanship',
+        guard: 0.35, regen: 0.04, crit: 0.35,
+        desc: 'ยอดอัศวินแห่งจักรวรรดิ ลดดาเมจ 35% • คริ +35% — ยากเกินกว่าจะสู้ตรงๆ ต้องหาวิธียื้อเวลา!'
       }
     },
     nm_larva: {
@@ -178,10 +208,11 @@ window.GameData = (() => {
           name: 'Frostbound',
           rank: 'Dormant Beast',
           onlySunny: true,
-          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
-          desc: 'ซันนี่ตื่นขึ้นบนลานหินหิมะในฐานะทาสถูกโซ่ตรวน ท่ามกลางเสียงคำรามของ Frostbound ที่ซุ่มโจมตีขบวนทหาร',
-          spellIntro: '[Nightmare Spell]: "ยินดีต้อนรับสู่ฝันร้ายแรก — จงเอาชีวิตรอดจาก Frostbound ที่บุกขบวนทาส"',
-          spellClear: '[Nightmare Spell]: "เจ้าสังหาร Frostbound สำเร็จ — แต่เงามืดบนยอดเขากำลังใกล้เข้ามา"',
+          dropItem: 'silverBell',
+          dropItemName: 'กระดิ่งเงิน (ตกอยู่ข้างร่างผู้ใกล้ตายข้าง Frostbound)',
+          desc: 'ซันนี่ตื่นขึ้นบนลานหินหิมะในฐานะทาสถูกโซ่ตรวน ท่ามกลางเสียงคำรามของ Frostbound และร่างผู้ใกล้ตายที่กำบางสิ่งไว้ในมือ',
+          spellIntro: '[Nightmare Spell]: "ยินดีต้อนรับสู่ฝันร้ายแรก — จงเอาชีวิตรอดจาก Frostbound"',
+          spellClear: '[Nightmare Spell]: "เจ้าสังหาร Frostbound สำเร็จ — ซันนี่เก็บกระดิ่งเงินจากร่างผู้ใกล้ตายข้างๆ เก็บซ่อนไว้"',
           enemies: ['nm_larva_1'],
           reward: 120, firstBonus: 100,
         },
@@ -190,48 +221,47 @@ window.GameData = (() => {
           name: 'Mountain King',
           rank: 'Awakened Tyrant',
           onlySunny: true,
-          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
           desc: 'รถม้าขบวนทาสพังทลายริมหน้าผา เงามหึมาของ Mountain King ก้าวออกมาท่ามกลางพายุหิมะอันโหดร้าย',
           spellIntro: '[Nightmare Spell]: "โซ่ตรวนสั่นสะเทือน — Mountain King ปรากฏกายปิดล้อมเส้นทางริมหน้าผาแล้ว"',
-          spellClear: '[Nightmare Spell]: "เจ้าฝ่าวงล้อมของ Mountain King ออกมาได้ — เส้นทางขึ้นสู่สันเขาน้ำแข็งเปิดออก"',
+          spellClear: '[Nightmare Spell]: "เจ้าฝ่าวงล้อมของ Mountain King ออกมาได้ — เส้นทางปีนภูเขาหิมะอยู่เบื้องหน้า"',
           enemies: ['nm_mountain_king_s2', 'nm_larva_frost'],
           reward: 160, firstBonus: 120,
         },
         {
           id: '1-3', code: 'STAGE 1-3', arc: 'บทที่ 1 • First Nightmare',
-          name: 'Frozen Ridge of the Fallen',
-          rank: 'Dormant Monster',
+          name: 'ปีนภูเขาหิมะ (Frozen Mountain)',
+          rank: 'Survival Trial',
+          mode: 'climb',
           onlySunny: true,
-          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
-          desc: 'ปรสิตของ Mountain King สิงร่างทหารที่ล้มลง ซันนี่ต้องฝ่าร่างผู้ถูกสิงขึ้นสู่ยอดเขา',
-          spellIntro: '[Nightmare Spell]: "ร่างทหารผู้ล่วงลับลุกขึ้นยืนอีกครั้ง — ปรสิตแห่งขุนเขาเข้าครอบงำแล้ว"',
-          spellClear: '[Nightmare Spell]: "Parasitic Thrall ล้มลง — เบื้องหน้าปรากฏเงาของวิหารโบราณบนยอดเขา"',
-          enemies: ['nm_parasitic_thrall', 'nm_larva_frost'],
-          reward: 210, firstBonus: 150,
+          desc: 'ซันนี่ต้องปีนไต่หน้าผาภูเขาหิมะอันสูงชันฝ่าพายุหิมะและหิมะถล่มเพื่อขึ้นไปให้ถึงวิหารบนยอดเขาให้ได้',
+          spellIntro: '[Nightmare Spell]: "พายุหิมะโหมกระหน่ำ — จงปีนภูเขาหิมะให้ถึงยอด (100%) และระวังจังหวะพายุถล่ม!"',
+          spellClear: '[Nightmare Spell]: "ซันนี่ปีนฝ่าพายุขึ้นมาถึงยอดภูเขาหิมะได้สำเร็จ — แสงไฟจากวิหารไร้นามปรากฏอยู่เบื้องหน้า"',
+          enemies: ['nm_blizzard'],
+          reward: 220, firstBonus: 160,
         },
         {
           id: '1-4', code: 'STAGE 1-4', arc: 'บทที่ 1 • First Nightmare',
-          name: 'Gates of the Nameless Temple',
-          rank: 'Awakened Beast',
+          name: 'วางยาเพื่อนร่วมทีม 3 คน',
+          rank: 'Shadow Treachery',
+          mode: 'poison',
           onlySunny: true,
-          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น',
-          desc: 'หน้าประตูวิหารแห่งเทพไร้นาม กองหน้าอสูรของทรราชย์แห่งขุนเขาขวางทางเข้าเอาไว้',
-          spellIntro: '[Nightmare Spell]: "ประตูวิหารอยู่ตรงหน้า — จงโค่น Tyrant\'s Vanguard ก่อนที่พายุจะกลืนกินทุกสิ่ง"',
-          spellClear: '[Nightmare Spell]: "เจ้าก้าวเข้าสู่โถงวิหารแห่งเทพไร้นาม — บททดสอบสุดท้ายกำลังรออยู่"',
-          enemies: ['nm_tyrant_vanguard', 'nm_parasitic_thrall'],
-          reward: 280, firstBonus: 200,
+          desc: 'รอบกองไฟก่อนเข้าสู่วิหาร ซันนี่ต้องลอบวางยาเพื่อนร่วมทีมทั้ง 3 คนอย่างแนบเนียนก่อนที่พวกเขาจะสงสัยและลงมือก่อน',
+          spellIntro: '[Nightmare Spell]: "ความไว้ใจคือจุดอ่อน — จงแอบวางยาเพื่อนร่วมทีมทั้ง 3 คนให้ครบ 100% โดยไม่ให้ถูกจับได้"',
+          spellClear: '[Nightmare Spell]: "เพื่อนร่วมทีมทั้ง 3 คนหมดสติลงทีละคน — แต่เงาของอัศวินผู้แข็งแกร่งยังคงยืนหยัดอยู่"',
+          enemies: ['nm_comp_1', 'nm_comp_2', 'nm_comp_3'],
+          reward: 300, firstBonus: 220,
         },
         {
           id: '1-5', code: 'STAGE 1-5 (BOSS)', arc: 'บทที่ 1 • First Nightmare',
-          name: 'Temple of the Nameless God',
-          rank: 'Awakened Tyrant',
+          name: 'เผชิญหน้าอัศวิน — เสียงกระดิ่งเงิน',
+          rank: 'Awakened Knight',
+          mode: 'bell_boss',
           onlySunny: true,
-          ruleLabel: 'ใช้ได้เฉพาะการ์ด Sunny เท่านั้น • บอสฝันร้ายความยาก ~1%',
-          desc: 'บนแท่นบูชาของเทพไร้นาม ซันนี่ต้องเผชิญหน้ากับ Mountain King ทรราชย์แห่งขุนเขาด้วยตัวเองเพื่อพิชิตฝันร้ายแรก',
-          spellIntro: '[Nightmare Spell]: "วิหารสั่นสะเทือน — Awakened Tyrant: Mountain King ปรากฏกายต่อหน้าแท่นบูชา!"',
-          spellClear: '[Nightmare Spell]: "เจ้าสังหาร Awakened Tyrant: Mountain King สำเร็จ — ฝันร้ายแรกสิ้นสุดลงแล้ว!"',
-          enemies: ['nm_mountain_king', 'nm_larva'],
-          reward: 600, firstBonus: 500,
+          desc: 'ซันนี่เผชิญหน้ากับอัศวินออโรแบบตัวต่อตัว ใช้กระดิ่งเงินที่เก็บได้จากด่านแรกเพื่อเรียก Mountain King มาสังหารอัศวิน!',
+          spellIntro: '[Nightmare Spell]: "อัศวินออโรชักดาบเข้าหาซันนี่! สั่นกระดิ่งเงินและยื้อเวลาเอาชีวิตรอดจนกว่า Mountain King จะมาถึง!"',
+          spellClear: '[Nightmare Spell]: "Mountain King พุ่งทะลายวิหารเข้าสังหารอัศวินออโร! ซันนี่รอดชีวิตและพิชิต First Nightmare สำเร็จ!"',
+          enemies: ['nm_auro_knight'],
+          reward: 650, firstBonus: 550,
         },
       ],
     },
