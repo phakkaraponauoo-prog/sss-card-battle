@@ -920,7 +920,7 @@
         <div class="stage-desc">${s.desc}</div>
         <div class="stage-enemy-strip">${enemyHtml}</div>
         <div class="stage-foot">
-          <div class="stage-reward">รางวัล ${fmt(s.reward)} เหรียญ${isCleared ? '' : ` (ครั้งแรก +${fmt(s.firstBonus)})`}</div>
+          <div class="stage-reward">${isCleared ? `ด่านซ้ำ: ลุ้น ${fmt(s.reward)} เหรียญ (โอกาส 10%)` : `รางวัล ${fmt(s.reward)} เหรียญ (ครั้งแรก +${fmt(s.firstBonus)})`}</div>
           <button class="btn btn-sm ${unlocked ? 'btn-primary' : ''}" data-start-stage="${s.id}" ${unlocked ? '' : 'disabled'}>
             ${unlocked ? 'เข้าต่อสู้' : 'ล็อก'}
           </button>
@@ -1186,9 +1186,11 @@
             </div>
             ${b.won && b.stage.spellClear ? `<div style="font-size:12px;color:var(--muted);max-width:560px;line-height:1.5">${b.stage.spellClear}</div>` : ''}
             ${b.won && b.rewardInfo && b.rewardInfo.droppedItem ? `<div style="font-size:13px;font-weight:900;color:#fde047">ได้รับไอเทมสำคัญ: ${b.rewardInfo.droppedItem}</div>` : ''}
-            <div style="font-size:14px;font-weight:800;color:${b.won ? 'var(--gold)' : 'var(--muted)'}">
+            <div style="font-size:14px;font-weight:800;color:${b.won && b.rewardInfo.coins > 0 ? 'var(--gold)' : 'var(--muted)'}">
               ${b.won
-                ? `ได้รับรางวัล +${fmt(b.rewardInfo.coins)} เหรียญ${b.rewardInfo.isFirst ? ' (รวมโบนัสผ่านครั้งแรก)' : ''}`
+                ? (b.rewardInfo.coins > 0
+                    ? `ได้รับรางวัล +${fmt(b.rewardInfo.coins)} เหรียญ${b.rewardInfo.isFirst ? ' (รวมโบนัสผ่านครั้งแรก)' : ' (ดรอปเหรียญสำเร็จ!)'}`
+                    : 'ผ่านด่านซ้ำสำเร็จ — รอบนี้ไม่ได้รับเหรียญ (โอกาสดรอปเหรียญด่านซ้ำ 10%)')
                 : 'ลองวางแผนจังหวะใหม่แล้วกลับมาท้าทายอีกครั้ง'}
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
