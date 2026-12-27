@@ -1,6 +1,6 @@
 // SHADOW CARD — Pure Collectible Pack Opening + 90s CARD Cinematic Reveal (No Stats/Combat)
 (() => {
-  const { RARITIES, CARDS, BY_ID, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES } = window.GameData;
+  const { RARITIES, CARDS, BY_ID, DUO_SYNERGIES, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES } = window.GameData;
   const E = window.GameEngine;
   const VFX = window.GameVFX;
 
@@ -849,6 +849,10 @@
     return div;
   }
 
+  function isSunnyCard(id) { return typeof id === 'string' && id.startsWith('sunny_'); }
+  function isNephisCard(id) { return typeof id === 'string' && (id.startsWith('nephis_') || id === 'phantom_escape'); }
+  function hasSunphisDuo(ids) { return ids.some(isSunnyCard) && ids.some(isNephisCard); }
+
   function renderStage() {
     if (activeBattle) {
       renderNightmareBattle();
@@ -887,6 +891,21 @@
           <span class="wallet-pill">พลังทีม ${fmt(E.teamPower(st.deck))}</span>
         </div>
         <div class="squad-slots" id="squad-slots"></div>
+        ${(() => {
+          const duo = DUO_SYNERGIES && DUO_SYNERGIES[0];
+          if (!duo) return '';
+          const active = hasSunphisDuo(st.deck);
+          return `
+            <div class="duo-banner${active ? '' : ' inactive'}">
+              <img class="duo-thumb" src="${duo.img}" alt="${duo.name}" />
+              <div class="duo-info">
+                <div class="duo-tag">DUO PASSIVE • ${active ? 'เปิดใช้งานแล้ว' : 'ยังไม่เปิดใช้งาน'}</div>
+                <div class="duo-title">${duo.name}</div>
+                <div class="duo-desc">${active ? duo.desc : `${duo.req} — ${duo.desc}`}</div>
+              </div>
+            </div>
+          `;
+        })()}
         ${ownedIds.length > 0
           ? '<div class="squad-picker-row" id="squad-picker"></div>'
           : '<div style="margin-top:14px"><button class="btn btn-primary" id="btn-go-packs">ไปเปิดซองการ์ด</button></div>'}
@@ -1039,9 +1058,19 @@
       return;
     }
 
+    const duoObj = DUO_SYNERGIES && DUO_SYNERGIES[0];
+    const sunphisActive = !!(duoObj && hasSunphisDuo(battleDeck));
+
     const allies = battleDeck.map((cid, idx) => {
       const card = BY_ID[cid];
       const stats = E.calcStats(cid);
+      const basePassive = card.passive ? { ...card.passive } : {};
+      let atk = stats.atk;
+      if (sunphisActive && (isSunnyCard(cid) || isNephisCard(cid))) {
+        atk = Math.round(atk * (1 + duoObj.atkBonus));
+        basePassive.crit = (basePassive.crit || 0) + duoObj.critBonus;
+        basePassive.guard = (basePassive.guard || 0) + duoObj.guardBonus;
+      }
       return {
         uid: 'ally_' + idx,
         side: 'ally',
@@ -1049,12 +1078,12 @@
         name: card.name,
         maxHp: stats.hp,
         hp: stats.hp,
-        atk: stats.atk,
+        atk,
         spd: stats.spd,
         energy: 40,
         evading: false,
         skill: card.skill,
-        passive: card.passive,
+        passive: basePassive,
       };
     });
 
@@ -1090,6 +1119,8 @@
       bellProgress: 0,
       bellRings: 0,
       mkArrived: false,
+      duoActive: sunphisActive,
+      duoObj: duoObj || null,
       busy: false,
       ended: false,
       won: false,
@@ -1230,6 +1261,16 @@
         </div>
 
         ${modeBannerHtml}
+        ${b.duoActive && b.duoObj ? `
+          <div class="duo-banner" style="margin-top:0;margin-bottom:14px">
+            <img class="duo-thumb" src="${b.duoObj.img}" alt="${b.duoObj.name}" />
+            <div class="duo-info">
+              <div class="duo-tag">DUO PASSIVE ACTIVE</div>
+              <div class="duo-title">${b.duoObj.name}</div>
+              <div class="duo-desc">${b.duoObj.desc}</div>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="battle-side-label">
           <span>${b.mode === 'poison' ? 'เพื่อนร่วมทีมทั้ง 3 คน' : (b.mode === 'climb' ? 'ภัยพิบัติภูเขาหิมะ' : 'การ์ดจากฝันร้าย (Nightmare)')}</span>
