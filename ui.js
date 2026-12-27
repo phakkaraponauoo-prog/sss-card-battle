@@ -112,6 +112,14 @@
       } else if (kind === 'heal') {
         tone(587, 0.14, 'sine', 0.08, 0);
         tone(880, 0.22, 'sine', 0.08, 0.07);
+      } else if (kind === 'bell') {
+        // Haunting crystalline Silver Bell chime calling Mountain King
+        tone(1568, 0.65, 'sine', 0.10, 0);
+        tone(2349, 0.55, 'sine', 0.06, 0.02);
+        tone(3136, 0.48, 'sine', 0.04, 0.04);
+      } else if (kind === 'poison') {
+        tone(310, 0.12, 'sine', 0.06, 0);
+        tone(240, 0.18, 'triangle', 0.05, 0.06);
       } else if (kind === 'win') {
         [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.32, 'triangle', 0.10, i * 0.08));
       } else if (kind === 'lose') {
@@ -998,6 +1006,8 @@
         atk: nm.atk,
         spd: nm.spd,
         energy: 25,
+        poison: 0,
+        suspicion: 0,
         skill: nm.skill,
         passive: nm.passive || null,
       };
@@ -1005,11 +1015,17 @@
 
     activeBattle = {
       stage: stageData,
+      mode: stageData.mode || 'combat',
       allies,
       enemies,
       targetIdx: 0,
       turnOrder: [],
       turnPtr: 0,
+      climbProgress: 0,
+      blizzardNext: false,
+      bellProgress: 0,
+      bellRings: 0,
+      mkArrived: false,
       busy: false,
       ended: false,
       won: false,
@@ -1074,6 +1090,68 @@
     const canSkill = isPlayerTurn && actor.energy >= 100;
 
     const stage = $('stage');
+    const hasBell = !!(E.getState().items && E.getState().items.silverBell);
+    let modeBannerHtml = '';
+    if (b.mode === 'climb') {
+      modeBannerHtml = `
+        <div style="margin-bottom:14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px">
+            <span>ความสูงยอดภูเขาหิมะ</span>
+            <span style="color:${b.blizzardNext ? '#f43f5e' : 'var(--text)'}">${b.climbProgress}% / 100%${b.blizzardNext ? ' • พายุหิมะกำลังถล่ม!' : ''}</span>
+          </div>
+          <div class="hp-track" style="height:10px"><div class="hp-fill" style="width:${b.climbProgress}%;background:linear-gradient(90deg,#38bdf8,#e0f2fe)"></div></div>
+        </div>
+      `;
+    } else if (b.mode === 'poison') {
+      const knocked = b.enemies.filter(e => e.hp <= 0).length;
+      modeBannerHtml = `
+        <div style="margin-bottom:14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;font-weight:800">
+          <span>ภารกิจลอบวางยาเพื่อนร่วมทีม</span>
+          <span>หมดสติแล้ว ${knocked} / ${b.enemies.length} คน</span>
+        </div>
+      `;
+    } else if (b.mode === 'bell_boss') {
+      modeBannerHtml = `
+        <div style="margin-bottom:14px;padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid rgba(244,63,94,0.35)">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px">
+            <span>เสียงกระดิ่งเงินเรียก Mountain King</span>
+            <span style="color:#f43f5e">${b.bellProgress}% / 100%${b.mkArrived ? ' • Mountain King มาถึงแล้ว!' : ''}</span>
+          </div>
+          <div class="hp-track" style="height:10px"><div class="hp-fill enemy" style="width:${b.bellProgress}%"></div></div>
+        </div>
+      `;
+    }
+
+    let controlsHtml = '';
+    if (b.mode === 'climb') {
+      controlsHtml = `
+        <button class="btn btn-primary" id="bt-climb" ${isPlayerTurn ? '' : 'disabled'}>ปีนขึ้น (+ความสูง)</button>
+        <button class="btn" id="bt-evade" ${isPlayerTurn ? '' : 'disabled'}>เกาะหน้าผาหลบลม</button>
+        <button class="btn btn-gold" id="bt-skill" ${canSkill ? '' : 'disabled'}>ใช้เงายึดเกาะ (${actor && actor.side === 'ally' ? Math.min(100, actor.energy) : 0}%)</button>
+      `;
+    } else if (b.mode === 'poison') {
+      controlsHtml = `
+        <button class="btn btn-primary" id="bt-poison" ${isPlayerTurn ? '' : 'disabled'}>แอบวางยาเป้าหมาย</button>
+        <button class="btn" id="bt-distract" ${isPlayerTurn ? '' : 'disabled'}>ชวนคุยลดความระแวง</button>
+        <button class="btn btn-gold" id="bt-skill" ${canSkill ? '' : 'disabled'}>เงาลอบวางยา (${actor && actor.side === 'ally' ? Math.min(100, actor.energy) : 0}%)</button>
+      `;
+    } else if (b.mode === 'bell_boss') {
+      controlsHtml = `
+        <button class="btn btn-primary" id="bt-bell" ${isPlayerTurn && hasBell ? '' : 'disabled'}>${hasBell ? 'สั่นกระดิ่งเงิน' : 'ไม่มีกระดิ่งเงิน'}</button>
+        <button class="btn" id="bt-evade" ${isPlayerTurn ? '' : 'disabled'}>หลบเงา</button>
+        <button class="btn" id="bt-attack" ${isPlayerTurn ? '' : 'disabled'}>โจมตี</button>
+        <button class="btn btn-gold" id="bt-skill" ${canSkill ? '' : 'disabled'}>สกิล (${actor && actor.side === 'ally' ? Math.min(100, actor.energy) : 0}%)</button>
+      `;
+    } else {
+      controlsHtml = `
+        <button class="btn btn-primary" id="bt-attack" ${isPlayerTurn ? '' : 'disabled'}>โจมตี</button>
+        <button class="btn" id="bt-evade" ${isPlayerTurn ? '' : 'disabled'}>หลบเงา</button>
+        <button class="btn btn-gold" id="bt-skill" ${canSkill ? '' : 'disabled'}>
+          ${actor && actor.side === 'ally' ? `สกิล: ${actor.skill.name} (${Math.min(100, actor.energy)}%)` : 'สกิลไม้ตาย'}
+        </button>
+      `;
+    }
+
     stage.innerHTML = `
       <div class="nm-arena">
         <div class="nm-arena-head">
@@ -1087,9 +1165,11 @@
           </div>
         </div>
 
+        ${modeBannerHtml}
+
         <div class="battle-side-label">
-          <span>การ์ดจากฝันร้าย (Nightmare)</span>
-          <span>คลิกการ์ดศัตรูเพื่อล็อกเป้าหมาย</span>
+          <span>${b.mode === 'poison' ? 'เพื่อนร่วมทีมทั้ง 3 คน' : (b.mode === 'climb' ? 'ภัยพิบัติภูเขาหิมะ' : 'การ์ดจากฝันร้าย (Nightmare)')}</span>
+          <span>${b.mode === 'climb' ? 'ปีนให้ถึง 100% เพื่อผ่านด่าน' : 'คลิกการ์ดเป้าหมายเพื่อเลือก'}</span>
         </div>
         <div class="nm-battle-row" id="nm-enemy-row"></div>
 
@@ -1105,10 +1185,11 @@
               ${b.won ? `พิชิต ${b.stage.code} สำเร็จ` : `พ่ายแพ้ใน ${b.stage.code}`}
             </div>
             ${b.won && b.stage.spellClear ? `<div style="font-size:12px;color:var(--muted);max-width:560px;line-height:1.5">${b.stage.spellClear}</div>` : ''}
+            ${b.won && b.rewardInfo && b.rewardInfo.droppedItem ? `<div style="font-size:13px;font-weight:900;color:#fde047">ได้รับไอเทมสำคัญ: ${b.rewardInfo.droppedItem}</div>` : ''}
             <div style="font-size:14px;font-weight:800;color:${b.won ? 'var(--gold)' : 'var(--muted)'}">
               ${b.won
                 ? `ได้รับรางวัล +${fmt(b.rewardInfo.coins)} เหรียญ${b.rewardInfo.isFirst ? ' (รวมโบนัสผ่านครั้งแรก)' : ''}`
-                : 'ลองสุ่มการ์ดระดับสูงเพิ่ม หรือสลับจัดทีมแล้วกลับมาสู้ใหม่'}
+                : 'ลองวางแผนจังหวะใหม่แล้วกลับมาท้าทายอีกครั้ง'}
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
               ${(() => {
@@ -1125,13 +1206,7 @@
             <div style="font-size:13px;font-weight:800">
               ${isPlayerTurn ? `สั่งการ: ${actor.name}` : 'กำลังออกแอ็กชัน...'}
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-primary" id="bt-attack" ${isPlayerTurn ? '' : 'disabled'}>โจมตี</button>
-              <button class="btn" id="bt-evade" ${isPlayerTurn ? '' : 'disabled'}>หลบเงา</button>
-              <button class="btn btn-gold" id="bt-skill" ${canSkill ? '' : 'disabled'}>
-                ${actor && actor.side === 'ally' ? `สกิล: ${actor.skill.name} (${Math.min(100, actor.energy)}%)` : 'สกิลไม้ตาย'}
-              </button>
-            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">${controlsHtml}</div>
           </div>
         `}
 
@@ -1152,11 +1227,20 @@
         },
       }));
       const pct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
-      wrap.insertAdjacentHTML('beforeend', `
-        <div class="hp-track"><div class="hp-fill enemy" style="width:${pct}%"></div></div>
-        <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${Math.min(100, u.energy)}%</span></div>
-        ${u.passive ? `<div style="font-size:10px;color:#fda4af;font-weight:700;text-align:center;line-height:1.25" title="${u.passive.desc}">Passive: ${u.passive.name}</div>` : ''}
-      `);
+      if (b.mode === 'poison') {
+        wrap.insertAdjacentHTML('beforeend', `
+          <div class="hp-track"><div class="hp-fill" style="width:${Math.min(100, u.poison || 0)}%;background:linear-gradient(90deg,#7e22ce,#c084fc)"></div></div>
+          <div class="en-track"><div class="en-fill" style="width:${Math.min(100, u.suspicion || 0)}%;background:linear-gradient(90deg,#dc2626,#fb7185)"></div></div>
+          <div class="unit-nums"><span>พิษ ${Math.min(100, u.poison || 0)}%</span><span>ระแวง ${Math.min(100, u.suspicion || 0)}%</span></div>
+          ${u.passive ? `<div style="font-size:10px;color:#fda4af;font-weight:700;text-align:center;line-height:1.25" title="${u.passive.desc}">Passive: ${u.passive.name}</div>` : ''}
+        `);
+      } else {
+        wrap.insertAdjacentHTML('beforeend', `
+          <div class="hp-track"><div class="hp-fill enemy" style="width:${pct}%"></div></div>
+          <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${Math.min(100, u.energy)}%</span></div>
+          ${u.passive ? `<div style="font-size:10px;color:#fda4af;font-weight:700;text-align:center;line-height:1.25" title="${u.passive.desc}">Passive: ${u.passive.name}</div>` : ''}
+        `);
+      }
       enemyRow.appendChild(wrap);
     });
 
@@ -1188,6 +1272,10 @@
     $('bt-attack')?.addEventListener('click', () => executeTurnAction('attack'));
     $('bt-evade')?.addEventListener('click', () => executeTurnAction('evade'));
     $('bt-skill')?.addEventListener('click', () => executeTurnAction('skill'));
+    $('bt-climb')?.addEventListener('click', () => executeTurnAction('climb'));
+    $('bt-poison')?.addEventListener('click', () => executeTurnAction('poison'));
+    $('bt-distract')?.addEventListener('click', () => executeTurnAction('distract'));
+    $('bt-bell')?.addEventListener('click', () => executeTurnAction('bell'));
     $('bt-retry')?.addEventListener('click', () => startNightmareBattle(b.stage.id));
     $('bt-back')?.addEventListener('click', () => { activeBattle = null; renderStage(); });
     $('bt-next-stage')?.addEventListener('click', (e) => {
@@ -1273,7 +1361,86 @@
     const doingEvade = action === 'evade' && isAlly;
 
     let logMsg = '';
-    if (doingEvade) {
+    if (b.mode === 'climb' && isAlly && (action === 'climb' || doingSkill)) {
+      const gain = doingSkill ? 35 : (22 + Math.floor(Math.random() * 8));
+      if (doingSkill) {
+        actor.energy = 0;
+        const healAmt = Math.round(actor.maxHp * 0.22);
+        actor.hp = Math.min(actor.maxHp, actor.hp + healAmt);
+        spawnFloatText(actor.uid, `+${fmt(healAmt)}`, 'heal');
+        playSfx('skill');
+      } else {
+        actor.energy = Math.min(100, actor.energy + 35);
+        playSfx('click');
+      }
+      b.climbProgress = Math.min(100, b.climbProgress + gain);
+      spawnFloatText(actor.uid, `+${gain}%`, 'crit');
+      logMsg = `${actor.name} ${doingSkill ? 'ใช้เงายึดเกาะหน้าผาพุ่งขึ้น' : 'ปีนไต่หน้าผาหิมะ'} +${gain}% (ความสูงรวม ${b.climbProgress}%)`;
+      if (b.climbProgress >= 100) {
+        b.enemies.forEach(e => { e.hp = 0; });
+      } else {
+        b.blizzardNext = Math.random() < 0.55;
+      }
+    } else if (b.mode === 'poison' && isAlly && (action === 'poison' || action === 'distract' || doingSkill)) {
+      const target = ensureValidTarget();
+      if (action === 'distract') {
+        playSfx('heal');
+        b.enemies.forEach(e => {
+          if (e.hp > 0) e.suspicion = Math.max(0, (e.suspicion || 0) - 35);
+        });
+        actor.energy = Math.min(100, actor.energy + 45);
+        spawnFloatText(actor.uid, 'CALM', 'heal');
+        logMsg = `${actor.name} ชวนคุยเบี่ยงเบนความสนใจ — ความระแวงของทุกคนลดลง -35% และ +45% EN`;
+      } else if (target) {
+        playSfx(doingSkill ? 'skill' : 'poison');
+        const pGain = doingSkill ? 55 : (35 + Math.floor(Math.random() * 14));
+        const sGain = doingSkill ? 0 : (30 + Math.floor(Math.random() * 16));
+        if (doingSkill) actor.energy = 0;
+        else actor.energy = Math.min(100, actor.energy + 35);
+        target.poison = Math.min(100, (target.poison || 0) + pGain);
+        target.suspicion = Math.min(100, (target.suspicion || 0) + sGain);
+        spawnFloatText(target.uid, `+${pGain}% พิษ`, 'crit');
+        if (target.poison >= 100) {
+          target.hp = 0;
+          logMsg = `${target.name} โดนยาพิษเต็มพิกัดและล้มหมดสติลงอย่างเงียบเชียบ!`;
+        } else {
+          logMsg = `${actor.name} ${doingSkill ? 'ใช้เงาลอบวางยา' : 'แอบผสมยาพิษใส่'} ${target.name} (พิษ ${target.poison}%, ระแวง ${target.suspicion}%)`;
+        }
+      }
+    } else if (b.mode === 'poison' && !isAlly) {
+      // Companion turn: only attacks if Suspicion >= 100%, otherwise grows slightly suspicious
+      if ((actor.suspicion || 0) >= 100) {
+        actor.suspicion = 45;
+        playSfx('hit');
+        const target = foes[Math.floor(Math.random() * foes.length)];
+        const raw = Math.round(actor.atk * 1.25);
+        const resHit = applyDamageToUnit(actor, target, raw, true);
+        logMsg = `${actor.name} จับพิรุธได้และชักอาวุธฟัน ${target.name} ${fmt(resHit.dmg)} ดาเมจ!`;
+      } else {
+        actor.suspicion = Math.min(100, (actor.suspicion || 0) + 18);
+        logMsg = `${actor.name} มองซันนี่ด้วยสายตาจับจ้อง (ความระแวงเพิ่มเป็น ${actor.suspicion}%)`;
+      }
+    } else if (b.mode === 'bell_boss' && isAlly && action === 'bell') {
+      playSfx('bell');
+      b.bellRings += 1;
+      b.bellProgress = Math.min(100, b.bellProgress + 34);
+      actor.energy = Math.min(100, actor.energy + 35);
+      spawnFloatText(actor.uid, 'SILVER BELL', 'crit');
+      b.enemies.forEach(e => { if (e.hp > 0) e.energy = Math.min(100, e.energy + 25); });
+      if (b.bellProgress >= 100) {
+        b.mkArrived = true;
+        playSfx('high');
+        b.enemies.forEach(e => {
+          if (e.hp > 0) {
+            spawnFloatText(e.uid, '-9,999!', 'crit');
+            e.hp = 0;
+          }
+        });
+        logMsg = '[Mountain King] เสียงกระดิ่งเงินครั้งที่ 3 ดังก้อง! Mountain King พุ่งทะลายวิหารเข้าสังหารอัศวินออโรในพริบตา!';
+      } else {
+        logMsg = `${actor.name} สั่นกระดิ่งเงิน (${b.bellRings}/3) — เสียงกังวานเรียก Mountain King ใกล้เข้ามา (${b.bellProgress}%)!`;
+      }
+    } else if (doingEvade) {
       actor.evading = true;
       actor.energy = Math.min(100, actor.energy + 30);
       playSfx('heal');
