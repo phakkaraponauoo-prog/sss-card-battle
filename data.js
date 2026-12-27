@@ -157,6 +157,19 @@ window.GameData = (() => {
 
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
+  const DUO_SYNERGIES = [
+    {
+      id: 'sunphis_bond',
+      name: 'Shadow & Flame (พันธะเงาและเพลิง)',
+      img: 'assets/duo_sunphis.png',
+      req: 'ลงสนามพร้อมกัน: Sunny + Nephis',
+      desc: 'เมื่อ Sunny และ Nephis ลงสนามพร้อมกัน: ทั้งคู่ได้รับพลังโจมตี +25% ATK, คริ +15% และลดดาเมจที่ได้รับ 15%',
+      atkBonus: 0.25,
+      critBonus: 0.15,
+      guardBonus: 0.15,
+    },
+  ];
+
   const PACKS = [
     {
       id: 'shadow_slave', name: 'SHADOW SLAVE PACK', emblem: '', only: 'shadow', cover: 'assets/shadow_back.png',
@@ -374,5 +387,5 @@ window.GameData = (() => {
     return cur;
   }
 
-  return { RARITIES, ELEMENTS, CARDS, BY_ID, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES, RANKS, getRank };
+  return { RARITIES, ELEMENTS, CARDS, BY_ID, DUO_SYNERGIES, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES, RANKS, getRank };
 })();
