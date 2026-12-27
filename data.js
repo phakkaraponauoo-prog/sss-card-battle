@@ -30,7 +30,10 @@ window.GameData = (() => {
     {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Astral', element: 'Void',
       hp: 560, atk: 146, spd: 35, live: true, img: 'assets/shadow_bond.png',
-      skill: { name: 'True Name Awakening', kind: 'aoe', mult: 1.50, desc: 'พันธะแห่งเงาปลดปล่อยพลังต้องห้าม 150% ATK' },
+      skill: {
+        name: 'True Name: Shadow Bond', kind: 'shadow_bond', nephisHpDrop: 0.80, sunnyAtkBuff: 0.80,
+        desc: 'บัพพันธะเงา: เมื่อใช้คู่กับ Sunny ลด HP ของ Nephis 80% เพื่อเพิ่มพลังโจมตีให้ Sunny +80%'
+      },
       passive: { name: 'Fated Bond', crit: 0.26, drain: 0.25, desc: 'คริ +26% และดูดเลือด 25%' },
       palette: ['#09090b', '#18181b', '#e4e4e7'], emblem: ''
     },
@@ -88,7 +91,10 @@ window.GameData = (() => {
     {
       id: 'forgotten_trio', shadow: true, name: 'Trio of the Forgotten Shore', rarity: 'Legendary', element: 'Void',
       hp: 410, atk: 114, spd: 31, live: true, img: 'assets/forgotten_trio.png',
-      skill: { name: 'Oath of the Forgotten Shore', kind: 'aoe', mult: 1.36, heal: 0.15, desc: 'คำสาบานแห่งสามสหาย โจมตีหมู่ 136% ATK + ฟื้นฟูทีม 15% HP' },
+      skill: {
+        name: 'Oath of the Forgotten Shore', kind: 'buff_team', atkBuff: 0.30, heal: 0.15,
+        desc: 'สกิลบัพทั้งทีม: เพิ่มพลังโจมตีเพื่อนร่วมทีมทุกคน +30% และฟื้นฟูทีม 15% HP'
+      },
       passive: { name: 'Unbroken Trio', crit: 0.18, guard: 0.15, desc: 'คริ +18% และลดดาเมจ 15%' },
       palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
     },
