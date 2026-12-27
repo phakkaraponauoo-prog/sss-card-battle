@@ -1315,7 +1315,7 @@
       const wrap = document.createElement('div');
       wrap.className = `nm-unit${u.hp <= 0 ? ' dead' : ''}${actor && actor.uid === u.uid ? ' active-turn' : ''}`;
       wrap.dataset.uid = u.uid;
-      wrap.appendChild(createCardEl(u.id, { badge: u.evading ? 'EVADE' : `ATK ${u.atk}` }));
+      wrap.appendChild(createCardEl(u.id, { badge: u.foresight ? 'FORESIGHT' : (u.evading ? 'EVADE' : `ATK ${u.atk}`) }));
       const pct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
       const enPct = Math.min(100, u.energy);
       wrap.insertAdjacentHTML('beforeend', `
@@ -1366,6 +1366,18 @@
 
   function applyDamageToUnit(attacker, target, rawDmg, crit) {
     let dmg = rawDmg;
+    // Foresight prediction: guaranteed 100% dodge + full counter-attack!
+    if (target.foresight) {
+      target.foresight = false;
+      spawnFloatText(target.uid, 'PREDICTED!', 'heal');
+      if (attacker && attacker.hp > 0) {
+        const guardMult = attacker.passive && attacker.passive.guard ? (1 - attacker.passive.guard) : 1;
+        const counterDmg = Math.max(15, Math.round(target.atk * 1.0 * guardMult));
+        attacker.hp = Math.max(0, attacker.hp - counterDmg);
+        spawnFloatText(attacker.uid, `-${fmt(counterDmg)}!`, 'crit');
+      }
+      return { dmg: 0, dodged: true };
+    }
     // Passive innate evasion chance (e.g. Elusive Mist)
     if (target.passive && target.passive.evadeChance && Math.random() < target.passive.evadeChance) {
       spawnFloatText(target.uid, 'EVADE!', 'heal');
@@ -1542,6 +1554,14 @@
           }
         });
         logMsg = `${actor.name} ใช้บัพ ${sk.name} เพิ่มพลังโจมตีทั้งทีม +${Math.round(pctBuff * 100)}%${sk.heal ? ` และฟื้นฟู ${Math.round(sk.heal * 100)}% HP` : ''}`;
+      } else if (sk.kind === 'predict') {
+        playSfx('bell');
+        friends.forEach(f => {
+          f.foresight = true;
+          spawnFloatText(f.uid, 'FORESIGHT', 'heal');
+        });
+        const intentTxt = foes.map(e => `${e.name}: ${e.energy >= 100 ? `เตรียมใช้สกิล ${e.skill ? e.skill.name : ''}` : 'เตรียมโจมตีปกติ'}`).join(' | ');
+        logMsg = `${actor.name} เปิดเนตรทำนายอนาคต! ทั้งทีมหลบการโจมตีครั้งถัดไป 100% พร้อมสวนกลับ (${intentTxt})`;
       } else if (sk.kind === 'evade_team') {
         playSfx('heal');
         friends.forEach(f => {
