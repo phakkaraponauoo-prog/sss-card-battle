@@ -134,7 +134,8 @@ window.GameData = (() => {
     },
     nm_comp_1: {
       id: 'nm_comp_1', name: 'นักรบผู้ภักดี (Hero)', title: 'Companion #1', rarity: 'Legendary',
-      hp: 640, atk: 115, spd: 28, palette: ['#0c0a09', '#44403c', '#d6d3d1'], sigil: 'crown',
+      hp: 640, atk: 115, spd: 28, img: 'assets/auro_knight.png',
+      palette: ['#0c0a09', '#44403c', '#d6d3d1'], sigil: 'crown',
       skill: { name: 'Steel Strike', kind: 'single', mult: 1.35 },
       passive: {
         name: 'Vigilant Guard',
@@ -164,7 +165,8 @@ window.GameData = (() => {
     },
     nm_auro_knight: {
       id: 'nm_auro_knight', name: 'อัศวินออโร (Auro of the Nine)', title: 'Awakened Knight', rarity: 'Astral',
-      hp: 2400, atk: 168, spd: 34, palette: ['#09090b', '#1e293b', '#f8fafc'], sigil: 'crown',
+      hp: 2400, atk: 168, spd: 34, img: 'assets/auro_knight.png',
+      palette: ['#09090b', '#1e293b', '#f8fafc'], sigil: 'crown',
       skill: { name: 'Nine-Fold Execution', kind: 'aoe', mult: 1.48 },
       passive: {
         name: 'Imperial Swordsmanship',
