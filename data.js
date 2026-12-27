@@ -1,12 +1,12 @@
 // ASTRAL DUEL — Original Card Roster, Packs, Ranks & Elemental Rules
 window.GameData = (() => {
   const RARITIES = {
-    Common:    { rank: 1, grade: 'D',  stars: 1, color: '#22c55e', label: 'Common',    sellCoins: 35,   sellShards: 5,   mult: 1.00 },
-    Rare:      { rank: 2, grade: 'C',  stars: 2, color: '#ef4444', label: 'Rare',      sellCoins: 85,   sellShards: 12,  mult: 1.25 },
-    Epic:      { rank: 3, grade: 'B',  stars: 3, color: '#3b82f6', label: 'Epic',      sellCoins: 200,  sellShards: 28,  mult: 1.60 },
-    Legendary: { rank: 4, grade: 'A',  stars: 4, color: '#94a3b8', label: 'Legendary', sellCoins: 480,  sellShards: 65,  mult: 2.15 },
-    Mythic:    { rank: 5, grade: 'S',  stars: 5, color: '#f59e0b', label: 'Mythic',    sellCoins: 1100, sellShards: 150, mult: 2.85 },
-    Astral:    { rank: 6, grade: 'SS', stars: 6, color: '#a855f7', label: 'Astral',    sellCoins: 2800, sellShards: 380, mult: 3.80 },
+    Common:    { rank: 1, grade: 'D',  stars: 1, color: '#22c55e', label: 'Common',    sellCoins: 7,   sellShards: 5,   mult: 1.00 },
+    Rare:      { rank: 2, grade: 'C',  stars: 2, color: '#ef4444', label: 'Rare',      sellCoins: 17,  sellShards: 12,  mult: 1.25 },
+    Epic:      { rank: 3, grade: 'B',  stars: 3, color: '#3b82f6', label: 'Epic',      sellCoins: 40,  sellShards: 28,  mult: 1.60 },
+    Legendary: { rank: 4, grade: 'A',  stars: 4, color: '#94a3b8', label: 'Legendary', sellCoins: 96,  sellShards: 65,  mult: 2.15 },
+    Mythic:    { rank: 5, grade: 'S',  stars: 5, color: '#f59e0b', label: 'Mythic',    sellCoins: 220, sellShards: 150, mult: 2.85 },
+    Astral:    { rank: 6, grade: 'SS', stars: 6, color: '#a855f7', label: 'Astral',    sellCoins: 560, sellShards: 380, mult: 3.80 },
   };
 
   const ELEMENTS = {
