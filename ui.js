@@ -143,14 +143,23 @@
         tone(220, 0.12, 'triangle', 0.06, 0);
         tone(185, 0.14, 'triangle', 0.05, 0.08);
       } else if (kind === 'legend') {
-        // Golden heroic Legend (S) fanfare
-        tone(196, 0.28, 'triangle', 0.11, 0);
-        [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.50, 'triangle', 0.11, i * 0.055));
+        // Clean luxury Legend (S) warm golden resonance + shimmering chime
+        tone(220, 0.35, 'sine', 0.11, 0);
+        tone(523.25, 0.42, 'triangle', 0.09, 0.02);
+        tone(659.25, 0.48, 'sine', 0.10, 0.08);
+        tone(783.99, 0.56, 'sine', 0.10, 0.14);
+        tone(1046.5, 0.72, 'sine', 0.09, 0.20);
+        tone(1567.98, 0.85, 'sine', 0.06, 0.27);
       } else if (kind === 'mythic') {
-        // Epic Sovereign Mythic (SS) supernova sub-drop + celestial chord
-        tone(110, 0.55, 'sawtooth', 0.10, 0);
-        tone(220, 0.45, 'triangle', 0.11, 0.04);
-        [523, 659, 784, 988, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f, 0.68, 'sine', 0.10, 0.06 + i * 0.05));
+        // Clean celestial Mythic (SS) velvet sub-drop + crystalline glass chord
+        tone(98, 0.65, 'sine', 0.13, 0);
+        tone(196, 0.55, 'triangle', 0.09, 0.03);
+        tone(523.25, 0.60, 'sine', 0.09, 0.07);
+        tone(783.99, 0.68, 'sine', 0.09, 0.13);
+        tone(987.77, 0.75, 'sine', 0.08, 0.19);
+        tone(1318.51, 0.88, 'sine', 0.08, 0.25);
+        tone(1567.98, 0.96, 'sine', 0.07, 0.31);
+        tone(2093.0, 1.10, 'sine', 0.05, 0.38);
       } else if (kind === 'high') {
         [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.45, 'triangle', 0.11, i * 0.06));
       } else {
@@ -159,7 +168,7 @@
     } catch {}
   }
 
-  // Particle explosion burst on reveal canvas (Supercharged for S & SS!)
+  // Clean luxury stardust burst on reveal canvas
   function fireRevealBurst(canvas, grade, color) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -168,86 +177,50 @@
     const cx = w * 0.5, cy = h * 0.44;
     const isSS = grade === 'SS';
     const isS = grade === 'S';
-    const count = isSS ? 220 : isS ? 140 : grade === 'A' ? 62 : 40;
-    const mythicPalette = ['#f43f5e', '#e879f9', '#a855f7', '#38bdf8', '#fde047', '#ffffff'];
-    const legendPalette = ['#fef08a', '#fde047', '#f59e0b', '#fb923c', '#ffffff'];
-    const palette = isSS ? mythicPalette : (isS ? legendPalette : [color, '#ffffff', '#fde047']);
+    const count = isSS ? 72 : isS ? 46 : grade === 'A' ? 28 : 18;
+    const mythicPalette = ['#ffffff', '#e9d5ff', '#c084fc', '#bae6fd'];
+    const legendPalette = ['#ffffff', '#fef9c3', '#fde047', '#f59e0b'];
+    const palette = isSS ? mythicPalette : (isS ? legendPalette : [color, '#ffffff']);
 
-    const parts = Array.from({ length: count }, (_, idx) => {
+    const parts = Array.from({ length: count }, () => {
       const ang = Math.random() * Math.PI * 2;
-      const spd = (isSS ? 2.6 : 2.0) + Math.random() * (isSS ? 12.5 : isS ? 9.2 : 6.5);
+      const spd = (isSS ? 1.4 : 1.1) + Math.random() * (isSS ? 5.6 : isS ? 4.2 : 3.2);
       return {
-        x: cx + (Math.random() - 0.5) * 44,
-        y: cy + (Math.random() - 0.5) * 64,
+        x: cx + (Math.random() - 0.5) * 90,
+        y: cy + (Math.random() - 0.5) * 120,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - (isSS ? 2.2 : 1.5),
-        r: (isSS ? 2.4 : 2.0) + Math.random() * (isSS ? 6.2 : isS ? 4.8 : 3.8),
+        vy: Math.sin(ang) * spd - 1.1,
+        r: 1.2 + Math.random() * (isSS ? 2.8 : 2.2),
         life: 1,
-        decay: (isSS ? 0.008 : isS ? 0.010 : 0.014) + Math.random() * 0.013,
+        decay: 0.008 + Math.random() * 0.011,
         c: palette[Math.floor(Math.random() * palette.length)],
-        star: Math.random() < (isSS ? 0.62 : isS ? 0.55 : 0.45),
-        streak: (isSS || isS) && idx % 5 === 0,
+        star: Math.random() < 0.35,
       };
     });
-
-    // Radiant lightning / energy arcs for SS Mythic
-    const arcs = isSS ? Array.from({ length: 14 }, () => {
-      const ang = Math.random() * Math.PI * 2;
-      return { ang, len: 130 + Math.random() * 140, life: 1, c: mythicPalette[Math.floor(Math.random() * mythicPalette.length)] };
-    }) : [];
 
     function frame() {
       ctx.clearRect(0, 0, w, h);
       let alive = 0;
-      for (const a of arcs) {
-        if (a.life <= 0) continue;
-        alive++;
-        a.life -= 0.025;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, a.life * 0.85);
-        ctx.strokeStyle = a.c;
-        ctx.shadowColor = a.c;
-        ctx.shadowBlur = 16;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        const midX = cx + Math.cos(a.ang + 0.14) * (a.len * 0.52);
-        const midY = cy + Math.sin(a.ang + 0.14) * (a.len * 0.52);
-        const endX = cx + Math.cos(a.ang) * a.len;
-        const endY = cy + Math.sin(a.ang) * a.len;
-        ctx.lineTo(midX, midY);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-        ctx.restore();
-      }
       for (const p of parts) {
         if (p.life <= 0) continue;
         alive++;
-        const px = p.x, py = p.y;
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.968;
-        p.vy = p.vy * 0.968 + 0.08;
+        p.vx *= 0.975;
+        p.vy = p.vy * 0.975 - 0.015;
         p.life -= p.decay;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.globalAlpha = Math.max(0, p.life * 0.88);
         ctx.fillStyle = p.c;
-        ctx.strokeStyle = p.c;
         ctx.shadowColor = p.c;
-        ctx.shadowBlur = isSS ? 14 : 10;
-        if (p.streak) {
-          ctx.lineWidth = p.r * 0.65;
-          ctx.beginPath();
-          ctx.moveTo(px - p.vx * 2.2, py - p.vy * 2.2);
-          ctx.lineTo(p.x, p.y);
-          ctx.stroke();
-        } else if (p.star) {
+        ctx.shadowBlur = isSS ? 12 : 8;
+        if (p.star) {
           ctx.translate(p.x, p.y);
           ctx.beginPath();
           for (let i = 0; i < 4; i++) {
             const a = (i * Math.PI) / 2;
-            ctx.lineTo(Math.cos(a) * p.r * 2.2, Math.sin(a) * p.r * 2.2);
-            ctx.lineTo(Math.cos(a + Math.PI / 4) * p.r * 0.52, Math.sin(a + Math.PI / 4) * p.r * 0.52);
+            ctx.lineTo(Math.cos(a) * p.r * 2.4, Math.sin(a) * p.r * 2.4);
+            ctx.lineTo(Math.cos(a + Math.PI / 4) * p.r * 0.35, Math.sin(a + Math.PI / 4) * p.r * 0.35);
           }
           ctx.closePath();
           ctx.fill();
@@ -934,6 +907,8 @@
     `;
     $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
+    playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), r.grade, r.color);
   };
 
@@ -2082,6 +2057,8 @@
     `;
     $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
+    playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), r.grade, r.color);
   };
 
@@ -2145,6 +2122,8 @@
     `;
     $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
+    playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), r.grade, r.color);
   };
 
@@ -2404,6 +2383,8 @@
     `;
     $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
+    playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), r.grade, r.color);
   };
 
@@ -2535,6 +2516,8 @@
     `;
     $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
+    $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
+    playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), r.grade, r.color);
   };
 
