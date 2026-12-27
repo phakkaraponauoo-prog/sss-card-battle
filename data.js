@@ -195,67 +195,67 @@ window.GameData = (() => {
   ];
 
   const NIGHTMARE_CARDS = {
-    // Chapter 1: First Nightmare
+    // Chapter 1: First Nightmare (Calibrated for Sunny Passives: 0.90% -> 0.89% -> 0.88% -> 0.87% -> 0.85%)
     nm_larva_1: {
       id: 'nm_larva_1', name: 'Frostbound', title: 'Dormant Beast', rarity: 'Epic',
-      hp: 1108, atk: 204, spd: 33, img: 'assets/frostbound.png',
+      hp: 1780, atk: 295, spd: 36, img: 'assets/frostbound.png',
       palette: ['#020617', '#1e3a8a', '#93c5fd'], sigil: 'fangs',
-      skill: { name: 'Freezing Burrow', kind: 'single', mult: 1.42 },
+      skill: { name: 'Freezing Burrow', kind: 'aoe', mult: 1.42 },
       passive: {
         name: 'Permafrost Carapace',
-        guard: 0.28, reflect: 0.15, chill: 0.40, crit: 0.22,
-        desc: 'ลดดาเมจ 28% • สะท้อนความหนาว 15% • โอกาส 40% แช่แข็งลดเกจ -20% EN • คริ +22%'
+        guard: 0.32, reflect: 0.18, chill: 0.45, crit: 0.26,
+        desc: 'ลดดาเมจ 32% • สะท้อนความหนาว 18% • โอกาส 45% แช่แข็งลดเกจ -20% EN • คริ +26%'
       }
     },
     nm_mountain_king_s2: {
       id: 'nm_mountain_king_s2', name: 'Mountain King', title: 'Awakened Tyrant', rarity: 'Legendary',
-      hp: 942, atk: 119, spd: 32, img: 'assets/mountain_king.png',
+      hp: 1500, atk: 195, spd: 35, img: 'assets/mountain_king.png',
       palette: ['#09090b', '#3f1d2e', '#e11d48'], sigil: 'crown',
-      skill: { name: 'Tyrant Avalanche', kind: 'aoe', mult: 1.32 },
+      skill: { name: 'Tyrant Avalanche', kind: 'aoe', mult: 1.35 },
       passive: {
         name: "Awakened Tyrant's Might",
-        guard: 0.26, regen: 0.05, crit: 0.30,
-        desc: 'ลดดาเมจ 26% • ฟื้นฟู 5% Max HP ทุกเทิร์น • คริ +30%'
+        guard: 0.28, regen: 0.06, crit: 0.32,
+        desc: 'ลดดาเมจ 28% • ฟื้นฟู 6% Max HP ทุกเทิร์น • คริ +32%'
       }
     },
     nm_larva_frost: {
       id: 'nm_larva_frost', name: 'Frostbound', title: 'Dormant Beast', rarity: 'Epic',
-      hp: 525, atk: 84, spd: 30, img: 'assets/frostbound.png',
+      hp: 860, atk: 140, spd: 33, img: 'assets/frostbound.png',
       palette: ['#020617', '#1e3a8a', '#93c5fd'], sigil: 'fangs',
-      skill: { name: 'Freezing Burrow', kind: 'single', mult: 1.35 },
+      skill: { name: 'Freezing Burrow', kind: 'single', mult: 1.38 },
       passive: {
         name: 'Permafrost Carapace',
-        guard: 0.22, reflect: 0.12, chill: 0.35, crit: 0.20,
-        desc: 'ลดดาเมจ 22% • สะท้อนความหนาว 12% • โอกาส 35% แช่แข็งลดเกจ -20% EN'
+        guard: 0.24, reflect: 0.15, chill: 0.40, crit: 0.22,
+        desc: 'ลดดาเมจ 24% • สะท้อนความหนาว 15% • โอกาส 40% แช่แข็งลดเกจ -20% EN'
       }
     },
     nm_blizzard: {
       id: 'nm_blizzard', name: 'Frozen Peak Blizzard', title: 'Mountain Hazard', rarity: 'Mythic',
-      hp: 999, atk: 345, spd: 30, img: 'assets/frozen_blizzard.png',
+      hp: 999, atk: 640, spd: 34, img: 'assets/frozen_blizzard.png',
       palette: ['#020617', '#1e3a8a', '#bae6fd'], sigil: 'wings',
-      skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.50 },
+      skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.52 },
       passive: {
         name: 'Biting Gale',
         guard: 0.40, chill: 0.45,
-        desc: 'พายุหิมะกัดกร่อนพลังชีวิตและลดเกจสกิล — ต้องปีนให้ถึงยอดเขา 100%'
+        desc: 'พายุหิมะรุนแรงระดับมรณะ กัดกร่อนพลังชีวิตและลดเกจสกิล — ต้องปีนให้ถึงยอดเขา 100%'
       }
     },
     nm_comp_1: {
       id: 'nm_comp_1', name: 'นักรบผู้ภักดี (Hero)', title: 'Companion #1', rarity: 'Legendary',
-      hp: 640, atk: 235, spd: 28, img: 'assets/auro_knight.png',
+      hp: 640, atk: 345, spd: 32, img: 'assets/auro_knight.png',
       palette: ['#0c0a09', '#44403c', '#d6d3d1'], sigil: 'crown',
-      skill: { name: 'Steel Strike', kind: 'single', mult: 1.35 },
+      skill: { name: 'Steel Strike', kind: 'single', mult: 1.40 },
       passive: {
         name: 'Vigilant Guard',
-        guard: 0.25, crit: 0.25,
-        desc: 'หากความระแวงเต็ม 100% จะชักดาบโจมตีอย่างรุนแรงทันที'
+        guard: 0.25, crit: 0.28,
+        desc: 'หากความระแวงเต็ม 100% จะชักดาบฟันอย่างรุนแรงทันที'
       }
     },
     nm_comp_2: {
       id: 'nm_comp_2', name: 'นักปราชญ์ชรา (Scholar)', title: 'Companion #2', rarity: 'Epic',
-      hp: 520, atk: 215, spd: 26, img: 'assets/scholar.png',
+      hp: 520, atk: 320, spd: 30, img: 'assets/scholar.png',
       palette: ['#09090b', '#312e81', '#a5b4fc'], sigil: 'eye',
-      skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.25 },
+      skill: { name: 'Warning Cry', kind: 'aoe', mult: 1.28 },
       passive: {
         name: 'Sharp Eye',
         guard: 0.18,
@@ -264,24 +264,24 @@ window.GameData = (() => {
     },
     nm_comp_3: {
       id: 'nm_comp_3', name: 'ทหารรับจ้าง (Mercenary)', title: 'Companion #3', rarity: 'Legendary',
-      hp: 680, atk: 245, spd: 29, img: 'assets/mercenary.png',
+      hp: 680, atk: 360, spd: 33, img: 'assets/mercenary.png',
       palette: ['#09090b', '#3f1d2e', '#fda4af'], sigil: 'fangs',
-      skill: { name: 'Spear Thrust', kind: 'single', mult: 1.40 },
+      skill: { name: 'Spear Thrust', kind: 'single', mult: 1.42 },
       passive: {
         name: 'Iron Discipline',
-        guard: 0.28, crit: 0.28,
+        guard: 0.28, crit: 0.30,
         desc: 'ระวังตัวสูง — หากจับได้ขณะวางยาจะโจมตีอย่างรุนแรง'
       }
     },
     nm_auro_knight: {
       id: 'nm_auro_knight', name: 'อัศวินออโร (Auro of the Nine)', title: 'Awakened Knight', rarity: 'Astral',
-      hp: 2400, atk: 224, spd: 36, img: 'assets/auro_knight.png',
+      hp: 2400, atk: 382, spd: 37, img: 'assets/auro_knight.png',
       palette: ['#09090b', '#1e293b', '#f8fafc'], sigil: 'crown',
-      skill: { name: 'Nine-Fold Execution', kind: 'aoe', mult: 1.48 },
+      skill: { name: 'Nine-Fold Execution', kind: 'aoe', mult: 1.50 },
       passive: {
         name: 'Imperial Swordsmanship',
-        guard: 0.35, regen: 0.04, crit: 0.36,
-        desc: 'ยอดอัศวินแห่งจักรวรรดิ ลดดาเมจ 35% • คริ +36% • ความเร็วเหนือกว่าซันนี่ ต้องยื้อเวลาสั่นกระดิ่งเงินให้ครบ!'
+        guard: 0.35, regen: 0.04, crit: 0.38,
+        desc: 'ยอดอัศวินแห่งจักรวรรดิ ลดดาเมจ 35% • คริ +38% • ความเร็วเหนือกว่าซันนี่ ต้องยื้อเวลาสั่นกระดิ่งเงินให้ครบ!'
       }
     },
     nm_larva: {
