@@ -123,7 +123,8 @@ window.GameData = (() => {
     },
     nm_blizzard: {
       id: 'nm_blizzard', name: 'Frozen Peak Blizzard', title: 'Mountain Hazard', rarity: 'Mythic',
-      hp: 999, atk: 118, spd: 30, palette: ['#020617', '#1e3a8a', '#bae6fd'], sigil: 'wings',
+      hp: 999, atk: 118, spd: 30, img: 'assets/frozen_blizzard.png',
+      palette: ['#020617', '#1e3a8a', '#bae6fd'], sigil: 'wings',
       skill: { name: 'Avalanche Roar', kind: 'aoe', mult: 1.45 },
       passive: {
         name: 'Biting Gale',
