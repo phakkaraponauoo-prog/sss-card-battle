@@ -34,6 +34,13 @@ window.GameData = (() => {
       passive: { name: 'Fated Bond', crit: 0.26, drain: 0.25, desc: 'คริ +26% และดูดเลือด 25%' },
       palette: ['#09090b', '#18181b', '#e4e4e7'], emblem: ''
     },
+    {
+      id: 'nephis_crown', shadow: true, name: 'Nephis, Crown of White Flame', rarity: 'Astral', element: 'Solar',
+      hp: 555, atk: 145, spd: 34, live: true, img: 'assets/nephis_crown.png',
+      skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.52, heal: 0.24, desc: 'เพลิงสีขาวอันศักดิ์สิทธิ์เผาผลาญศัตรูทั้งทีม 152% ATK + ฟื้นฟูทีม 24% HP' },
+      passive: { name: 'Crown of Immortal Flame', guard: 0.22, crit: 0.26, desc: 'ลดดาเมจ 22% และคริ +26%' },
+      palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
+    },
     // S — Mythic (5★)
     {
       id: 'nephis_web', shadow: true, name: 'Nephis, Changing Star', rarity: 'Mythic', element: 'Solar',
