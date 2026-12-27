@@ -1525,6 +1525,44 @@
           spawnFloatText(f.uid, `+${fmt(h)}`, 'heal');
         });
         logMsg = `${actor.name} ใช้สกิล ${sk.name} ฟื้นฟูพลังชีวิตทั้งทีม`;
+      } else if (sk.kind === 'buff_team') {
+        playSfx('heal');
+        const pctBuff = sk.atkBuff || 0.30;
+        friends.forEach(f => {
+          f.atk = Math.round(f.atk * (1 + pctBuff));
+          spawnFloatText(f.uid, `+${Math.round(pctBuff * 100)}% ATK`, 'crit');
+          if (sk.heal) {
+            const h = Math.round(f.maxHp * sk.heal);
+            f.hp = Math.min(f.maxHp, f.hp + h);
+          }
+        });
+        logMsg = `${actor.name} ใช้บัพ ${sk.name} เพิ่มพลังโจมตีทั้งทีม +${Math.round(pctBuff * 100)}%${sk.heal ? ` และฟื้นฟู ${Math.round(sk.heal * 100)}% HP` : ''}`;
+      } else if (sk.kind === 'shadow_bond') {
+        playSfx('skill');
+        const sunnies = friends.filter(f => f.id.startsWith('sunny_'));
+        const nephises = friends.filter(f => f.id.startsWith('nephis_'));
+        if (sunnies.length > 0) {
+          const dropPct = sk.nephisHpDrop || 0.80;
+          const buffPct = sk.sunnyAtkBuff || 0.80;
+          nephises.forEach(n => {
+            const lost = Math.max(1, Math.round(n.hp * dropPct));
+            n.hp = Math.max(1, n.hp - lost);
+            spawnFloatText(n.uid, `-${Math.round(dropPct * 100)}% HP`, '');
+          });
+          sunnies.forEach(s => {
+            s.atk = Math.round(s.atk * (1 + buffPct));
+            spawnFloatText(s.uid, `+${Math.round(buffPct * 100)}% ATK!`, 'crit');
+          });
+          logMsg = nephises.length > 0
+            ? `${actor.name} เปิดใช้งานพันธะเงา! ลด HP ของ Nephis 80% และเพิ่มพลังโจมตีให้ Sunny +80%!`
+            : `${actor.name} เปิดใช้งานพันธะเงา! เพิ่มพลังโจมตีให้ Sunny +80%!`;
+        } else {
+          friends.forEach(f => {
+            f.atk = Math.round(f.atk * 1.25);
+            spawnFloatText(f.uid, '+25% ATK', 'crit');
+          });
+          logMsg = `${actor.name} ใช้บัพ ${sk.name} เพิ่มพลังโจมตีทั้งทีม +25%`;
+        }
       } else {
         playSfx('skill');
         const targets = sk.kind === 'aoe' ? foes : [isAlly ? ensureValidTarget() : foes[Math.floor(Math.random() * foes.length)]];
