@@ -686,7 +686,7 @@
         if (!torn) {
           // Step 1: Manual horizontal drag to gradually tear open the top seal
           const dx = Math.abs(e.clientX - startX);
-          tearProg = Math.min(1, dx / 165);
+          tearProg = Math.min(1, dx / 210);
           if (beam) {
             beam.style.transformOrigin = e.clientX >= startX ? 'left center' : 'right center';
             beam.style.opacity = String(Math.min(1, tearProg * 1.4));
@@ -738,7 +738,7 @@
           if (topEl) { topEl.style.transform = ''; }
         } else {
           wrap.classList.remove('dragging');
-          if (pullDy >= 115) {
+          if (pullDy >= 135) {
             pulledDown = true;
             playSfx('inspect');
             wrap.style.transform = '';
