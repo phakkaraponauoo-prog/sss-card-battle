@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSS CARD BATTLE — เปิดซองสะสมการ์ด Shadow Slave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Persistent Left Sidebar (Clean Minimal Typography) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo-box" style="font-size:14px">SSS</div>
+        <div class="sb-wordmark" style="font-size:17px">CARD BATTLE</div>
+      </div>
+
+      <div class="sb-section-label">โหมดหลัก</div>
+      <div class="sb-cards">
+        <button class="sb-cat-card sb-welcome" id="sb-welcome-btn">
+          <div class="sb-cat-top">
+            <span class="sb-cat-title">Welcome Pack</span>
+            <span class="sb-cat-sub">รับ 500 เหรียญ ทุก 12 ชม.</span>
+          </div>
+          <div class="sb-fan">
+            <img src="assets/shadow_back.png" alt="" />
+            <img src="assets/shadow_back.png" alt="" />
+          </div>
+        </button>
+
+        <button class="sb-cat-card active" data-tab="packs">
+          <div class="sb-cat-top">
+            <span class="sb-cat-title">Shadow Slave</span>
+            <span class="sb-cat-sub">เปิดซองสุ่มการ์ด</span>
+          </div>
+          <div class="sb-fan">
+            <img src="assets/shadow_back.png" alt="" />
+            <img src="assets/shadow_back.png" alt="" />
+            <img src="assets/shadow_back.png" alt="" />
+          </div>
+        </button>
+
+        <button class="sb-cat-card" data-tab="stage">
+          <div class="sb-cat-top">
+            <span class="sb-cat-title">STAGE</span>
+            <span class="sb-cat-sub">สู้กับการ์ดจากฝันร้าย</span>
+          </div>
+          <div class="sb-fan">
+            <img src="assets/shadow_back.png" alt="" />
+            <img src="assets/shadow_back.png" alt="" />
+          </div>
+        </button>
+
+        <button class="sb-cat-card" data-tab="collection">
+          <div class="sb-cat-top">
+            <span class="sb-cat-title">คลังการ์ดสะสม</span>
+            <span class="sb-cat-sub">ดูการ์ด 3D • ขายคืน</span>
+          </div>
+          <div class="sb-fan">
+            <img src="assets/shadow_back.png" alt="" />
+            <img src="assets/shadow_back.png" alt="" />
+          </div>
+        </button>
+      </div>
+
+      <div class="sb-spacer"></div>
+
+      <!-- Light / Dark Theme Segmented Switch -->
+      <div class="theme-switch" id="theme-switch">
+        <button class="theme-opt active" data-theme-set="light">สว่าง</button>
+        <button class="theme-opt" data-theme-set="dark">มืด</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-sm" id="btn-toggle-sb" title="พับ/เปิดแถบข้าง">เมนู</button>
+          <div class="topbar-title" id="topbar-title">Shadow Slave • เปิดซองการ์ด</div>
+        </div>
+        <div class="topbar-right">
+          <div class="wallet-pill pill-coins" id="hud-coins">5,000 เหรียญ</div>
+          <button class="btn-outline" id="btn-daily">รับเหรียญฟรี</button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage"></main>
+    </div>
+  </div>
+
+  <!-- Pack Opening Reveal Overlay -->
+  <div class="overlay hidden" id="reveal-overlay">
+    <div class="reveal-backdrop"></div>
+    <div class="reveal-container" id="reveal-container"></div>
+  </div>
+
+  <!-- 3D Card Inspect Modal -->
+  <div class="overlay hidden" id="inspect-overlay">
+    <div class="reveal-backdrop" id="inspect-close-bg"></div>
+    <div class="inspect-modal" id="inspect-modal"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- Hidden YouTube BGM Player for STAGE Mode -->
+  <div id="yt-bgm-host" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:-9999px"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="data.js"></script>
+  <script src="vfx.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
