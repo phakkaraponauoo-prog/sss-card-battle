@@ -242,7 +242,13 @@ window.GameEngine = (() => {
     if (!state.clearedStages) state.clearedStages = {};
     if (!state.items) state.items = {};
     const isFirst = !state.clearedStages[stageId];
-    const coins = stage.reward + (isFirst ? stage.firstBonus : 0);
+    let coins = 0;
+    if (isFirst) {
+      coins = stage.reward + stage.firstBonus;
+    } else if (Math.random() < 0.10) {
+      // Repeat clear: only 10% chance to receive coins
+      coins = stage.reward;
+    }
     state.clearedStages[stageId] = true;
     state.coins += coins;
     let droppedItem = null;
