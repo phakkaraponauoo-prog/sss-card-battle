@@ -98,6 +98,16 @@ window.GameData = (() => {
       passive: { name: 'Unbroken Trio', crit: 0.18, guard: 0.15, desc: 'คริ +18% และลดดาเมจ 15%' },
       palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
     },
+    {
+      id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Legendary', element: 'Void',
+      hp: 390, atk: 98, spd: 35, live: true, img: 'assets/phantom_escape.png',
+      skill: {
+        name: 'Ash Mirage (หลบหนี)', kind: 'evade_team', heal: 0.12,
+        desc: 'การ์ดหลบหนี: มอบสถานะหลบหลีก (EVADE) ให้เพื่อนร่วมทีมทุกคน ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38% และฟื้นฟู 12% HP'
+      },
+      passive: { name: 'Elusive Mist', evadeChance: 0.25, guard: 0.14, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 25% และลดดาเมจ 14%' },
+      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
+    },
     // B — Rare (Sleeper / Awakened Tier)
     {
       id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
