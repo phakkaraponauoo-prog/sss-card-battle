@@ -73,6 +73,13 @@ window.GameData = (() => {
       passive: { name: 'Star of Ruin', guard: 0.18, crit: 0.20, desc: 'ลดดาเมจ 18% และคริ +20%' },
       palette: ['#1e293b', '#475569', '#e2e8f0'], emblem: ''
     },
+    {
+      id: 'nephis_seraph', shadow: true, name: 'Nephis, Seraph of Dawn', rarity: 'Mythic', element: 'Solar',
+      hp: 495, atk: 132, spd: 33, live: true, img: 'assets/nephis_seraph.png',
+      skill: { name: 'Wings of Incandescent Dawn', kind: 'aoe', mult: 1.42, heal: 0.20, desc: 'ปีกเพลิงรุ่งอรุณโจมตีหมู่ 142% ATK + ฟื้นฟูทีม 20% HP' },
+      passive: { name: 'Radiant Seraph', guard: 0.20, crit: 0.22, desc: 'ลดดาเมจ 20% และคริ +22%' },
+      palette: ['#18181b', '#94a3b8', '#ffffff'], emblem: ''
+    },
     // A — Epic (Ascended / Master Tier)
     {
       id: 'sunny_lord', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Legendary', element: 'Void',
