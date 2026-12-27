@@ -1046,11 +1046,11 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 }
 .tear-inner-peek {
   position: absolute;
-  left: 10px; right: 10px; top: 44px; height: 26px;
+  left: 10px; right: 10px; top: 44px; height: 28px;
   border-radius: 10px 10px 0 0;
-  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(216,180,254,0.55) 45%, rgba(15,15,20,0.95) 100%);
-  border-top: 2px solid rgba(255,255,255,0.85);
-  box-shadow: 0 -4px 18px rgba(255,255,255,0.45);
+  background: linear-gradient(180deg, #ffffff 0%, var(--tear-c, #60a5fa) 45%, rgba(15,15,20,0.95) 100%);
+  border-top: 2px solid #ffffff;
+  box-shadow: 0 -6px 24px var(--tear-c, #60a5fa);
   z-index: 2;
   opacity: 0;
   transform: translateY(14px);
@@ -1061,13 +1061,25 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   opacity: 1;
   transform: translateY(0);
 }
+.tear-light-leak {
+  position: absolute;
+  left: -36px; right: -36px; top: 18px; height: 96px;
+  z-index: 6; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, #ffffff 0%, var(--tear-c, #60a5fa) 36%, transparent 74%);
+  filter: blur(18px);
+  opacity: 0;
+  transform: scaleX(0.1) scaleY(0.35);
+  transform-origin: left center;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.tear-light-leak.dragging { transition: none; }
 .tear-crack {
   position: absolute;
   left: 6px; right: 6px; top: 62px; height: 10px;
   z-index: 7; pointer-events: none;
-  background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(254,240,138,0.85), rgba(255,255,255,0.95));
+  background: linear-gradient(90deg, #ffffff, var(--tear-c, #60a5fa), #ffffff);
   clip-path: polygon(0% 50%, 6% 10%, 12% 85%, 19% 18%, 26% 90%, 33% 15%, 40% 82%, 48% 12%, 56% 88%, 63% 16%, 71% 85%, 78% 15%, 86% 88%, 93% 18%, 100% 50%, 100% 100%, 0% 100%);
-  filter: drop-shadow(0 0 8px rgba(255,255,255,0.85));
+  filter: drop-shadow(0 0 10px var(--tear-c, #60a5fa));
   transform: scaleX(0);
   transform-origin: left center;
   opacity: 0;
@@ -1077,7 +1089,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   width: 5px; height: 5px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 0 10px #fef08a, 0 0 16px #ffffff;
+  box-shadow: 0 0 10px var(--tear-c, #60a5fa), 0 0 18px var(--tear-c, #60a5fa);
   z-index: 12; pointer-events: none;
   animation: sparkPop .42s ease-out forwards;
 }
@@ -1089,7 +1101,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   position: absolute; left: -12px; right: -12px; top: 64px; height: 3px; z-index: 8;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow: 0 0 12px 3px rgba(255,255,255,0.8), 0 0 24px 5px rgba(250,204,21,0.45);
+  box-shadow: 0 0 12px 3px #ffffff, 0 0 26px 6px var(--tear-c, #60a5fa);
   transform: scaleX(0); transform-origin: left center;
   transition: transform .22s ease, opacity .25s ease;
   opacity: 0;
