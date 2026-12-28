@@ -705,13 +705,15 @@
     container.className = '';
 
     const pulls = res.pulls;
+    const tearOrder = pulls.length > 1 ? [...pulls].sort(() => Math.random() - 0.5) : [...pulls];
     const coverImg = res.pack.cover || 'assets/shadow_back.png';
 
-    function showTearStage() {
-      // Determine leaked light color from the highest-rarity card inside this pack!
-      const bestPull = pulls[0];
-      const bestR = RARITIES[bestPull.rarity] || RARITIES.Epic;
-      const leakColor = bestPull.isShiny
+    function showTearStage(idx = 0) {
+      if (idx >= tearOrder.length) { showSummaryGrid(); return; }
+      // Determine leaked light color from THIS card inside this pack!
+      const curPull = tearOrder[idx];
+      const bestR = RARITIES[curPull.rarity] || RARITIES.Epic;
+      const leakColor = curPull.isShiny
         ? '#facc15'
         : bestR.grade === 'SS'
           ? '#c084fc'
@@ -720,7 +722,7 @@
             : bestR.grade === 'A'
               ? '#cbd5e1'
               : '#3b82f6';
-      const washGrad = bestPull.isShiny
+      const washGrad = curPull.isShiny
         ? 'radial-gradient(circle at 50% 42%, rgba(250,204,21,0.55), transparent 72%)'
         : bestR.grade === 'SS'
           ? 'radial-gradient(circle at 50% 42%, rgba(192,132,252,0.58), rgba(56,189,248,0.22) 45%, transparent 76%)'
@@ -733,7 +735,7 @@
           <div class="stage-wash" id="tear-wash" style="background:${washGrad}"></div>
           <div class="stage-topbar">
             <button class="btn btn-sm" id="st-skip">ข้ามทั้งหมด</button>
-            <span class="wallet-pill">${res.pack.name} • ${pulls.length} ใบ</span>
+            <span class="wallet-pill">ซองที่ ${idx + 1} / ${tearOrder.length}</span>
           </div>
           <div class="stage-center">
             <div class="tear-pack-wrap" id="tear-wrap" style="--tear-c:${leakColor}">
@@ -910,7 +912,7 @@
             wrap.style.transform = '';
             wrap.style.opacity = '';
             wrap.classList.add('drop-out');
-            setTimeout(() => { showCardAt(0); }, 360);
+            setTimeout(() => { showCardAt(idx); }, 340);
           } else {
             wrap.style.transform = '';
             wrap.style.opacity = '';
@@ -925,11 +927,11 @@
     }
 
     function showCardAt(idx) {
-      if (idx >= pulls.length) { showSummaryGrid(); return; }
-      const pull = pulls[idx];
+      if (idx >= tearOrder.length) { showSummaryGrid(); return; }
+      const pull = tearOrder[idx];
       const card = BY_ID[pull.id];
       const r = RARITIES[card.rarity];
-      const isLast = idx === pulls.length - 1;
+      const isLast = idx === tearOrder.length - 1;
       const isSS = r.grade === 'SS';
       const isS = r.grade === 'S';
       const isHigh = isSS || isS || pull.isShiny;
@@ -963,15 +965,12 @@
           <canvas class="fx-canvas" id="fx-canvas"></canvas>
           <div class="stage-topbar">
             <button class="btn btn-sm" id="st-skip">ข้ามทั้งหมด</button>
-            <span class="wallet-pill">ใบที่ ${idx + 1} / ${pulls.length}</span>
+            <span class="wallet-pill">ซองที่ ${idx + 1} / ${tearOrder.length}</span>
           </div>
           <div class="stage-center">
             <div class="slab-reveal-box" id="slab-box">
               <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''}" id="glow-ring" style="background:${pull.isShiny ? 'linear-gradient(135deg,#b45309,#f59e0b,#fef08a,#d97706)' : isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : isS ? 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)' : r.color}"></div>
               <div id="slab-mount"></div>
-              <div class="card-lid" id="card-lid" style="--pack-border:${res.pack.gradient}">
-                <img src="${coverImg}" alt="" />
-              </div>
             </div>
           </div>
           <div class="reveal-sheet" id="rev-sheet">
@@ -990,7 +989,7 @@
             </div>
             <div style="display:flex;gap:8px">
               <button class="btn btn-sm" id="rev-sell" style="flex:1">ขายคืน (+${fmt(r.sellCoins)})</button>
-              <button class="btn btn-primary" id="rev-next" style="flex:1.4;height:40px">${isLast ? 'ดูสรุปทั้งหมด' : 'ใบถัดไป'}</button>
+              <button class="btn btn-primary" id="rev-next" style="flex:1.4;height:40px">${isLast ? 'ดูสรุปทั้งหมด' : 'ซองถัดไป'}</button>
             </div>
           </div>
         </div>
@@ -998,23 +997,11 @@
 
       $('slab-mount').appendChild(createCardEl(pull.id, { badge: pull.isNew ? 'NEW!' : null, packBorder: res.pack.gradient }));
 
-      const lid = $('card-lid');
       const glow = $('glow-ring');
       const wash = $('st-wash');
-      let opened = false;
-      let dragging = false;
-      let startY = 0;
-      let curDy = 0;
 
-      function triggerReveal() {
-        if (opened) return;
-        opened = true;
-        dragging = false;
-        lid.classList.remove('dragging');
-        lid.style.transform = '';
-        lid.classList.add('opened');
-
-        // Epic reveal VFX: flash, counter-rotating rays, shockwaves, tier banner, particle supernova, impact shake & sound!
+      // Reveal immediately after tearing & pulling the foil sleeve down!
+      requestAnimationFrame(() => {
         $('fx-flash')?.classList.add(isSS ? 'boom-ss' : isS ? 'boom-s' : 'boom');
         $('fx-rays')?.classList.add('on');
         $('fx-rays-2')?.classList.add('on');
@@ -1029,48 +1016,10 @@
         fireRevealBurst($('fx-canvas'), pull.isShiny && !isSS ? 'S' : r.grade, pull.isShiny ? '#facc15' : r.color);
         playSfx(isSS ? 'mythic' : isS ? 'legend' : isHigh ? 'high' : 'open');
         setTimeout(() => { $('rev-sheet')?.classList.add('show'); }, 220);
-      }
-
-      // Manual drag-to-peek & pull-down-to-reveal (NO auto-slide!)
-      lid.addEventListener('pointerdown', (e) => {
-        if (opened) return;
-        dragging = true;
-        startY = e.clientY;
-        curDy = 0;
-        lid.classList.add('dragging');
-        lid.setPointerCapture(e.pointerId);
       });
-
-      lid.addEventListener('pointermove', (e) => {
-        if (!dragging || opened) return;
-        curDy = Math.max(0, e.clientY - startY);
-        const tilt = Math.min(6, curDy * 0.025);
-        lid.style.transform = `translateY(${curDy}px) rotate(${-tilt}deg)`;
-        // Live suspense glow leaking out as you pull down!
-        const prog = Math.min(1, curDy / 140);
-        if (glow) glow.style.opacity = String(prog * 0.85);
-        if (wash) wash.style.opacity = String(prog * 0.55);
-      });
-
-      function endDrag() {
-        if (!dragging || opened) return;
-        dragging = false;
-        lid.classList.remove('dragging');
-        if (curDy >= 115) {
-          triggerReveal();
-        } else {
-          // Spring back up cleanly so player can peek again!
-          lid.style.transform = 'translateY(0px) rotate(0deg)';
-          if (glow) glow.style.opacity = '0';
-          if (wash) wash.style.opacity = '0';
-        }
-      }
-
-      lid.addEventListener('pointerup', endDrag);
-      lid.addEventListener('pointercancel', endDrag);
 
       $('st-skip').addEventListener('click', showSummaryGrid);
-      $('rev-next').addEventListener('click', () => showCardAt(idx + 1));
+      $('rev-next').addEventListener('click', () => showTearStage(idx + 1));
       $('rev-sell').addEventListener('click', () => {
         const sres = E.sellCard(pull.id, 'coins', false);
         playSfx(sres.ok ? 'sell' : 'locked');
@@ -1173,7 +1122,7 @@
       });
     }
 
-    showTearStage();
+    showTearStage(0);
   }
 
   // ---------- 2. STAGE TAB (Nightmare Card Battles) ----------
