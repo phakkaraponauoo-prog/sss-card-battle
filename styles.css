@@ -575,7 +575,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   aspect-ratio: 2 / 3;
   border-radius: 16px;
   padding: 6px;
-  background: var(--pack-border, linear-gradient(145deg, #27272a, #18181b, #09090b));
+  background: linear-gradient(145deg, #27272a, #18181b, #09090b);
   cursor: pointer;
   display: flex; flex-direction: column;
   box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(255,255,255,0.24);
@@ -825,27 +825,20 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   user-select: none;
 }
 .tilt-stage:active { cursor: grabbing; }
+.inspect-actions { display: flex; align-items: center; gap: 8px; }
 .card-zoom-btn {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  z-index: 12;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
-  background: rgba(9, 9, 13, 0.78);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #f4f4f5;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   cursor: pointer;
-  transition: transform 0.16s ease, background 0.16s ease;
+  transition: transform 0.16s ease;
 }
-.card-zoom-btn:hover {
-  transform: scale(1.08);
-  background: rgba(24, 24, 32, 0.92);
-}
+.card-zoom-btn:hover { transform: translateY(-1px); }
 .tilt-card-wrap { width: 255px; transform-style: preserve-3d; transition: transform .12s ease-out; }
 .flip-card-inner {
   position: relative;
@@ -876,8 +869,11 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 .flip-face.back {
   transform: rotateY(180deg) translateZ(1px);
   padding: 6px;
-  background: var(--pack-border, linear-gradient(145deg, #27272a, #18181b, #09090b));
+  background: linear-gradient(145deg, #27272a, #18181b, #09090b);
   box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,0.26);
+}
+.flip-card-inner:has(.tcg-card.is-shiny) .flip-face.back {
+  background: linear-gradient(135deg, #92400e, #f59e0b, #fef08a, #d97706);
 }
 .card-back-inner {
   position: relative;
@@ -1272,7 +1268,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   position: absolute; inset: 0; z-index: 9;
   border-radius: 16px; overflow: hidden;
   padding: 6px;
-  background: var(--pack-border, linear-gradient(145deg, #27272a, #18181b, #09090b));
+  background: linear-gradient(145deg, #27272a, #18181b, #09090b);
   box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.25);
   cursor: grab;
   touch-action: none;

@@ -2435,19 +2435,21 @@
     modal.innerHTML = `
       <div class="tilt-stage" id="inspect-stage">
         <div class="tilt-card-wrap" id="inspect-tilt"></div>
-        <button class="card-zoom-btn" id="ins-zoom" title="ขยายดูการ์ด" aria-label="ขยายดูการ์ด">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 3 21 3 21 9"/>
-            <polyline points="9 21 3 21 3 15"/>
-            <line x1="21" y1="3" x2="14" y2="10"/>
-            <line x1="3" y1="21" x2="10" y2="14"/>
-          </svg>
-        </button>
       </div>
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span class="grade-badge tier-${r.grade}" style="width:auto;padding:0 12px;height:28px;font-size:14px">${r.grade}</span>
-          <button class="btn btn-sm" id="inspect-x">ปิด</button>
+          <div class="inspect-actions">
+            <button class="card-zoom-btn" id="ins-zoom" title="ขยายดูการ์ด" aria-label="ขยายดูการ์ด">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+            </button>
+            <button class="btn btn-sm" id="inspect-x">ปิด</button>
+          </div>
         </div>
         <h2 style="font-size:24px;margin:12px 0 4px">${card.name}</h2>
         <div style="color:var(--muted);font-weight:700;font-size:14px;margin-bottom:14px">
@@ -2611,7 +2613,6 @@
     }
 
     stage3d.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#ins-zoom')) return;
       dragging = true;
       moved = false;
       startX = e.clientX;
