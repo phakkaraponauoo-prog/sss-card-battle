@@ -1193,7 +1193,7 @@
         <div class="bento-head" style="margin-bottom:0;flex-wrap:wrap;gap:10px">
           <div>
             <div class="bento-title">ทีมต่อสู้ของคุณ (${st.deck.length} / 4 ใบ)</div>
-            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอด • พักฟื้นอัตโนมัติ -1% ทุก 15 วินาที • การ์ดพาสซีพไม่มีค่าพลัง ใช้ได้ 1 ครั้ง/ศึก' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
+            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอด • ชนะ +25% ล้า / แพ้ +10% ล้า • พักฟื้นอัตโนมัติ -1% ทุก 15 วินาที' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             ${(() => {
@@ -1441,9 +1441,6 @@
       };
     });
 
-    // Entering battle increases participating fighters' fatigue by +25%
-    E.addFatigue(readyFighterIds, 25);
-
     const passiveCards = passiveIds.map(id => ({
       id,
       used: false,
@@ -1481,6 +1478,8 @@
       allies,
       enemies,
       passiveCards,
+      fighterIds: readyFighterIds,
+      fatigueApplied: false,
       targetIdx: 0,
       turnOrder: [],
       turnPtr: 0,
@@ -1773,6 +1772,10 @@
       renderNightmareBattle();
     });
     $('bt-exit')?.addEventListener('click', () => {
+      if (b && !b.ended && !b.fatigueApplied && b.fighterIds && b.fighterIds.length > 0) {
+        b.fatigueApplied = true;
+        E.addFatigue(b.fighterIds, 10);
+      }
       activeBattle = null;
       renderStage();
     });
@@ -2199,6 +2202,10 @@
         b.ended = true;
         b.busy = false;
         b.won = !enemiesAlive;
+        if (!b.fatigueApplied && b.fighterIds && b.fighterIds.length > 0) {
+          b.fatigueApplied = true;
+          E.addFatigue(b.fighterIds, b.won ? 25 : 10);
+        }
         if (b.won) {
           b.rewardInfo = E.recordStageClear(b.stage.id);
           playSfx('win');
