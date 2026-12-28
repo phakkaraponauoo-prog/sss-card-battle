@@ -2300,16 +2300,18 @@
   function renderCollection() {
     const st = E.getState();
     const stage = $('stage');
-    const usedRarities = new Set(CARDS.map(c => c.rarity));
+    const ownedCards = CARDS.filter(c => !!st.owned[c.id]);
+    const usedRarities = new Set(ownedCards.map(c => c.rarity));
     const rarities = ['All', ...Object.keys(RARITIES).reverse().filter(r => usedRarities.has(r))];
+    if (filterRarity !== 'All' && !usedRarities.has(filterRarity)) filterRarity = 'All';
 
     stage.innerHTML = `
       <div class="section-head">
         <div>
-          <div class="section-title">คลังการ์ดสะสม Shadow Slave</div>
-          <div class="section-desc">คลิกที่การ์ดเพื่อหมุนดู 3D เอียงฟอยล์ หรือขายใบซ้ำ</div>
+          <div class="section-title">คลังการ์ดสะสมของคุณ</div>
+          <div class="section-desc">แสดงเฉพาะการ์ดที่คุณครอบครอง • คลิกเพื่อหมุนดู 3D เอียงฟอยล์ หรือขายใบซ้ำ</div>
         </div>
-        <span class="wallet-pill">สะสมแล้ว ${Object.keys(st.owned).length} / ${CARDS.length} แบบ</span>
+        <span class="wallet-pill">มีแล้ว ${ownedCards.length} / ${CARDS.length} แบบ</span>
       </div>
       <div class="filters" id="rarity-filters"></div>
       <div class="cards-grid" id="collection-grid"></div>
@@ -2319,23 +2321,31 @@
     for (const r of rarities) {
       const b = document.createElement('button');
       b.className = `chip${filterRarity === r ? ' active' : ''}`;
-      b.textContent = r === 'All' ? 'ทุกระดับ' : `Grade ${RARITIES[r].grade} • ${RARITIES[r].label}`;
+      b.textContent = r === 'All' ? `ทั้งหมด (${ownedCards.length})` : `Grade ${RARITIES[r].grade} • ${RARITIES[r].label}`;
       b.addEventListener('click', () => { filterRarity = r; renderCollection(); });
       rf.appendChild(b);
     }
 
-    const list = CARDS
+    const list = ownedCards
       .filter(c => filterRarity === 'All' || c.rarity === filterRarity)
-      .sort((a, b) => {
-        const oa = !!st.owned[a.id], ob = !!st.owned[b.id];
-        if (oa !== ob) return oa ? -1 : 1;
-        return RARITIES[b.rarity].rank - RARITIES[a.rarity].rank;
-      });
+      .sort((a, b) => RARITIES[b.rarity].rank - RARITIES[a.rarity].rank);
 
     const grid = $('collection-grid');
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;padding:36px 20px;text-align:center;border-radius:20px;background:var(--surface);border:1px dashed var(--border-strong);color:var(--muted)">
+          <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">ยังไม่มีการ์ดในคลังของคุณ</div>
+          <div style="font-size:13px;margin-bottom:14px">ไปเปิดซองสุ่มการ์ดเพื่อเริ่มสะสมกันเลย</div>
+          <button class="btn btn-primary btn-sm" id="col-go-packs">ไปเปิดซองการ์ด</button>
+        </div>
+      `;
+      $('col-go-packs')?.addEventListener('click', () => switchTab('packs'));
+      return;
+    }
+
     for (const c of list) {
       grid.appendChild(createCardEl(c.id, {
-        unowned: !st.owned[c.id],
+        unowned: false,
         onClick: () => openInspectModal(c.id),
       }));
     }
