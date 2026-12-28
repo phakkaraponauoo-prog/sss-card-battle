@@ -224,7 +224,7 @@ window.GameEngine = (() => {
       if (state.deck.length <= 1) return { ok: false, message: 'ทีมต้องมีการ์ดอย่างน้อย 1 ใบ' };
       state.deck.splice(idx, 1);
     } else {
-      if (state.deck.length >= 3) return { ok: false, message: 'ทีมเต็ม 3 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
+      if (state.deck.length >= 4) return { ok: false, message: 'ทีมเต็ม 4 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
       state.deck.push(cardId);
     }
     save();
@@ -235,7 +235,7 @@ window.GameEngine = (() => {
     if (state.deck.length > 0) return state.deck;
     const ownedIds = Object.keys(state.owned).filter(id => BY_ID[id]);
     ownedIds.sort((a, b) => calcStats(b).power - calcStats(a).power);
-    state.deck = ownedIds.slice(0, 3);
+    state.deck = ownedIds.slice(0, 4);
     save();
     return state.deck;
   }
