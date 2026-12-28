@@ -1219,7 +1219,7 @@
       <section class="squad-bar">
         <div class="bento-head" style="margin-bottom:0">
           <div>
-            <div class="bento-title">ทีมต่อสู้ของคุณ (${st.deck.length} / 3 ใบ)</div>
+            <div class="bento-title">ทีมต่อสู้ของคุณ (${st.deck.length} / 4 ใบ)</div>
             <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอดออกจากทีม' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
           </div>
           <span class="wallet-pill">พลังทีม ${fmt(E.teamPower(st.deck))}</span>
@@ -1265,7 +1265,7 @@
     });
 
     const slots = $('squad-slots');
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const cid = st.deck[i];
       if (cid && BY_ID[cid]) {
         const el = createCardEl(cid, {
@@ -1384,7 +1384,7 @@
           toast(`${stageData.code} ใช้ได้เฉพาะการ์ด Sunny เท่านั้น — ไปเปิดซองสุ่มหา Sunny ก่อนนะครับ`);
           return;
         }
-        battleDeck = ownedSunnies.slice(0, 3);
+        battleDeck = ownedSunnies.slice(0, 4);
         toast(`${stageData.code}: ส่งการ์ด Sunny ลงสนามอัตโนมัติ`);
       }
     } else if (battleDeck.length === 0) {
