@@ -55,9 +55,94 @@ window.GameEngine = (() => {
 
   function getState() { return state; }
 
+  const FATIGUE_PER_BATTLE = 25;
+  const FATIGUE_RECOVER_MS = 15 * 1000; // พักฟื้น -1% ทุก 15 วินาที
+  const REST_CARD_COST = 50;
+
+  function isPassiveCard(cardId) {
+    const c = BY_ID[cardId];
+    return !!(c && c.cardType === 'passive');
+  }
+
+  function getFatigue(cardId) {
+    if (isPassiveCard(cardId)) return 0;
+    const own = state.owned[cardId];
+    if (!own) return 0;
+    const cur = Number(own.fatigue || 0);
+    if (cur <= 0) return 0;
+    const now = Date.now();
+    const last = Number(own.fatigueUpdatedAt || now);
+    const ticks = Math.floor(Math.max(0, now - last) / FATIGUE_RECOVER_MS);
+    if (ticks > 0) {
+      const next = Math.max(0, cur - ticks);
+      own.fatigue = next;
+      own.fatigueUpdatedAt = next > 0 ? last + ticks * FATIGUE_RECOVER_MS : now;
+      save();
+      return next;
+    }
+    return Math.min(100, cur);
+  }
+
+  function getFatigueInfo(cardId) {
+    if (isPassiveCard(cardId)) {
+      return { fatigue: 0, label: 'การ์ดพาสซีพ (ใช้ครั้งเดียว)', mult: 1, exhausted: false, color: '#818cf8' };
+    }
+    const f = getFatigue(cardId);
+    if (f >= 100) return { fatigue: 100, label: 'หมดแรง (พักฟื้นก่อน)', mult: 0, exhausted: true, color: '#ef4444' };
+    if (f >= 70)  return { fatigue: f, label: 'อ่อนล้าหนัก (-35%)', mult: 0.65, exhausted: false, color: '#f97316' };
+    if (f >= 40)  return { fatigue: f, label: 'เริ่มเหนื่อยล้า (-15%)', mult: 0.85, exhausted: false, color: '#f59e0b' };
+    return { fatigue: f, label: 'พร้อมรบ', mult: 1.0, exhausted: false, color: '#22c55e' };
+  }
+
+  function addFatigue(cardIds, amount = FATIGUE_PER_BATTLE) {
+    const now = Date.now();
+    let changed = false;
+    for (const cid of cardIds) {
+      if (isPassiveCard(cid)) continue;
+      const own = state.owned[cid];
+      if (!own) continue;
+      const cur = getFatigue(cid);
+      own.fatigue = Math.min(100, cur + amount);
+      own.fatigueUpdatedAt = now;
+      changed = true;
+    }
+    if (changed) save();
+  }
+
+  function restCard(cardId) {
+    const own = state.owned[cardId];
+    if (!own || isPassiveCard(cardId)) return { ok: false, message: 'การ์ดใบนี้ไม่ต้องพักฟื้น' };
+    const f = getFatigue(cardId);
+    if (f <= 0) return { ok: false, message: 'การ์ดใบนี้พร้อมรบเต็มร้อยอยู่แล้ว' };
+    if (state.coins < REST_CARD_COST) return { ok: false, message: `เหรียญไม่พอ (ต้องใช้ ${REST_CARD_COST} เหรียญ)` };
+    state.coins -= REST_CARD_COST;
+    own.fatigue = 0;
+    own.fatigueUpdatedAt = Date.now();
+    save();
+    return { ok: true, cost: REST_CARD_COST };
+  }
+
+  function restAllCards() {
+    const tiredIds = Object.keys(state.owned).filter(id => BY_ID[id] && !isPassiveCard(id) && getFatigue(id) > 0);
+    if (tiredIds.length === 0) return { ok: false, message: 'การ์ดทุกใบพร้อมรบเต็มร้อยแล้ว' };
+    const cost = Math.min(150, tiredIds.length * REST_CARD_COST);
+    if (state.coins < cost) return { ok: false, message: `เหรียญไม่พอ (ต้องใช้ ${cost} เหรียญ)` };
+    state.coins -= cost;
+    const now = Date.now();
+    tiredIds.forEach(id => {
+      state.owned[id].fatigue = 0;
+      state.owned[id].fatigueUpdatedAt = now;
+    });
+    save();
+    return { ok: true, count: tiredIds.length, cost };
+  }
+
   // Compute effective stats for a card instance
   function calcStats(cardId, entryOverride) {
     const base = BY_ID[cardId];
+    if (!base || base.cardType === 'passive') {
+      return { hp: 0, atk: 0, spd: 0, power: 0, isPassiveCard: true };
+    }
     const own = entryOverride || state.owned[cardId] || { level: 1, fuse: 0, evo: false, shiny: false };
     const lvMult = 1 + (own.level - 1) * 0.11;
     const fuseMult = 1 + (own.fuse || 0) * 0.16;
@@ -68,7 +153,7 @@ window.GameEngine = (() => {
     const atk = Math.round(base.atk * total);
     const spd = Math.round(base.spd + (own.level - 1) * 0.5 + (own.fuse || 0) * 1.5 + (own.evo ? 4 : 0));
     const power = Math.round(hp * 0.45 + atk * 3.2 + spd * 4);
-    return { hp, atk, spd, power };
+    return { hp, atk, spd, power, isPassiveCard: false };
   }
 
   function teamPower(deckIds = state.deck) {
@@ -234,8 +319,9 @@ window.GameEngine = (() => {
   function autoFillDeck() {
     if (state.deck.length > 0) return state.deck;
     const ownedIds = Object.keys(state.owned).filter(id => BY_ID[id]);
-    ownedIds.sort((a, b) => calcStats(b).power - calcStats(a).power);
-    state.deck = ownedIds.slice(0, 4);
+    const fighters = ownedIds.filter(id => !isPassiveCard(id)).sort((a, b) => calcStats(b).power - calcStats(a).power);
+    const passives = ownedIds.filter(id => isPassiveCard(id));
+    state.deck = [...fighters, ...passives].slice(0, 4);
     save();
     return state.deck;
   }
@@ -478,6 +564,7 @@ window.GameEngine = (() => {
 
   return {
     getState, save, calcStats, teamPower, openPack,
+    isPassiveCard, getFatigue, getFatigueInfo, addFatigue, restCard, restAllCards, REST_CARD_COST,
     levelUpCost, levelUp, fuseCard, evolveCard, sellCard,
     toggleLock, toggleDeck, autoFillDeck, recordStageClear,
     AUCTION_FEE, listCardForAuction, resolveExpiredAuctions, ensureMarketAuctions, buyMarketAuction,
