@@ -188,7 +188,7 @@ window.GameEngine = (() => {
       const isPackEnd = (i + 1) % pack.count === 0;
       const minRank = (pack.guarantee && isPackEnd) ? RARITIES[pack.guarantee].rank : 1;
       const rarity = rollRarity(pack.odds, minRank);
-      const pool = CARDS.filter(c => c.rarity === rarity && (!pack.only || (pack.only === 'shadow' && c.shadow)));
+      const pool = CARDS.filter(c => c.rarity === rarity && (!pack.only || !!c[pack.only]));
       const fallbackPool = pool.length > 0 ? pool : CARDS.filter(c => c.rarity === rarity);
       const card = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
       const isShiny = Math.random() < shinyRate;
