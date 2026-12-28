@@ -5,7 +5,7 @@ window.GameEngine = (() => {
 
   function defaultState() {
     return {
-      coins: 5000,
+      coins: 1500,
       shards: 150,
       elo: 1000,
       wins: 0,
