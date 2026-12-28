@@ -319,6 +319,7 @@
         toast(`หมดเวลาประมูล 1 วัน (ไม่มีผู้ซื้อ): คืนการ์ด ${c ? c.name : ''} และคืนเงิน +${fmt(item.fee)} เหรียญแล้ว`);
       });
     }
+    warmOwnedShinyClips();
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
     const activePack = PACKS[activePackIdx] || PACKS[0];
@@ -342,6 +343,42 @@
     if (customMap[cardId]) return customMap[cardId];
     if (isShiny && card.shinyImg) return card.shinyImg;
     return card.img || VFX.fallbackArt(card);
+  }
+
+  // Animated Shiny art: download each clip once and keep it in memory, so opening a card starts it at once
+  const shinyClips = {};
+  function warmShinyClip(card) {
+    const src = card.shinyVideo;
+    if (!src || shinyClips[src]) return;
+    const clip = shinyClips[src] = { url: null };
+    if (card.shinyPoster) new Image().src = card.shinyPoster;
+    fetch(src)
+      .then(res => { if (!res.ok) throw new Error(res.status); return res.blob(); })
+      .then(blob => { clip.url = URL.createObjectURL(blob); })
+      .catch(() => { delete shinyClips[src]; });
+  }
+
+  function warmOwnedShinyClips() {
+    const owned = E.getState().owned;
+    CARDS.forEach(c => { if (c.shinyVideo && owned[c.id] && owned[c.id].shiny) warmShinyClip(c); });
+  }
+
+  // Only the top layer plays its clips; the ones hidden behind an open card would make it stutter
+  let clipSyncQueued = false;
+  function syncShinyClips() {
+    if (clipSyncQueued) return;
+    clipSyncQueued = true;
+    requestAnimationFrame(() => {
+      clipSyncQueued = false;
+      const inspect = $('inspect-overlay');
+      const top = document.querySelector('.card-zoom-overlay')
+        || (inspect.classList.contains('hidden') ? null : inspect);
+      document.querySelectorAll('video.tcg-art-img').forEach(v => {
+        const visible = top ? top.contains(v) : !inspect.contains(v);
+        if (!visible) v.pause();
+        else if (v.paused) v.play().catch(() => {});
+      });
+    });
   }
 
   // Pure Collectible PSA-Style Graded Slab Card (NO HP/ATK/SPD/Power!)
@@ -381,11 +418,12 @@
 
     const shinyVid = isShinyCard && card.shinyVideo ? card.shinyVideo : null;
     const imgSrc = getCardImg(cardId, isShinyCard);
+    const customArt = (E.getState().customArt || {})[cardId];
     const fallbackSrc = VFX.fallbackArt(card);
     const isPassive = E.isPassiveCard(cardId);
     const fatInfo = (!locked && own && !isPassive) ? E.getFatigueInfo(cardId) : null;
     const artMediaHtml = shinyVid
-      ? `<video class="tcg-art-img" src="${shinyVid}" poster="${imgSrc}" autoplay loop muted playsinline preload="auto"></video>`
+      ? `<video class="tcg-art-img" src="${(shinyClips[shinyVid] && shinyClips[shinyVid].url) || shinyVid}" poster="${customArt ? imgSrc : (card.shinyPoster || imgSrc)}" autoplay loop muted playsinline preload="auto"></video>`
       : `<img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />`;
 
     div.innerHTML = `
@@ -2392,6 +2430,7 @@
     const overlay = $('inspect-overlay');
     const modal = $('inspect-modal');
     overlay.classList.remove('hidden');
+    warmShinyClip(card);
 
     modal.innerHTML = `
       <div class="tilt-stage" id="inspect-stage">
@@ -2563,11 +2602,12 @@
       closeBtn.className = 'btn btn-sm';
       closeBtn.textContent = 'ปิดการซูม';
       box.appendChild(closeBtn);
-      const closeZoom = () => { playSfx('close'); zoomEl.remove(); };
+      const closeZoom = () => { playSfx('close'); zoomEl.remove(); syncShinyClips(); };
       zoomEl.addEventListener('click', (ev) => {
         if (ev.target === zoomEl || ev.target === closeBtn || zoomedCard.contains(ev.target)) closeZoom();
       });
       document.body.appendChild(zoomEl);
+      syncShinyClips();
     }
 
     stage3d.addEventListener('pointerdown', (e) => {
@@ -3178,6 +3218,10 @@
     playSfx(isSS ? 'mythic' : 'legend');
     fireRevealBurst($('fx-canvas'), isShiny ? 'S' : r.grade, isShiny ? '#facc15' : r.color);
   };
+
+  new MutationObserver(syncShinyClips).observe($('inspect-overlay'), {
+    attributes: true, attributeFilter: ['class'], childList: true, subtree: true,
+  });
 
   render();
 
