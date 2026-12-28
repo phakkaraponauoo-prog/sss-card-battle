@@ -130,13 +130,13 @@ window.GameData = (() => {
       palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
     },
     {
-      id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Legendary', element: 'Void',
-      hp: 390, atk: 98, spd: 34, live: true, img: 'assets/phantom_escape.png',
+      id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Epic', element: 'Void',
+      hp: 345, atk: 84, spd: 32, live: true, img: 'assets/phantom_escape.png',
       skill: {
         name: 'Ash Mirage (หลบหนี)', kind: 'evade_team', heal: 0.12,
         desc: 'การ์ดหลบหนี: มอบสถานะหลบหลีก (EVADE) ให้เพื่อนร่วมทีมทุกคน ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38% และฟื้นฟู 12% HP'
       },
-      passive: { name: 'หลบหนี (Elusive Mist)', evadeChance: 0.22, guard: 0.12, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 22% และลดดาเมจ 12%' },
+      passive: { name: 'หลบหนี (Elusive Mist)', evadeChance: 0.20, guard: 0.10, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 20% และลดดาเมจ 10%' },
       palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
     },
     // B — Rare (Sleeper / Awakened Tier: HP 310-350, ATK 76-88, SPD 26-32)
