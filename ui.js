@@ -2419,6 +2419,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
+          <button class="btn btn-sm" id="ins-spin360">หมุน 360°</button>
           ${(card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
           ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
@@ -2479,22 +2480,88 @@
             ` : ''}
           </div>
 
-          <div class="cb-foot">คลิกที่การ์ดเพื่อพลิกกลับ</div>
+          <div class="cb-foot">ลากหมุนได้ 360° • คลิกเพื่อพลิกกลับ</div>
         </div>
       </div>
     `;
     wrap.appendChild(flipInner);
     flipInner.querySelector('#inspect-front').appendChild(createCardEl(cardId, { unowned: !own }));
-    VFX.attachTilt(wrap);
+
+    // Full 360-degree 3D drag rotation + click-to-flip + 360 showcase spin
+    let rotY = 0;
+    let rotX = 0;
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let baseY = 0;
+    let baseX = 0;
+
+    function updateFlipBtnLabel() {
+      const flipBtn = $('ins-flip');
+      if (!flipBtn) return;
+      const norm = ((rotY % 360) + 360) % 360;
+      const showingBack = norm > 90 && norm < 270;
+      flipBtn.textContent = showingBack ? 'พลิกดูหน้าการ์ด' : 'พลิกดูหลังการ์ด (Passive)';
+    }
+
+    function applyCard3D() {
+      flipInner.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      updateFlipBtnLabel();
+    }
 
     function toggleCardFlip() {
       playSfx('inspect');
-      const flipped = flipInner.classList.toggle('is-flipped');
-      const flipBtn = $('ins-flip');
-      if (flipBtn) flipBtn.textContent = flipped ? 'พลิกดูหน้าการ์ด' : 'พลิกดูหลังการ์ด (Passive)';
+      flipInner.classList.remove('spin-360');
+      rotY = Math.round(rotY / 180) * 180 + 180;
+      rotX = 0;
+      applyCard3D();
     }
-    flipInner.addEventListener('click', toggleCardFlip);
+
+    flipInner.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      baseY = rotY;
+      baseX = rotX;
+      flipInner.classList.remove('spin-360');
+      flipInner.classList.add('dragging');
+      flipInner.setPointerCapture(e.pointerId);
+    });
+
+    flipInner.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      rotY = baseY + dx * 0.72;
+      rotX = Math.max(-26, Math.min(26, baseX - dy * 0.30));
+      applyCard3D();
+    });
+
+    function endCardSpin() {
+      if (!dragging) return;
+      dragging = false;
+      flipInner.classList.remove('dragging');
+      if (!moved) {
+        toggleCardFlip();
+        return;
+      }
+      rotX = 0;
+      applyCard3D();
+    }
+
+    flipInner.addEventListener('pointerup', endCardSpin);
+    flipInner.addEventListener('pointercancel', endCardSpin);
     $('ins-flip')?.addEventListener('click', toggleCardFlip);
+    $('ins-spin360')?.addEventListener('click', () => {
+      playSfx('inspect');
+      flipInner.classList.add('spin-360');
+      rotY += 360;
+      rotX = 0;
+      applyCard3D();
+    });
 
     let previewingShiny = !!(own && own.shiny);
     $('ins-shiny-preview')?.addEventListener('click', () => {
