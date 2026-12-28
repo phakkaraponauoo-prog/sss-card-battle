@@ -167,6 +167,70 @@ window.GameData = (() => {
       passive: { name: 'หลบหลีกเงา (Lone Shadow)', evadeChance: 0.20, guard: 0.10, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 20% และลดดาเมจ 10%' },
       palette: ['#09090b', '#1e1b4b', '#f59e0b'], emblem: ''
     },
+    // ===== MADOKA MAGICA ROSTER (Grade SS -> B) =====
+    {
+      id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
+      hp: 545, atk: 144, spd: 35, live: true,
+      skill: { name: 'Arrow of Infinite Hope', kind: 'aoe', mult: 1.50, heal: 0.25, desc: 'ศรแห่งความหวังนิรันดร์โจมตีศัตรูทั้งทีม 150% ATK + ฟื้นฟูทั้งทีม 25% HP' },
+      passive: { name: 'Law of Cycles', teamAtkAura: 0.20, guard: 0.22, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +20% ATK และลดดาเมจที่ได้รับ 22%' },
+      palette: ['#fdf2f8', '#f472b6', '#be185d'], emblem: ''
+    },
+    {
+      id: 'homura_devil', madoka: true, name: 'Akemi Homura, Devil of Rebellion', rarity: 'Astral', element: 'Void',
+      hp: 540, atk: 148, spd: 36, live: true,
+      skill: { name: 'Labyrinth of Dark Love', kind: 'aoe', mult: 1.52, desc: 'เขาวงกตแห่งความมืดโจมตีศัตรูทั้งทีม 152% ATK + ดูดเลือด 20%' },
+      passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
+      palette: ['#09090b', '#581c87', '#e879f9'], emblem: ''
+    },
+    {
+      id: 'homura_ribbon', madoka: true, name: 'Akemi Homura, Time Weaver', rarity: 'Mythic', element: 'Void',
+      hp: 480, atk: 130, spd: 35, live: true,
+      skill: { name: 'Chrono Barrage', kind: 'aoe', mult: 1.40, desc: 'หยุดเวลาและระดมยิงศัตรูทั้งทีม 140% ATK' },
+      passive: { name: 'Time Shield', evadeChance: 0.24, ambush: 0.28, desc: 'โอกาสหลบหลีก 24% และซุ่มโจมตีแรงขึ้น +28%' },
+      palette: ['#0f172a', '#6b21a8', '#c084fc'], emblem: ''
+    },
+    {
+      id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Mythic', element: 'Solar',
+      hp: 485, atk: 128, spd: 33, live: true,
+      skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.44, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 144% ATK' },
+      passive: { name: 'Golden Ribbon', fierceBonus: 0.24, crit: 0.26, desc: 'โจมตีแรงขึ้น +24% และคริ +26%' },
+      palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
+    },
+    {
+      id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Legendary', element: 'Tide',
+      hp: 405, atk: 108, spd: 32, live: true,
+      skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.32, heal: 0.16, desc: 'ระบำดาบสีครามโจมตีหมู่ 132% ATK + ฟื้นฟูทีม 16% HP' },
+      passive: { name: 'Healing Soul Gem', guard: 0.22, drain: 0.16, desc: 'ลดดาเมจที่ได้รับ 22% และดูดเลือด 16%' },
+      palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
+    },
+    {
+      id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Legendary', element: 'Flame',
+      hp: 410, atk: 114, spd: 33, live: true,
+      skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.36, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 136% ATK' },
+      passive: { name: 'Crimson Spear', fierceBonus: 0.20, crit: 0.22, desc: 'โจมตีตรงแรงขึ้น +20% และคริ +22%' },
+      palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
+    },
+    {
+      id: 'madoka_magical', madoka: true, name: 'Kaname Madoka, Puella Magi', rarity: 'Epic', element: 'Solar',
+      hp: 335, atk: 82, spd: 30, live: true,
+      skill: { name: 'Rose Bow Blessing', kind: 'buff_team', atkBuff: 0.20, heal: 0.24, desc: 'ฟื้นฟูพลังชีวิตทั้งทีม 24% HP และเพิ่ม ATK +20%' },
+      passive: { name: 'Gentle Wish', guard: 0.15, desc: 'ลดดาเมจที่ได้รับ 15%' },
+      palette: ['#831843', '#ec4899', '#fbcfe8'], emblem: ''
+    },
+    {
+      id: 'homura_moemura', madoka: true, name: 'Akemi Homura, First Timeline', rarity: 'Epic', element: 'Void',
+      hp: 340, atk: 84, spd: 31, live: true,
+      skill: { name: 'Time Escape', kind: 'evade_team', heal: 0.12, desc: 'หยุดเวลาพาทั้งทีมหลบหลีก (EVADE) และฟื้นฟู 12% HP' },
+      passive: { name: 'Loop Memory', evadeChance: 0.18, guard: 0.10, desc: 'โอกาสหลบหลีก 18% และลดดาเมจ 10%' },
+      palette: ['#1e1b4b', '#4c1d95', '#a78bfa'], emblem: ''
+    },
+    {
+      id: 'kyubey_incubator', madoka: true, name: 'Kyubey, The Incubator', rarity: 'Epic', element: 'Solar',
+      hp: 325, atk: 78, spd: 32, live: true,
+      skill: { name: 'Contract of Fate', kind: 'predict', desc: 'ทำนายการโจมตีล่วงหน้า มอบ FORESIGHT ให้ทั้งทีมหลบและสวนกลับ 100%' },
+      passive: { name: 'Emotionless Vessel', dangerSense: 0.24, guard: 0.12, desc: 'ลดดาเมจสกิลศัตรู 24% และลดดาเมจทั่วไป 12%' },
+      palette: ['#18181b', '#e4e4e7', '#f43f5e'], emblem: ''
+    },
   ];
 
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -186,10 +250,17 @@ window.GameData = (() => {
 
   const PACKS = [
     {
-      id: 'shadow_slave', name: 'SHADOW SLAVE PACK', emblem: '', only: 'shadow', cover: 'assets/shadow_back.png',
+      id: 'shadow_slave', name: 'SHADOW SLAVE PACK', watermark: 'SHADOW', emblem: '', only: 'shadow', cover: 'assets/shadow_back.png',
       desc: 'ซองสุ่มการ์ด Shadow Slave (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #27272a, #18181b, #09090b)',
+      odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
+    },
+    {
+      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png',
+      desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
+      price: 300, count: 1, minFloor: 'Grade B+',
+      gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
       odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
     },
   ];
