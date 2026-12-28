@@ -2394,8 +2394,16 @@
     overlay.classList.remove('hidden');
 
     modal.innerHTML = `
-      <div class="tilt-stage">
+      <div class="tilt-stage" id="inspect-stage">
         <div class="tilt-card-wrap" id="inspect-tilt"></div>
+        <button class="card-zoom-btn" id="ins-zoom" title="ขยายดูการ์ด" aria-label="ขยายดูการ์ด">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
       </div>
       <div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -2419,7 +2427,6 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
-          <button class="btn btn-sm" id="ins-spin360">หมุน 360°</button>
           ${(card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
           ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
@@ -2498,13 +2505,16 @@
     wrap.appendChild(flipInner);
     flipInner.querySelector('#inspect-front').appendChild(createCardEl(cardId, { unowned: !own, packBorder: activeBorder }));
 
-    // Full 360-degree 3D drag rotation + click front to zoom + click back to reveal Passive
+    // Effortless 360-degree 3D drag spin anywhere on stage + inertia + click back for Passive + expand icon for zoom
+    const stage3d = $('inspect-stage');
     let rotY = 0;
     let rotX = 0;
     let dragging = false;
     let moved = false;
     let startX = 0;
     let startY = 0;
+    let lastX = 0;
+    let velX = 0;
     let baseY = 0;
     let baseX = 0;
     let previewingShiny = !!(own && own.shiny);
@@ -2527,7 +2537,6 @@
 
     function toggleCardFlip() {
       playSfx('inspect');
-      flipInner.classList.remove('spin-360');
       rotY = Math.round(rotY / 180) * 180 + 180;
       rotX = 0;
       applyCard3D();
@@ -2557,25 +2566,29 @@
       document.body.appendChild(zoomEl);
     }
 
-    flipInner.addEventListener('pointerdown', (e) => {
+    stage3d.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('#ins-zoom')) return;
       dragging = true;
       moved = false;
       startX = e.clientX;
       startY = e.clientY;
+      lastX = e.clientX;
+      velX = 0;
       baseY = rotY;
       baseX = rotX;
-      flipInner.classList.remove('spin-360');
       flipInner.classList.add('dragging');
-      flipInner.setPointerCapture(e.pointerId);
+      stage3d.setPointerCapture(e.pointerId);
     });
 
-    flipInner.addEventListener('pointermove', (e) => {
+    stage3d.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-      rotY = baseY + dx * 0.72;
-      rotX = Math.max(-26, Math.min(26, baseX - dy * 0.30));
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      velX = e.clientX - lastX;
+      lastX = e.clientX;
+      rotY = baseY + dx * 1.18;
+      rotX = Math.max(-28, Math.min(28, baseX - dy * 0.32));
       applyCard3D();
     });
 
@@ -2587,24 +2600,22 @@
         if (isShowingBack()) {
           playSfx('inspect');
           flipInner.querySelector('#card-back-inner')?.classList.toggle('show-passive');
-        } else {
-          openCardZoom();
         }
         return;
       }
+      // Smooth flick momentum so 360 spinning feels effortless
+      const glide = Math.max(-95, Math.min(95, velX * 5.2));
+      rotY += glide;
       rotX = 0;
       applyCard3D();
     }
 
-    flipInner.addEventListener('pointerup', endCardSpin);
-    flipInner.addEventListener('pointercancel', endCardSpin);
+    stage3d.addEventListener('pointerup', endCardSpin);
+    stage3d.addEventListener('pointercancel', endCardSpin);
     $('ins-flip')?.addEventListener('click', toggleCardFlip);
-    $('ins-spin360')?.addEventListener('click', () => {
-      playSfx('inspect');
-      flipInner.classList.add('spin-360');
-      rotY += 360;
-      rotX = 0;
-      applyCard3D();
+    $('ins-zoom')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openCardZoom();
     });
 
     $('ins-shiny-preview')?.addEventListener('click', () => {
