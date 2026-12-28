@@ -1026,6 +1026,34 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   background: linear-gradient(145deg, #27272a, #18181b, #09090b);
   box-shadow: 0 28px 68px rgba(0,0,0,0.48), inset 0 -1px 0 rgba(255,255,255,0.28);
   z-index: 4;
+  transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .34s ease;
+}
+.tear-pack-body.dragging { transition: none; }
+.tear-pack-body.sleeve-off {
+  transform: translateY(118%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tear-card-under {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity .24s ease, transform .36s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.tear-card-under.visible {
+  opacity: 1;
+}
+.tear-card-under.revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+.tear-card-under .tcg-card {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .tear-pack-body img {
   width: 100%;
