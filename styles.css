@@ -2011,7 +2011,6 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   height: 100%;
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
 }
 .pack-3d-card.dragging {
   transition: none;
@@ -2023,9 +2022,13 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   height: 100% !important;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform: translateZ(1px);
+}
+.pack-3d-face img {
+  image-rendering: -webkit-optimize-contrast;
 }
 .pack-3d-face.back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
 }
 .pack-3d-controls {
   margin-top: 10px;
