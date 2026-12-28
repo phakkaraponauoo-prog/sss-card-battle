@@ -320,18 +320,27 @@
     }
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
-    $('topbar-title').textContent = TAB_TITLES[currentTab] || 'SHADOW CARD';
+    const activePack = PACKS[activePackIdx] || PACKS[0];
+    $('topbar-title').textContent = currentTab === 'packs'
+      ? `${activePack.name} • เปิดซองการ์ด`
+      : (TAB_TITLES[currentTab] || 'SHADOW CARD');
     $('btn-auction')?.classList.toggle('btn-primary', currentTab === 'auction');
+    document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => {
+      const isMatch = b.dataset.tab === currentTab && (b.dataset.pack === undefined || Number(b.dataset.pack) === activePackIdx);
+      b.classList.toggle('active', isMatch);
+    });
   }
 
   function starsText(rarity) {
     return '★'.repeat(RARITIES[rarity].stars);
   }
 
-  function getCardImg(cardId) {
+  function getCardImg(cardId, isShiny = false) {
     const card = BY_ID[cardId];
     const customMap = E.getState().customArt || {};
-    return customMap[cardId] || card.img || VFX.fallbackArt(card);
+    if (customMap[cardId]) return customMap[cardId];
+    if (isShiny && card.shinyImg) return card.shinyImg;
+    return card.img || VFX.fallbackArt(card);
   }
 
   // Pure Collectible PSA-Style Graded Slab Card (NO HP/ATK/SPD/Power!)
@@ -362,22 +371,26 @@
     const locked = opts.unowned;
     const isLive = !locked && (card.live || (own && own.shiny));
 
-    const isShinyCard = !locked && !!(own && own.shiny);
+    const isShinyCard = !locked && !!(opts.isShiny || (own && own.shiny));
     const div = document.createElement('div');
     div.className = `tcg-card grade-${r.grade}${locked ? ' locked-card' : ''}${isLive ? ' is-live' : ''}${isShinyCard ? ' is-shiny' : ''}`;
     div.style.setProperty('--rc', r.color);
     const activeBorder = opts.packBorder || (PACKS[activePackIdx] && PACKS[activePackIdx].gradient);
     if (activeBorder) div.style.setProperty('--pack-border', activeBorder);
 
-    const imgSrc = getCardImg(cardId);
+    const shinyVid = isShinyCard && card.shinyVideo ? card.shinyVideo : null;
+    const imgSrc = getCardImg(cardId, isShinyCard);
     const fallbackSrc = VFX.fallbackArt(card);
     const isPassive = E.isPassiveCard(cardId);
     const fatInfo = (!locked && own && !isPassive) ? E.getFatigueInfo(cardId) : null;
+    const artMediaHtml = shinyVid
+      ? `<video class="tcg-art-img" src="${shinyVid}" poster="${imgSrc}" autoplay loop muted playsinline preload="auto"></video>`
+      : `<img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />`;
 
     div.innerHTML = `
       <div class="slab-inner">
         <div class="tcg-art">
-          <img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />
+          ${artMediaHtml}
           <div class="tcg-vignette"></div>
           <span class="tcg-corner-grade tier-${r.grade}">${r.grade}</span>
           ${fatInfo ? buildFatigueRing(fatInfo, 18, false) : ''}
@@ -405,14 +418,12 @@
   function renderPacks() {
     if (activePackIdx >= PACKS.length) activePackIdx = 0;
     const pack = PACKS[activePackIdx];
-    const hasMany = PACKS.length > 1;
-    const prevIdx = (activePackIdx - 1 + PACKS.length) % PACKS.length;
-    const nextIdx = (activePackIdx + 1) % PACKS.length;
-    const prevPack = PACKS[prevIdx];
-    const nextPack = PACKS[nextIdx];
     const topChase = CARDS.filter(c => (!pack.only || !!c[pack.only]) && RARITIES[c.rarity].rank >= 3);
     const st = E.getState();
-    const recent = st.recentPulls || [];
+    const recent = (st.recentPulls || []).filter(item => {
+      const c = BY_ID[item.id];
+      return c && (!pack.only || !!c[pack.only]);
+    });
 
     const stage = $('stage');
     stage.innerHTML = `
@@ -422,18 +433,28 @@
         <div class="hero-watermark">${pack.watermark || 'SHADOW'}</div>
 
         <div class="pack-carousel">
-          ${hasMany ? `<div class="booster-foil hero-side" id="pack-prev" style="--pack-border:${prevPack.gradient}">
-            <div class="booster-inner"><img class="booster-pure-img" src="${prevPack.cover || 'assets/shadow_back.png'}" alt="${prevPack.name}" /></div>
-          </div>` : ''}
-
-          <div class="booster-foil hero-center" id="pack-center" style="--pack-border:${pack.gradient}">
-            <div class="booster-inner"><img class="booster-pure-img" src="${pack.cover || 'assets/shadow_back.png'}" alt="${pack.name}" /></div>
-          </div>
-
-          ${hasMany ? `<div class="booster-foil hero-side" id="pack-next" style="--pack-border:${nextPack.gradient}">
-            <div class="booster-inner"><img class="booster-pure-img" src="${nextPack.cover || 'assets/shadow_back.png'}" alt="${nextPack.name}" /></div>
-          </div>` : ''}
+          ${pack.backCover ? `
+            <div class="pack-3d-scene" id="pack-3d-scene" title="ลากซ้าย-ขวาเพื่อหมุนซอง 3D หรือคลิกเพื่อเปิดซอง">
+              <div class="pack-3d-card" id="pack-3d-card">
+                <div class="booster-foil hero-center pack-3d-face front" style="--pack-border:${pack.gradient}">
+                  <div class="booster-inner"><img class="booster-pure-img" src="${pack.cover}" alt="${pack.name}" /></div>
+                </div>
+                <div class="booster-foil hero-center pack-3d-face back" style="--pack-border:${pack.gradient}">
+                  <div class="booster-inner"><img class="booster-pure-img" src="${pack.backCover}" alt="${pack.name} Back" /></div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="booster-foil hero-center" id="pack-center" style="--pack-border:${pack.gradient}">
+              <div class="booster-inner"><img class="booster-pure-img" src="${pack.cover || 'assets/shadow_back.png'}" alt="${pack.name}" /></div>
+            </div>
+          `}
         </div>
+        ${pack.backCover ? `
+          <div class="pack-3d-controls">
+            <button class="btn btn-sm" id="btn-flip-pack-3d">หมุนดูหลังซอง (3D) • ลากหมุนได้อิสระ</button>
+          </div>
+        ` : ''}
 
         <div class="buy-dock">
           <div class="stepper">
@@ -484,23 +505,80 @@
     `;
 
     const pillBar = $('pack-pill-bar');
-    PACKS.forEach((p, idx) => {
-      const btn = document.createElement('button');
-      btn.className = `pack-pill${idx === activePackIdx ? ' active' : ''}`;
-      btn.style.background = p.gradient;
-      btn.innerHTML = `
-        <div>
-          <div class="pack-pill-name">${p.name}</div>
-          <div class="pack-pill-price">${fmt(p.price)} เหรียญ / ซอง</div>
-        </div>
-      `;
-      btn.addEventListener('click', () => { activePackIdx = idx; packQty = 1; renderPacks(); });
-      pillBar.appendChild(btn);
-    });
+    const pillBtn = document.createElement('button');
+    pillBtn.className = 'pack-pill active';
+    pillBtn.style.background = pack.gradient;
+    pillBtn.innerHTML = `
+      <div>
+        <div class="pack-pill-name">${pack.name}</div>
+        <div class="pack-pill-price">${fmt(pack.price)} เหรียญ / ซอง</div>
+      </div>
+    `;
+    pillBar.appendChild(pillBtn);
 
-    $('pack-prev')?.addEventListener('click', () => { activePackIdx = prevIdx; packQty = 1; renderPacks(); });
-    $('pack-next')?.addEventListener('click', () => { activePackIdx = nextIdx; packQty = 1; renderPacks(); });
-    $('pack-center').addEventListener('click', () => openSummonSheet(pack.id, packQty));
+    if (pack.backCover) {
+      const scene3d = $('pack-3d-scene');
+      const card3d = $('pack-3d-card');
+      let rotY = 0;
+      let rotX = 0;
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let baseY = 0;
+      let baseX = 0;
+
+      function applyPackTransform() {
+        if (card3d) card3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      }
+
+      scene3d?.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseY = rotY;
+        baseX = rotX;
+        card3d?.classList.add('dragging');
+        scene3d.setPointerCapture(e.pointerId);
+      });
+
+      scene3d?.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        rotY = baseY + dx * 0.65;
+        rotX = Math.max(-22, Math.min(22, baseX - dy * 0.28));
+        applyPackTransform();
+      });
+
+      function endPackSpin() {
+        if (!dragging) return;
+        dragging = false;
+        card3d?.classList.remove('dragging');
+        if (!moved) {
+          openSummonSheet(pack.id, packQty);
+          return;
+        }
+        // Gently level vertical tilt while keeping the player's horizontal 3D spin angle
+        rotX = 0;
+        applyPackTransform();
+      }
+
+      scene3d?.addEventListener('pointerup', endPackSpin);
+      scene3d?.addEventListener('pointercancel', endPackSpin);
+
+      $('btn-flip-pack-3d')?.addEventListener('click', () => {
+        playSfx('inspect');
+        const normalized = ((Math.round(rotY / 180) * 180) + 180);
+        rotY = normalized;
+        rotX = 0;
+        applyPackTransform();
+      });
+    } else {
+      $('pack-center')?.addEventListener('click', () => openSummonSheet(pack.id, packQty));
+    }
 
     $('qty-minus').addEventListener('click', () => { if (packQty > 1) { packQty--; renderPacks(); } });
     $('qty-plus').addEventListener('click', () => { if (packQty < 10) { packQty++; renderPacks(); } });
@@ -794,7 +872,7 @@
         </div>
       `;
 
-      $('slab-mount').appendChild(createCardEl(pull.id, { badge: pull.isNew ? 'NEW!' : null, packBorder: res.pack.gradient }));
+      $('slab-mount').appendChild(createCardEl(pull.id, { badge: pull.isNew ? 'NEW!' : null, packBorder: res.pack.gradient, isShiny: !!pull.isShiny }));
 
       const wrap = $('tear-wrap');
       const bodyEl = $('tear-body');
@@ -2302,6 +2380,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
+          ${(card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
           ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
             <button class="btn btn-sm btn-primary" id="ins-sell">
@@ -2377,6 +2456,23 @@
     }
     flipInner.addEventListener('click', toggleCardFlip);
     $('ins-flip')?.addEventListener('click', toggleCardFlip);
+
+    let previewingShiny = !!(own && own.shiny);
+    $('ins-shiny-preview')?.addEventListener('click', () => {
+      playSfx('inspect');
+      previewingShiny = !previewingShiny;
+      const frontHost = flipInner.querySelector('#inspect-front');
+      if (frontHost) {
+        frontHost.innerHTML = '';
+        frontHost.appendChild(createCardEl(cardId, {
+          unowned: !own && !previewingShiny,
+          isShiny: previewingShiny,
+          entry: previewingShiny ? { copies: own ? own.copies : 1, shiny: true, locked: own ? own.locked : false } : own,
+        }));
+      }
+      const btn = $('ins-shiny-preview');
+      if (btn) btn.textContent = previewingShiny ? 'ดูภาพปกติ' : 'ดูภาพ Shiny';
+    });
 
     $('inspect-x').addEventListener('click', () => overlay.classList.add('hidden'));
     $('ins-rest')?.addEventListener('click', () => {
@@ -2793,7 +2889,13 @@
   }
 
   document.querySelectorAll('.sb-cat-card[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      if (btn.dataset.pack !== undefined) {
+        activePackIdx = Number(btn.dataset.pack);
+        packQty = 1;
+      }
+      switchTab(btn.dataset.tab);
+    });
   });
 
   // Global UI SFX delegation — hover & click sounds for ALL interactive elements
@@ -2855,21 +2957,24 @@
   });
 
   // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
-  window.previewRevealVfx = (cardId) => {
+  window.previewRevealVfx = (cardId, isShiny = false) => {
     const card = BY_ID[cardId] || CARDS[0];
     const r = RARITIES[card.rarity];
-    const pack = PACKS[0];
+    const pack = card.madoka ? (PACKS.find(p => p.id === 'madoka') || PACKS[0]) : PACKS[0];
     const overlay = $('reveal-overlay');
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
     const isSS = r.grade === 'SS';
     const isS = r.grade === 'S';
-    const washBg = isSS
-      ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
-      : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
-    const rayColor = isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
-    const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    const washBg = isShiny
+      ? 'radial-gradient(circle at 50% 45%, rgba(250,204,21,0.68), rgba(217,119,6,0.34) 48%, transparent 80%)'
+      : isSS
+        ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
+        : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
+    const rayColor = isShiny ? 'rgba(250,204,21,0.58)' : isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
+    const rayColor2 = isShiny ? 'rgba(254,240,138,0.48)' : isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
+    const bannerTxt = isShiny ? `SHINY • ${isSS ? 'MYTHIC SS' : r.grade}` : (isSS ? 'MYTHIC • SS' : 'LEGEND • S');
     container.innerHTML = `
       <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
         <div class="stage-wash on" style="background:${washBg}"></div>
@@ -2877,16 +2982,16 @@
         <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
         <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
         ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
-        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? 'MYTHIC • SS' : 'LEGEND • S'}</div>
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${bannerTxt}</div>
         <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
         <canvas class="fx-canvas" id="fx-canvas"></canvas>
         <div class="stage-topbar">
           <button class="btn btn-sm" id="st-skip">ปิด</button>
-          <span class="wallet-pill">VFX PREVIEW • ${r.grade}</span>
+          <span class="wallet-pill">VFX PREVIEW • ${r.grade}${isShiny ? ' SHINY' : ''}</span>
         </div>
         <div class="stage-center">
           <div class="slab-reveal-box">
-            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
+            <div class="reveal-glow-ring${isSS ? ' glow-ss' : ''} on" style="background:${isShiny ? 'linear-gradient(135deg,#b45309,#f59e0b,#fef08a,#d97706)' : isSS ? 'linear-gradient(135deg,#f43f5e,#a855f7,#38bdf8,#fde047)' : 'linear-gradient(135deg,#fef08a,#f59e0b,#ea580c)'}"></div>
             <div id="slab-mount"></div>
           </div>
         </div>
@@ -2896,7 +3001,7 @@
               <div style="font-weight:900;font-size:17px">${card.name}</div>
               <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px">
                 <span class="grade-badge" style="background:${r.color};color:#fff;border:none">${r.grade}</span>
-                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่</span>
+                <span style="color:var(--muted);font-weight:700">${r.label} • การ์ดใหม่${isShiny ? ' • SHINY' : ''}</span>
               </div>
             </div>
             <div style="text-align:right">
@@ -2907,17 +3012,19 @@
         </div>
       </div>
     `;
-    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, entry: { copies: 1, shiny: false } }));
+    $('slab-mount').appendChild(createCardEl(card.id, { badge: 'NEW!', packBorder: pack.gradient, isShiny, entry: { copies: 1, shiny: isShiny } }));
     $('st-skip')?.addEventListener('click', () => overlay.classList.add('hidden'));
     $('pack-stage')?.addEventListener('click', () => playSfx(isSS ? 'mythic' : 'legend'));
     playSfx(isSS ? 'mythic' : 'legend');
-    fireRevealBurst($('fx-canvas'), r.grade, r.color);
+    fireRevealBurst($('fx-canvas'), isShiny ? 'S' : r.grade, isShiny ? '#facc15' : r.color);
   };
 
   render();
 
-  const vfxParam = new URLSearchParams(window.location.search).get('vfx');
+  const urlParams = new URLSearchParams(window.location.search);
+  const vfxParam = urlParams.get('vfx');
+  const shinyParam = urlParams.get('shiny') === '1';
   if (vfxParam && BY_ID[vfxParam]) {
-    setTimeout(() => window.previewRevealVfx(vfxParam), 120);
+    setTimeout(() => window.previewRevealVfx(vfxParam, shinyParam), 120);
   }
 })();
