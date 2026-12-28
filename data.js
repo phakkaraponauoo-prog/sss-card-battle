@@ -187,8 +187,8 @@ window.GameData = (() => {
   const PACKS = [
     {
       id: 'shadow_slave', name: 'SHADOW SLAVE PACK', emblem: '', only: 'shadow', cover: 'assets/shadow_back.png',
-      desc: 'ซองสุ่มการ์ด Shadow Slave (3 ใบ/ซอง)',
-      price: 300, count: 3, minFloor: 'Grade B+',
+      desc: 'ซองสุ่มการ์ด Shadow Slave (1 ใบ/ซอง)',
+      price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #27272a, #18181b, #09090b)',
       odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
     },
