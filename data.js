@@ -170,7 +170,7 @@ window.GameData = (() => {
     // ===== MADOKA MAGICA ROSTER (Grade SS -> B) =====
     {
       id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
-      hp: 545, atk: 144, spd: 35, live: true,
+      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess.png', shinyImg: 'assets/madoka_goddess_shiny.png', shinyVideo: 'assets/madoka_goddess_shiny.mp4',
       skill: { name: 'Arrow of Infinite Hope', kind: 'aoe', mult: 1.50, heal: 0.25, desc: 'ศรแห่งความหวังนิรันดร์โจมตีศัตรูทั้งทีม 150% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Law of Cycles', teamAtkAura: 0.20, guard: 0.22, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +20% ATK และลดดาเมจที่ได้รับ 22%' },
       palette: ['#fdf2f8', '#f472b6', '#be185d'], emblem: ''
@@ -257,7 +257,7 @@ window.GameData = (() => {
       odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
     },
     {
-      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png',
+      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png', backCover: 'assets/madoka_pack_back.png',
       desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
