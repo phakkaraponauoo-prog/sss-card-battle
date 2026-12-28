@@ -2433,7 +2433,9 @@
     `;
 
     const wrap = $('inspect-tilt');
-    const activeBorder = (PACKS[activePackIdx] && PACKS[activePackIdx].gradient) || 'linear-gradient(145deg, #27272a, #18181b, #09090b)';
+    const cardPack = PACKS.find(pk => pk.only && card[pk.only]) || PACKS[0];
+    const activeBorder = (cardPack && cardPack.gradient) || 'linear-gradient(145deg, #27272a, #18181b, #09090b)';
+    const backArtImg = card.madoka ? 'assets/madoka_pack.png?v=2' : 'assets/shadow_back.png';
     const p = card.passive || { name: 'None', desc: 'ไม่มีความสามารถติดตัว' };
     const sk = card.skill || null;
     const pTags = [];
@@ -2454,40 +2456,44 @@
     flipInner.innerHTML = `
       <div class="flip-face front" id="inspect-front"></div>
       <div class="flip-face back" style="--pack-border:${activeBorder}">
-        <div class="card-back-inner">
-          <div>
-            <div class="cb-head">
-              <span class="cb-label">CARD BACK • PASSIVE</span>
-              <span class="grade-badge tier-${r.grade}" style="width:auto;padding:0 8px;height:20px;font-size:11px">${r.grade}</span>
-            </div>
-            <div class="cb-card-name" style="margin-top:6px">${card.name}</div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <div class="cb-box">
-              <div class="cb-box-tag">PASSIVE ABILITY</div>
-              <div class="cb-box-title">${p.name}</div>
-              <div class="cb-box-desc">${p.desc}</div>
-              ${pTags.length > 0 ? `<div class="cb-tags">${pTags.map(t => `<span class="cb-tag">${t}</span>`).join('')}</div>` : ''}
-            </div>
-
-            ${sk ? `
-              <div class="cb-box">
-                <div class="cb-box-tag" style="color:#a78bfa">ACTIVE SKILL</div>
-                <div class="cb-box-title">${sk.name}</div>
-                <div class="cb-box-desc">${sk.desc}</div>
+        <div class="card-back-inner" id="card-back-inner">
+          <img class="card-back-art" src="${backArtImg}" alt="${cardPack.name} Back" />
+          <div class="card-back-tap-hint">กดหลังการ์ดเพื่อดู Passive</div>
+          <div class="card-back-passive-layer">
+            <div>
+              <div class="cb-head">
+                <span class="cb-label">CARD BACK • PASSIVE</span>
+                <span class="grade-badge tier-${r.grade}" style="width:auto;padding:0 8px;height:20px;font-size:11px">${r.grade}</span>
               </div>
-            ` : ''}
-          </div>
+              <div class="cb-card-name" style="margin-top:6px">${card.name}</div>
+            </div>
 
-          <div class="cb-foot">ลากหมุนได้ 360° • คลิกเพื่อพลิกกลับ</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="cb-box">
+                <div class="cb-box-tag">PASSIVE ABILITY</div>
+                <div class="cb-box-title">${p.name}</div>
+                <div class="cb-box-desc">${p.desc}</div>
+                ${pTags.length > 0 ? `<div class="cb-tags">${pTags.map(t => `<span class="cb-tag">${t}</span>`).join('')}</div>` : ''}
+              </div>
+
+              ${sk ? `
+                <div class="cb-box">
+                  <div class="cb-box-tag" style="color:#a78bfa">ACTIVE SKILL</div>
+                  <div class="cb-box-title">${sk.name}</div>
+                  <div class="cb-box-desc">${sk.desc}</div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="cb-foot">กดอีกครั้งเพื่อซ่อน Passive</div>
+          </div>
         </div>
       </div>
     `;
     wrap.appendChild(flipInner);
-    flipInner.querySelector('#inspect-front').appendChild(createCardEl(cardId, { unowned: !own }));
+    flipInner.querySelector('#inspect-front').appendChild(createCardEl(cardId, { unowned: !own, packBorder: activeBorder }));
 
-    // Full 360-degree 3D drag rotation + click-to-flip + 360 showcase spin
+    // Full 360-degree 3D drag rotation + click front to zoom + click back to reveal Passive
     let rotY = 0;
     let rotX = 0;
     let dragging = false;
@@ -2496,13 +2502,17 @@
     let startY = 0;
     let baseY = 0;
     let baseX = 0;
+    let previewingShiny = !!(own && own.shiny);
+
+    function isShowingBack() {
+      const norm = ((rotY % 360) + 360) % 360;
+      return norm > 90 && norm < 270;
+    }
 
     function updateFlipBtnLabel() {
       const flipBtn = $('ins-flip');
       if (!flipBtn) return;
-      const norm = ((rotY % 360) + 360) % 360;
-      const showingBack = norm > 90 && norm < 270;
-      flipBtn.textContent = showingBack ? 'พลิกดูหน้าการ์ด' : 'พลิกดูหลังการ์ด (Passive)';
+      flipBtn.textContent = isShowingBack() ? 'พลิกดูหน้าการ์ด' : 'พลิกดูหลังการ์ด (Passive)';
     }
 
     function applyCard3D() {
@@ -2516,6 +2526,30 @@
       rotY = Math.round(rotY / 180) * 180 + 180;
       rotX = 0;
       applyCard3D();
+    }
+
+    function openCardZoom() {
+      playSfx('inspect');
+      const zoomEl = document.createElement('div');
+      zoomEl.className = 'card-zoom-overlay';
+      zoomEl.innerHTML = `<div class="card-zoom-box" id="card-zoom-box"></div>`;
+      const box = zoomEl.querySelector('#card-zoom-box');
+      const zoomedCard = createCardEl(cardId, {
+        unowned: !own && !previewingShiny,
+        isShiny: previewingShiny,
+        packBorder: activeBorder,
+        entry: previewingShiny ? { copies: own ? own.copies : 1, shiny: true, locked: own ? own.locked : false } : own,
+      });
+      box.appendChild(zoomedCard);
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'btn btn-sm';
+      closeBtn.textContent = 'ปิดการซูม';
+      box.appendChild(closeBtn);
+      const closeZoom = () => { playSfx('close'); zoomEl.remove(); };
+      zoomEl.addEventListener('click', (ev) => {
+        if (ev.target === zoomEl || ev.target === closeBtn || zoomedCard.contains(ev.target)) closeZoom();
+      });
+      document.body.appendChild(zoomEl);
     }
 
     flipInner.addEventListener('pointerdown', (e) => {
@@ -2545,7 +2579,12 @@
       dragging = false;
       flipInner.classList.remove('dragging');
       if (!moved) {
-        toggleCardFlip();
+        if (isShowingBack()) {
+          playSfx('inspect');
+          flipInner.querySelector('#card-back-inner')?.classList.toggle('show-passive');
+        } else {
+          openCardZoom();
+        }
         return;
       }
       rotX = 0;
@@ -2563,7 +2602,6 @@
       applyCard3D();
     });
 
-    let previewingShiny = !!(own && own.shiny);
     $('ins-shiny-preview')?.addEventListener('click', () => {
       playSfx('inspect');
       previewingShiny = !previewingShiny;
@@ -2573,6 +2611,7 @@
         frontHost.appendChild(createCardEl(cardId, {
           unowned: !own && !previewingShiny,
           isShiny: previewingShiny,
+          packBorder: activeBorder,
           entry: previewingShiny ? { copies: own ? own.copies : 1, shiny: true, locked: own ? own.locked : false } : own,
         }));
       }
