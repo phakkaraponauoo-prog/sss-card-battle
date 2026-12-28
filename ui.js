@@ -351,6 +351,8 @@
 
     const imgSrc = getCardImg(cardId);
     const fallbackSrc = VFX.fallbackArt(card);
+    const isPassive = E.isPassiveCard(cardId);
+    const fatInfo = (!locked && own && !isPassive) ? E.getFatigueInfo(cardId) : null;
 
     div.innerHTML = `
       <div class="slab-inner">
@@ -360,16 +362,19 @@
           <span class="tcg-corner-grade tier-${r.grade}">${r.grade}</span>
           <div class="tcg-badges">
             ${own && own.shiny ? '<span class="tcg-badge shiny">SHINY</span>' : ''}
+            ${isPassive && !opts.badge ? '<span class="tcg-badge passive">PASSIVE 1x</span>' : ''}
+            ${fatInfo && fatInfo.exhausted ? '<span class="tcg-badge exhausted">หมดแรง 100%</span>' : (fatInfo && fatInfo.fatigue >= 40 ? `<span class="tcg-badge tired">ล้า ${fatInfo.fatigue}%</span>` : '')}
             ${opts.badge ? `<span class="tcg-badge">${opts.badge}</span>` : ''}
             ${own && own.locked ? '<span class="tcg-badge">LOCKED</span>' : ''}
           </div>
           <div class="tcg-bottom">
             <div class="tcg-name">${card.name}</div>
             <div class="tcg-meta">
-              <span>${locked ? 'ยังไม่ครอบครอง' : `มี x${own.copies} ใบ`}</span>
+              <span>${locked ? 'ยังไม่ครอบครอง' : (isPassive ? 'พาสซีพ • ใช้ 1 ครั้ง' : `มี x${own.copies} ใบ`)}</span>
               <span>${fmt(r.sellCoins)} เหรียญ</span>
             </div>
           </div>
+          ${fatInfo && fatInfo.fatigue > 0 ? `<div class="fatigue-mini-bar" title="ความเหนื่อยล้า ${fatInfo.fatigue}% (${fatInfo.label})"><div class="fatigue-mini-fill" style="width:${fatInfo.fatigue}%;background:${fatInfo.color}"></div></div>` : ''}
         </div>
       </div>
     `;
@@ -1217,12 +1222,20 @@
       <div class="chapter-tabs" id="chapter-tabs"></div>
 
       <section class="squad-bar">
-        <div class="bento-head" style="margin-bottom:0">
+        <div class="bento-head" style="margin-bottom:0;flex-wrap:wrap;gap:10px">
           <div>
             <div class="bento-title">ทีมต่อสู้ของคุณ (${st.deck.length} / 4 ใบ)</div>
-            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอดออกจากทีม' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
+            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอด • พักฟื้นอัตโนมัติ -1% ทุก 15 วินาที • การ์ดพาสซีพไม่มีค่าพลัง ใช้ได้ 1 ครั้ง/ศึก' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
           </div>
-          <span class="wallet-pill">พลังทีม ${fmt(E.teamPower(st.deck))}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${(() => {
+              const tiredCount = ownedIds.filter(id => !E.isPassiveCard(id) && E.getFatigue(id) > 0).length;
+              if (tiredCount === 0) return '';
+              const restCost = Math.min(150, tiredCount * E.REST_CARD_COST);
+              return `<button class="btn btn-sm btn-gold" id="btn-rest-all">พักฟื้นการ์ด (${tiredCount} ใบ • ${fmt(restCost)} เหรียญ)</button>`;
+            })()}
+            <span class="wallet-pill">พลังทีม ${fmt(E.teamPower(st.deck))}</span>
+          </div>
         </div>
         <div class="squad-slots" id="squad-slots"></div>
         ${(() => {
@@ -1268,8 +1281,13 @@
     for (let i = 0; i < 4; i++) {
       const cid = st.deck[i];
       if (cid && BY_ID[cid]) {
+        const isP = E.isPassiveCard(cid);
+        const fInfo = !isP ? E.getFatigueInfo(cid) : null;
+        const slotBadge = isP
+          ? 'PASSIVE 1x'
+          : (fInfo.exhausted ? 'หมดแรง 100%' : (fInfo.fatigue > 0 ? `PWR ${fmt(E.calcStats(cid).power)} • ล้า ${fInfo.fatigue}%` : `PWR ${fmt(E.calcStats(cid).power)}`));
         const el = createCardEl(cid, {
-          badge: `PWR ${fmt(E.calcStats(cid).power)}`,
+          badge: slotBadge,
           onClick: () => {
             const res = E.toggleDeck(cid);
             if (!res.ok) toast(res.message);
@@ -1284,6 +1302,14 @@
         slots.appendChild(empty);
       }
     }
+
+    $('btn-rest-all')?.addEventListener('click', () => {
+      const res = E.restAllCards();
+      playSfx(res.ok ? 'heal' : 'locked');
+      toast(res.ok ? `พักฟื้นการ์ด ${res.count} ใบเรียบร้อย (-${fmt(res.cost)} เหรียญ)` : res.message);
+      updateHUD();
+      renderStage();
+    });
 
     if (ownedIds.length > 0) {
       const picker = $('squad-picker');
@@ -1368,23 +1394,28 @@
 
     let battleDeck = [...st.deck];
     if (stageData.onlySunny) {
-      const isSunny = (id) => id.startsWith('sunny_');
-      const sunnyInDeck = battleDeck.filter(isSunny);
-      if (sunnyInDeck.length > 0) {
-        if (sunnyInDeck.length < battleDeck.length) {
+      const isSunnyFighter = (id) => id.startsWith('sunny_') && !E.isPassiveCard(id);
+      const isSunnyPassive = (id) => E.isPassiveCard(id) && (id === 'sunny_escape' || id === 'shadow_bond');
+      const sunnyFightersInDeck = battleDeck.filter(isSunnyFighter);
+      const sunnyPassivesInDeck = battleDeck.filter(isSunnyPassive);
+      if (sunnyFightersInDeck.length > 0) {
+        if (sunnyFightersInDeck.length + sunnyPassivesInDeck.length < battleDeck.length) {
           toast(`${stageData.code}: ลงสนามด้วยการ์ด Sunny เท่านั้น`);
         }
-        battleDeck = sunnyInDeck;
+        battleDeck = [...sunnyFightersInDeck, ...sunnyPassivesInDeck];
       } else {
         const ownedSunnies = Object.keys(st.owned)
-          .filter(id => BY_ID[id] && isSunny(id))
+          .filter(id => BY_ID[id] && isSunnyFighter(id) && !E.getFatigueInfo(id).exhausted)
           .sort((a, b) => E.calcStats(b).power - E.calcStats(a).power);
         if (ownedSunnies.length === 0) {
+          const anySunny = Object.keys(st.owned).some(id => BY_ID[id] && isSunnyFighter(id));
           playSfx('locked');
-          toast(`${stageData.code} ใช้ได้เฉพาะการ์ด Sunny เท่านั้น — ไปเปิดซองสุ่มหา Sunny ก่อนนะครับ`);
+          toast(anySunny
+            ? `${stageData.code}: การ์ด Sunny ของคุณหมดแรง (ความเหนื่อยล้า 100%)! กดพักฟื้นก่อนเข้าสู้ครับ`
+            : `${stageData.code} ใช้ได้เฉพาะการ์ด Sunny เท่านั้น — ไปเปิดซองสุ่มหา Sunny ก่อนนะครับ`);
           return;
         }
-        battleDeck = ownedSunnies.slice(0, 4);
+        battleDeck = [...ownedSunnies, ...sunnyPassivesInDeck].slice(0, 4);
         toast(`${stageData.code}: ส่งการ์ด Sunny ลงสนามอัตโนมัติ`);
       }
     } else if (battleDeck.length === 0) {
@@ -1392,14 +1423,34 @@
       return;
     }
 
-    const duoObj = DUO_SYNERGIES && DUO_SYNERGIES[0];
-    const sunphisActive = !!(duoObj && hasSunphisDuo(battleDeck));
+    const passiveIds = battleDeck.filter(id => E.isPassiveCard(id));
+    const allFighterIds = battleDeck.filter(id => !E.isPassiveCard(id));
+    if (allFighterIds.length === 0) {
+      playSfx('locked');
+      toast('ต้องมีตัวละครสายต่อสู้อย่างน้อย 1 ใบในทีม (การ์ดพาสซีพไม่มีค่าพลัง)');
+      return;
+    }
 
-    const allies = battleDeck.map((cid, idx) => {
+    const readyFighterIds = allFighterIds.filter(id => !E.getFatigueInfo(id).exhausted);
+    if (readyFighterIds.length === 0) {
+      playSfx('locked');
+      toast('การ์ดสายต่อสู้ในทีมหมดแรง (ความเหนื่อยล้า 100%)! กดพักฟื้นหรือรอพักฟื้นอัตโนมัติก่อนครับ');
+      return;
+    }
+    if (readyFighterIds.length < allFighterIds.length) {
+      toast('ข้ามการ์ดที่หมดแรง (100%) อัตโนมัติ');
+    }
+
+    const duoObj = DUO_SYNERGIES && DUO_SYNERGIES[0];
+    const sunphisActive = !!(duoObj && hasSunphisDuo(readyFighterIds));
+
+    const allies = readyFighterIds.map((cid, idx) => {
       const card = BY_ID[cid];
       const stats = E.calcStats(cid);
+      const fatInfo = E.getFatigueInfo(cid);
       const basePassive = card.passive ? { ...card.passive } : {};
-      let atk = stats.atk;
+      let atk = Math.max(10, Math.round(stats.atk * fatInfo.mult));
+      const spd = Math.max(10, Math.round(stats.spd * fatInfo.mult));
       if (sunphisActive && (isSunnyCard(cid) || isNephisCard(cid))) {
         atk = Math.round(atk * (1 + duoObj.atkBonus));
         basePassive.crit = (basePassive.crit || 0) + duoObj.critBonus;
@@ -1413,7 +1464,9 @@
         maxHp: stats.hp,
         hp: stats.hp,
         atk,
-        spd: stats.spd,
+        spd,
+        fatigue: fatInfo.fatigue,
+        fatigueLabel: fatInfo.label,
         energy: 40,
         evading: false,
         foresight: !!basePassive.foresightStart,
@@ -1422,6 +1475,15 @@
         passive: basePassive,
       };
     });
+
+    // Entering battle increases participating fighters' fatigue by +25%
+    E.addFatigue(readyFighterIds, 25);
+
+    const passiveCards = passiveIds.map(id => ({
+      id,
+      used: false,
+      card: BY_ID[id],
+    }));
 
     // Apply Cassie Team Buff Aura passives at battle start
     const teamAuraTotal = allies.reduce((sum, u) => sum + ((u.passive && u.passive.teamAtkAura) || 0), 0);
@@ -1453,6 +1515,7 @@
       mode: stageData.mode || 'combat',
       allies,
       enemies,
+      passiveCards,
       targetIdx: 0,
       turnOrder: [],
       turnPtr: 0,
@@ -1626,6 +1689,16 @@
         </div>
         <div class="nm-battle-row" id="nm-ally-row"></div>
 
+        ${b.passiveCards && b.passiveCards.length > 0 ? `
+          <div class="nm-passive-bar">
+            <div class="nm-passive-head">
+              <span>การ์ดพาสซีพในทีม (ไม่มีค่าพลัง • กดใช้ได้ 1 ครั้งต่อศึก ไม่เสียเทิร์น)</span>
+              <span>คงเหลือ ${b.passiveCards.filter(p => !p.used).length} / ${b.passiveCards.length} ใบ</span>
+            </div>
+            <div class="nm-passive-list" id="nm-passive-list"></div>
+          </div>
+        ` : ''}
+
         ${b.ended ? `
           <div class="nm-result-box">
             <div style="font-size:22px;font-weight:900;color:${b.won ? '#22c55e' : '#f43f5e'}">
@@ -1705,9 +1778,30 @@
         <div class="hp-track"><div class="hp-fill" style="width:${pct}%"></div></div>
         <div class="en-track"><div class="en-fill" style="width:${enPct}%"></div></div>
         <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${enPct}%</span></div>
+        ${u.fatigue >= 40 ? `<div style="font-size:10px;color:#fbbf24;font-weight:800;text-align:center">${u.fatigueLabel} (${u.fatigue}%)</div>` : ''}
       `);
       allyRow.appendChild(wrap);
     });
+
+    const pList = $('nm-passive-list');
+    if (pList && b.passiveCards) {
+      b.passiveCards.forEach((pc, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `nm-passive-btn${pc.used ? ' used' : ''}`;
+        btn.disabled = pc.used || !isPlayerTurn;
+        const sk = pc.card.skill || {};
+        btn.innerHTML = `
+          <img class="nm-passive-thumb" src="${getCardImg(pc.id)}" alt="${pc.card.name}" />
+          <div>
+            <div class="nm-passive-name">${pc.card.name}</div>
+            <div class="nm-passive-desc">${sk.desc || ''}</div>
+            <span class="nm-passive-tag">${pc.used ? 'ใช้แล้ว (0/1)' : 'กดใช้งานได้ 1 ครั้ง (1/1)'}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => activateOneTimePassive(idx));
+        pList.appendChild(btn);
+      });
+    }
 
     $('bt-bgm')?.addEventListener('click', () => {
       stageBgmEnabled = !stageBgmEnabled;
@@ -1731,6 +1825,91 @@
       const nextId = e.currentTarget.dataset.nextId;
       if (nextId) startNightmareBattle(nextId);
     });
+  }
+
+  function activateOneTimePassive(idx) {
+    const b = activeBattle;
+    if (!b || b.ended || b.busy || !b.passiveCards || !b.passiveCards[idx]) return;
+    const pc = b.passiveCards[idx];
+    if (pc.used) return;
+    const friends = b.allies.filter(u => u.hp > 0);
+    const foes = b.enemies.filter(u => u.hp > 0);
+    if (friends.length === 0) return;
+
+    pc.used = true;
+    const sk = pc.card.skill || {};
+    let logMsg = '';
+
+    if (sk.kind === 'buff_team') {
+      playSfx('heal');
+      const pctBuff = sk.atkBuff || 0.25;
+      friends.forEach(f => {
+        f.atk = Math.round(f.atk * (1 + pctBuff));
+        spawnFloatText(f.uid, `+${Math.round(pctBuff * 100)}% ATK`, 'crit');
+        if (sk.heal) {
+          const h = Math.round(f.maxHp * sk.heal);
+          f.hp = Math.min(f.maxHp, f.hp + h);
+          spawnFloatText(f.uid, `+${fmt(h)}`, 'heal');
+        }
+      });
+      logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: เพิ่มพลังโจมตีทั้งทีม +${Math.round(pctBuff * 100)}%${sk.heal ? ` และฟื้นฟู ${Math.round(sk.heal * 100)}% HP` : ''}!`;
+    } else if (sk.kind === 'evade_team') {
+      playSfx('heal');
+      friends.forEach(f => {
+        f.evading = true;
+        spawnFloatText(f.uid, 'EVADE!', 'heal');
+        if (sk.heal) {
+          const h = Math.round(f.maxHp * sk.heal);
+          f.hp = Math.min(f.maxHp, f.hp + h);
+        }
+      });
+      logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: มอบสถานะหลบหนี EVADE ให้ทั้งทีมและฟื้นฟู ${Math.round((sk.heal || 0) * 100)}% HP!`;
+    } else if (sk.kind === 'predict') {
+      playSfx('bell');
+      friends.forEach(f => {
+        f.foresight = true;
+        spawnFloatText(f.uid, 'FORESIGHT', 'heal');
+      });
+      const intentTxt = foes.map(e => `${e.name}: ${e.energy >= 100 ? `เตรียมใช้สกิล ${e.skill ? e.skill.name : ''}` : 'เตรียมโจมตีปกติ'}`).join(' | ');
+      logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: เปิดเนตรทำนาย! ทั้งทีมหลบและสวนกลับ 100% ครั้งถัดไป (${intentTxt})`;
+    } else if (sk.kind === 'shadow_bond') {
+      playSfx('skill');
+      const sunnies = friends.filter(f => f.id.startsWith('sunny_'));
+      const nephises = friends.filter(f => f.id.startsWith('nephis_'));
+      if (sunnies.length > 0) {
+        const dropPct = sk.nephisHpDrop || 0.80;
+        const buffPct = sk.sunnyAtkBuff || 0.80;
+        nephises.forEach(n => {
+          const lost = Math.max(1, Math.round(n.hp * dropPct));
+          n.hp = Math.max(1, n.hp - lost);
+          spawnFloatText(n.uid, `-${Math.round(dropPct * 100)}% HP`, '');
+        });
+        sunnies.forEach(s => {
+          s.atk = Math.round(s.atk * (1 + buffPct));
+          spawnFloatText(s.uid, `+${Math.round(buffPct * 100)}% ATK!`, 'crit');
+        });
+        logMsg = nephises.length > 0
+          ? `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: ลด HP Nephis 80% และเพิ่มพลังโจมตีให้ Sunny +80%!`
+          : `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: เพิ่มพลังโจมตีให้ Sunny +80%!`;
+      } else {
+        friends.forEach(f => {
+          f.atk = Math.round(f.atk * 1.25);
+          spawnFloatText(f.uid, '+25% ATK', 'crit');
+        });
+        logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: เพิ่มพลังโจมตีทั้งทีม +25%!`;
+      }
+    } else {
+      playSfx('heal');
+      friends.forEach(f => {
+        const h = Math.round(f.maxHp * 0.25);
+        f.hp = Math.min(f.maxHp, f.hp + h);
+        spawnFloatText(f.uid, `+${fmt(h)}`, 'heal');
+      });
+      logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: ฟื้นฟูพลังชีวิตทั้งทีม 25% HP!`;
+    }
+
+    b.log = logMsg;
+    renderNightmareBattle();
   }
 
   function advanceIfEnemyOrAuto() {
@@ -2145,12 +2324,18 @@
         </div>
         <div class="stat-bars">
           <div class="stat-row"><span>เกรดการ์ด</span><strong>${r.grade}</strong></div>
+          <div class="stat-row"><span>ประเภทการ์ด</span><strong>${E.isPassiveCard(cardId) ? 'การ์ดพาสซีพ (ไม่มีค่าพลัง • ใช้ได้ 1 ครั้ง)' : 'ตัวละครสายต่อสู้'}</strong></div>
+          ${!E.isPassiveCard(cardId) && own ? (() => {
+            const fi = E.getFatigueInfo(cardId);
+            return `<div class="stat-row"><span>ความเหนื่อยล้า</span><strong style="color:${fi.color}">${fi.fatigue}% • ${fi.label}</strong></div>`;
+          })() : ''}
           <div class="stat-row"><span>Passive</span><strong>${card.passive ? card.passive.name : '-'}</strong></div>
           <div class="stat-row"><span>มูลค่าขายคืน (ต่อใบ)</span><strong style="color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</strong></div>
           <div class="stat-row"><span>สถานะ</span><strong>${own ? (own.shiny ? 'Shiny Foil' : 'ครอบครองแล้ว') : 'ยังไม่มีในคลัง'}</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
+          ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
             <button class="btn btn-sm btn-primary" id="ins-sell">
               ${spare > 0 ? `ขายใบซ้ำ ${spare} ใบ (+${fmt(r.sellCoins * spare)})` : `ขายใบนี้ (+${fmt(r.sellCoins)})`}
@@ -2227,6 +2412,14 @@
     $('ins-flip')?.addEventListener('click', toggleCardFlip);
 
     $('inspect-x').addEventListener('click', () => overlay.classList.add('hidden'));
+    $('ins-rest')?.addEventListener('click', () => {
+      const res = E.restCard(cardId);
+      playSfx(res.ok ? 'heal' : 'locked');
+      toast(res.ok ? `พักฟื้น ${card.name} กลับมาพร้อมรบเต็มร้อย (-${res.cost} เหรียญ)` : res.message);
+      updateHUD();
+      openInspectModal(cardId, true);
+      render();
+    });
     if (own) {
       $('ins-sell').addEventListener('click', () => {
         const res = E.sellCard(cardId, 'coins', spare < 1);
