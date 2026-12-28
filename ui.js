@@ -2485,6 +2485,8 @@
     const activeBorder = (cardPack && cardPack.gradient) || 'linear-gradient(145deg, #27272a, #18181b, #09090b)';
     const backArtImg = card.id === 'madoka_goddess'
       ? 'assets/madoka_pack_back.png?v=2'
+      : card.id === 'homura_devil'
+      ? 'assets/homura_devil_back.jpg'
       : card.madoka
         ? 'assets/madoka_pack.png?v=2'
         : 'assets/shadow_back.png';
