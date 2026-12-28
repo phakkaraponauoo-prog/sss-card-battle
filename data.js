@@ -170,7 +170,7 @@ window.GameData = (() => {
     // ===== MADOKA MAGICA ROSTER (Grade SS -> B) =====
     {
       id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
-      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess.png', shinyImg: 'assets/madoka_goddess_shiny.png', shinyVideo: 'assets/madoka_goddess_shiny.mp4',
+      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess.png', shinyImg: 'assets/madoka_goddess_shiny.png?v=2', shinyVideo: 'assets/madoka_goddess_shiny.mp4',
       skill: { name: 'Arrow of Infinite Hope', kind: 'aoe', mult: 1.50, heal: 0.25, desc: 'ศรแห่งความหวังนิรันดร์โจมตีศัตรูทั้งทีม 150% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Law of Cycles', teamAtkAura: 0.20, guard: 0.22, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +20% ATK และลดดาเมจที่ได้รับ 22%' },
       palette: ['#fdf2f8', '#f472b6', '#be185d'], emblem: ''
