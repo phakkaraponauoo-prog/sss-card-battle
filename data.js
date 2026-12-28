@@ -177,7 +177,7 @@ window.GameData = (() => {
     },
     {
       id: 'homura_devil', madoka: true, name: 'Akemi Homura, Devil of Rebellion', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 148, spd: 36, live: true, shinyImg: 'assets/homura_devil_shiny.png', shinyVideo: 'assets/homura_devil_shiny.mp4',
+      hp: 540, atk: 148, spd: 36, live: true,
       skill: { name: 'Labyrinth of Dark Love', kind: 'aoe', mult: 1.52, desc: 'เขาวงกตแห่งความมืดโจมตีศัตรูทั้งทีม 152% ATK + ดูดเลือด 20%' },
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
       palette: ['#09090b', '#581c87', '#e879f9'], emblem: ''
@@ -257,7 +257,7 @@ window.GameData = (() => {
       odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
     },
     {
-      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png?v=2', backCover: 'assets/madoka_pack_back.png?v=2',
+      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png?v=2',
       desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
