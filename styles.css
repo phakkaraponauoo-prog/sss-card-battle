@@ -851,18 +851,91 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,0.26);
 }
 .card-back-inner {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 11px;
-  background: radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.16), #09090d 62%);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: #09090d;
+}
+.card-back-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+.card-back-tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 9, 13, 0.76);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f4f4f5;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.card-back-inner.show-passive .card-back-tap-hint {
+  opacity: 0;
+}
+.card-back-passive-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(9, 9, 14, 0.88);
+  backdrop-filter: blur(8px);
   color: #f4f4f5;
   padding: 14px 13px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid rgba(255,255,255,0.1);
-  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+}
+.card-back-inner.show-passive .card-back-passive-layer {
+  opacity: 1;
+  pointer-events: auto;
+}
+.card-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 5, 10, 0.86);
+  backdrop-filter: blur(12px);
+  animation: fadeZoomIn 0.22s ease;
+}
+.card-zoom-box {
+  position: relative;
+  width: min(88vw, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.card-zoom-box .tcg-card {
+  width: 100%;
+  cursor: zoom-out;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+@keyframes fadeZoomIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
 }
 .cb-head {
   display: flex;
