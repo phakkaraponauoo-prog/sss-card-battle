@@ -816,7 +816,36 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   padding: 26px; display: grid; grid-template-columns: 265px 1fr; gap: 26px; align-items: center;
   box-shadow: var(--shadow-lg);
 }
-.tilt-stage { perspective: 1100px; }
+.tilt-stage {
+  position: relative;
+  perspective: 1100px;
+  padding: 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.tilt-stage:active { cursor: grabbing; }
+.card-zoom-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 12;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 9, 13, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f4f4f5;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.card-zoom-btn:hover {
+  transform: scale(1.08);
+  background: rgba(24, 24, 32, 0.92);
+}
 .tilt-card-wrap { width: 255px; transform-style: preserve-3d; transition: transform .12s ease-out; }
 .flip-card-inner {
   position: relative;
