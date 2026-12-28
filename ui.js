@@ -9,6 +9,7 @@
   let activeChapterId = 1;
   let packQty = 1;
   let filterRarity = 'All';
+  let filterPack = 'shadow';
   let activeBattle = null;
   let stageBgmEnabled = true;
 
@@ -2300,7 +2301,10 @@
   function renderCollection() {
     const st = E.getState();
     const stage = $('stage');
-    const ownedCards = CARDS.filter(c => !!st.owned[c.id]);
+    const activeColPack = PACKS.find(p => p.only === filterPack) || PACKS[0];
+    filterPack = activeColPack.only || 'shadow';
+    const packAllCards = CARDS.filter(c => !activeColPack.only || !!c[activeColPack.only]);
+    const ownedCards = packAllCards.filter(c => !!st.owned[c.id]);
     const usedRarities = new Set(ownedCards.map(c => c.rarity));
     const rarities = ['All', ...Object.keys(RARITIES).reverse().filter(r => usedRarities.has(r))];
     if (filterRarity !== 'All' && !usedRarities.has(filterRarity)) filterRarity = 'All';
@@ -2308,14 +2312,34 @@
     stage.innerHTML = `
       <div class="section-head">
         <div>
-          <div class="section-title">คลังการ์ดสะสมของคุณ</div>
-          <div class="section-desc">แสดงเฉพาะการ์ดที่คุณครอบครอง • คลิกเพื่อหมุนดู 3D เอียงฟอยล์ หรือขายใบซ้ำ</div>
+          <div class="section-title">คลังการ์ดสะสม • ${activeColPack.name}</div>
+          <div class="section-desc">แยกคลังตามซอง • แสดงเฉพาะการ์ดที่คุณครอบครอง</div>
         </div>
-        <span class="wallet-pill">มีแล้ว ${ownedCards.length} / ${CARDS.length} แบบ</span>
+        <span class="wallet-pill">มีแล้ว ${ownedCards.length} / ${packAllCards.length} แบบ</span>
       </div>
+      <div class="chapter-tabs" id="col-pack-tabs" style="margin-bottom:12px"></div>
       <div class="filters" id="rarity-filters"></div>
       <div class="cards-grid" id="collection-grid"></div>
     `;
+
+    const pTabs = $('col-pack-tabs');
+    PACKS.forEach((p, idx) => {
+      const pKey = p.only || 'shadow';
+      const pAll = CARDS.filter(c => !p.only || !!c[p.only]);
+      const pOwned = pAll.filter(c => !!st.owned[c.id]);
+      const btn = document.createElement('button');
+      btn.className = `chapter-tab${pKey === filterPack ? ' active' : ''}`;
+      btn.innerHTML = `
+        <div class="chapter-tab-code">PACK ${idx + 1} • ${pOwned.length}/${pAll.length} ใบ</div>
+        <div class="chapter-tab-name">${p.name}</div>
+      `;
+      btn.addEventListener('click', () => {
+        filterPack = pKey;
+        filterRarity = 'All';
+        renderCollection();
+      });
+      pTabs.appendChild(btn);
+    });
 
     const rf = $('rarity-filters');
     for (const r of rarities) {
@@ -2334,18 +2358,23 @@
     if (list.length === 0) {
       grid.innerHTML = `
         <div style="grid-column:1/-1;padding:36px 20px;text-align:center;border-radius:20px;background:var(--surface);border:1px dashed var(--border-strong);color:var(--muted)">
-          <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">ยังไม่มีการ์ดในคลังของคุณ</div>
-          <div style="font-size:13px;margin-bottom:14px">ไปเปิดซองสุ่มการ์ดเพื่อเริ่มสะสมกันเลย</div>
-          <button class="btn btn-primary btn-sm" id="col-go-packs">ไปเปิดซองการ์ด</button>
+          <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">ยังไม่มีการ์ดจาก ${activeColPack.name}</div>
+          <div style="font-size:13px;margin-bottom:14px">ไปเปิดซองนี้เพื่อเริ่มสะสมกันเลย</div>
+          <button class="btn btn-primary btn-sm" id="col-go-packs">ไปเปิดซอง ${activeColPack.name}</button>
         </div>
       `;
-      $('col-go-packs')?.addEventListener('click', () => switchTab('packs'));
+      $('col-go-packs')?.addEventListener('click', () => {
+        const pIdx = PACKS.findIndex(p => p.only === filterPack);
+        if (pIdx >= 0) activePackIdx = pIdx;
+        switchTab('packs');
+      });
       return;
     }
 
     for (const c of list) {
       grid.appendChild(createCardEl(c.id, {
         unowned: false,
+        packBorder: activeColPack.gradient,
         onClick: () => openInspectModal(c.id),
       }));
     }
