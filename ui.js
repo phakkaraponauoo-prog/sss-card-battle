@@ -1573,6 +1573,7 @@
     };
     rebuildTurnOrder();
     renderNightmareBattle();
+    scrollTopOnMobile();
     advanceIfEnemyOrAuto();
   }
 
@@ -2917,7 +2918,13 @@
   }
 
   // ---------- NAVIGATION & THEME ----------
+  // Pages share one scroll position, so on phones a new page would open half-way down
+  function scrollTopOnMobile() {
+    if (window.innerWidth <= 960) window.scrollTo(0, 0);
+  }
+
   function switchTab(tab) {
+    scrollTopOnMobile();
     if (tab !== 'stage') activeBattle = null;
     currentTab = tab;
     document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -3048,6 +3055,7 @@
   $('btn-daily').addEventListener('click', doClaimBonus);
   $('sb-welcome-btn').addEventListener('click', doClaimBonus);
   $('btn-toggle-sb').addEventListener('click', () => $('app-shell').classList.toggle('sb-collapsed'));
+  $('sb-backdrop')?.addEventListener('click', () => $('app-shell').classList.add('sb-collapsed'));
   $('btn-auction')?.addEventListener('click', () => switchTab('auction'));
   if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
 
