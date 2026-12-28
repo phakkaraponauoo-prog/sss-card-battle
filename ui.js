@@ -335,6 +335,26 @@
   }
 
   // Pure Collectible PSA-Style Graded Slab Card (NO HP/ATK/SPD/Power!)
+  function buildFatigueRing(fatInfo, size = 18, inline = false) {
+    if (!fatInfo) return '';
+    const rem = Math.max(0, Math.min(100, 100 - fatInfo.fatigue));
+    const r = 9;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - rem / 100);
+    const cls = `fatigue-ring${inline ? ' inline' : ''}${fatInfo.exhausted ? ' is-exhausted' : ''}`;
+    return `
+      <span class="${cls}" style="width:${size}px;height:${size}px" title="${fatInfo.fatigue}%">
+        <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">
+          <circle class="fr-bg" cx="12" cy="12" r="11" />
+          <circle class="fr-track" cx="12" cy="12" r="${r}" />
+          ${rem > 0
+            ? `<circle class="fr-arc" cx="12" cy="12" r="${r}" stroke="${fatInfo.color}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />`
+            : `<circle class="fr-empty-dot" cx="12" cy="12" r="3.2" fill="${fatInfo.color}" />`}
+        </svg>
+      </span>
+    `;
+  }
+
   function createCardEl(cardId, opts = {}) {
     const card = BY_ID[cardId];
     const r = RARITIES[card.rarity];
@@ -360,10 +380,10 @@
           <img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />
           <div class="tcg-vignette"></div>
           <span class="tcg-corner-grade tier-${r.grade}">${r.grade}</span>
+          ${fatInfo ? buildFatigueRing(fatInfo, 18, false) : ''}
           <div class="tcg-badges">
             ${own && own.shiny ? '<span class="tcg-badge shiny">SHINY</span>' : ''}
             ${isPassive && !opts.badge ? '<span class="tcg-badge passive">PASSIVE 1x</span>' : ''}
-            ${fatInfo && fatInfo.exhausted ? '<span class="tcg-badge exhausted">หมดแรง 100%</span>' : (fatInfo && fatInfo.fatigue >= 40 ? `<span class="tcg-badge tired">ล้า ${fatInfo.fatigue}%</span>` : '')}
             ${opts.badge ? `<span class="tcg-badge">${opts.badge}</span>` : ''}
             ${own && own.locked ? '<span class="tcg-badge">LOCKED</span>' : ''}
           </div>
@@ -374,7 +394,6 @@
               <span>${fmt(r.sellCoins)} เหรียญ</span>
             </div>
           </div>
-          ${fatInfo && fatInfo.fatigue > 0 ? `<div class="fatigue-mini-bar" title="ความเหนื่อยล้า ${fatInfo.fatigue}% (${fatInfo.label})"><div class="fatigue-mini-fill" style="width:${fatInfo.fatigue}%;background:${fatInfo.color}"></div></div>` : ''}
         </div>
       </div>
     `;
@@ -1282,10 +1301,7 @@
       const cid = st.deck[i];
       if (cid && BY_ID[cid]) {
         const isP = E.isPassiveCard(cid);
-        const fInfo = !isP ? E.getFatigueInfo(cid) : null;
-        const slotBadge = isP
-          ? 'PASSIVE 1x'
-          : (fInfo.exhausted ? 'หมดแรง 100%' : (fInfo.fatigue > 0 ? `PWR ${fmt(E.calcStats(cid).power)} • ล้า ${fInfo.fatigue}%` : `PWR ${fmt(E.calcStats(cid).power)}`));
+        const slotBadge = isP ? 'PASSIVE 1x' : `PWR ${fmt(E.calcStats(cid).power)}`;
         const el = createCardEl(cid, {
           badge: slotBadge,
           onClick: () => {
@@ -1778,7 +1794,6 @@
         <div class="hp-track"><div class="hp-fill" style="width:${pct}%"></div></div>
         <div class="en-track"><div class="en-fill" style="width:${enPct}%"></div></div>
         <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${enPct}%</span></div>
-        ${u.fatigue >= 40 ? `<div style="font-size:10px;color:#fbbf24;font-weight:800;text-align:center">${u.fatigueLabel} (${u.fatigue}%)</div>` : ''}
       `);
       allyRow.appendChild(wrap);
     });
@@ -2327,7 +2342,7 @@
           <div class="stat-row"><span>ประเภทการ์ด</span><strong>${E.isPassiveCard(cardId) ? 'การ์ดพาสซีพ (ไม่มีค่าพลัง • ใช้ได้ 1 ครั้ง)' : 'ตัวละครสายต่อสู้'}</strong></div>
           ${!E.isPassiveCard(cardId) && own ? (() => {
             const fi = E.getFatigueInfo(cardId);
-            return `<div class="stat-row"><span>ความเหนื่อยล้า</span><strong style="color:${fi.color}">${fi.fatigue}% • ${fi.label}</strong></div>`;
+            return `<div class="stat-row"><span>ความเหนื่อยล้า</span><span style="display:inline-flex;align-items:center">${buildFatigueRing(fi, 22, true)}</span></div>`;
           })() : ''}
           <div class="stat-row"><span>Passive</span><strong>${card.passive ? card.passive.name : '-'}</strong></div>
           <div class="stat-row"><span>มูลค่าขายคืน (ต่อใบ)</span><strong style="color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</strong></div>
