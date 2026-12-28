@@ -824,24 +824,28 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   aspect-ratio: 2 / 3;
   transform-style: preserve-3d;
   transition: transform .58s cubic-bezier(.22, 1, .36, 1);
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-.flip-card-inner.is-flipped {
-  transform: rotateY(180deg);
-}
+.flip-card-inner:active { cursor: grabbing; }
+.flip-card-inner.dragging { transition: none; }
+.flip-card-inner.spin-360 { transition: transform 1.15s cubic-bezier(.22, 1, .36, 1); }
 .flip-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: 16px;
+  transform: translateZ(1px);
 }
 .flip-face.front .tcg-card {
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 .flip-face.back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
   padding: 6px;
   background: var(--pack-border, linear-gradient(145deg, #27272a, #18181b, #09090b));
   box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,0.26);
