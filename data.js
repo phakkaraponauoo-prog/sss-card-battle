@@ -257,7 +257,7 @@ window.GameData = (() => {
       odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
     },
     {
-      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png', backCover: 'assets/madoka_pack_back.png',
+      id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png?v=2', backCover: 'assets/madoka_pack_back.png?v=2',
       desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
