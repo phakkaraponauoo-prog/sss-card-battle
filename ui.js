@@ -2458,7 +2458,12 @@
       <div class="flip-face back" style="--pack-border:${activeBorder}">
         <div class="card-back-inner" id="card-back-inner">
           <img class="card-back-art" src="${backArtImg}" alt="${cardPack.name} Back" />
-          <div class="card-back-tap-hint">กดหลังการ์ดเพื่อดู Passive</div>
+          <div class="card-back-tap-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+          </div>
           <div class="card-back-passive-layer">
             <div>
               <div class="cb-head">
