@@ -2442,7 +2442,11 @@
     const wrap = $('inspect-tilt');
     const cardPack = PACKS.find(pk => pk.only && card[pk.only]) || PACKS[0];
     const activeBorder = (cardPack && cardPack.gradient) || 'linear-gradient(145deg, #27272a, #18181b, #09090b)';
-    const backArtImg = card.madoka ? 'assets/madoka_pack.png?v=2' : 'assets/shadow_back.png';
+    const backArtImg = card.id === 'madoka_goddess'
+      ? 'assets/madoka_pack_back.png?v=2'
+      : card.madoka
+        ? 'assets/madoka_pack.png?v=2'
+        : 'assets/shadow_back.png';
     const p = card.passive || { name: 'None', desc: 'ไม่มีความสามารถติดตัว' };
     const sk = card.skill || null;
     const pTags = [];
@@ -2584,11 +2588,9 @@
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      velX = e.clientX - lastX;
-      lastX = e.clientX;
-      rotY = baseY + dx * 1.18;
-      rotX = Math.max(-28, Math.min(28, baseX - dy * 0.32));
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      rotY = baseY + dx * 0.72;
+      rotX = Math.max(-26, Math.min(26, baseX - dy * 0.30));
       applyCard3D();
     });
 
@@ -2603,9 +2605,6 @@
         }
         return;
       }
-      // Smooth flick momentum so 360 spinning feels effortless
-      const glide = Math.max(-95, Math.min(95, velX * 5.2));
-      rotY += glide;
       rotX = 0;
       applyCard3D();
     }
