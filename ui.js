@@ -3,6 +3,7 @@
   const { RARITIES, CARDS, BY_ID, DUO_SYNERGIES, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES } = window.GameData;
   const E = window.GameEngine;
   const VFX = window.GameVFX;
+  const $ = (id) => document.getElementById(id);
 
   let currentTab = 'packs';
   let activePackIdx = 0;
@@ -71,7 +72,6 @@
   window.onYouTubeIframeAPIReady = () => initStageBgmPlayer();
   if (window.YT && window.YT.Player) initStageBgmPlayer();
 
-  const $ = (id) => document.getElementById(id);
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
   // Lightweight Web Audio synth SFX for pack tear & rarity reveal
