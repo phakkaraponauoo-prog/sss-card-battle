@@ -46,9 +46,9 @@ function limiter(count, windowMs) {
 
 export class RoomNet {
   // on: { session, status, join, leave, profile, move, chat, emote, greet, show }
-  constructor(on, { maxPlayers = MAX_PLAYERS, roomPrefix = 'white-room-v2', direct = true, relay = true } = {}) {
+  constructor(on, { maxPlayers = MAX_PLAYERS, roomPrefix = 'white-room-v2', direct = true, relay = true, room = 1 } = {}) {
     Object.assign(this, { on, maxPlayers, roomPrefix, useDirect: direct, useRelay: relay });
-    this.roomNo = 1;
+    this.roomNo = Math.min(MAX_ROOMS, Math.max(1, room));
     this.players = new Map(); // player id -> { name, peerId, linkSeen, relaySeen, gates }
     this.links = new Map();   // WebRTC peer id -> player id
     this.pose = null;

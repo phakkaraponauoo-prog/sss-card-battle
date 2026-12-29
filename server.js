@@ -11,6 +11,16 @@
   const OFFLINE = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง';
   const db = window.supabase?.createClient(URL, KEY, { auth: { detectSessionInUrl: false } });
 
+  // Tell friends at once when the page closes. This is best effort: silence for 90 seconds has the same result.
+  let token = null;
+  db?.auth.onAuthStateChange((_event, session) => { token = session?.access_token || null; });
+  addEventListener('pagehide', () => {
+    if (token) fetch(`${URL}/rest/v1/rpc/go_offline`, {
+      method: 'POST', keepalive: true, body: '{}',
+      headers: { apikey: KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    }).catch(() => {});
+  });
+
   // ---------- Requests, one at a time so answers are applied in order ----------
   let queue = Promise.resolve();
   let syncedAt = 0;
@@ -108,6 +118,7 @@
     return [];
   }
 
+  window.GameServer = { call };
   Object.assign(E, {
     openPack, toggleDeck, autoFillDeck, startStage, finishStage, resolveExpiredAuctions, refresh,
     sellCard: (cardId, _mode, includeLast) => call('sell_card', { p_card: cardId, p_include_last: !!includeLast }),
@@ -219,11 +230,13 @@
       gate = null;
       document.getElementById('sb-user-name').textContent = E.getState().username;
       E.onChange?.(res);
+      document.dispatchEvent(new Event('sss:login'));
     } else if (res.needsPlayer) showGate('name');
     else if (mode !== 'login') showGate('retry', res.message);
   }
 
   document.getElementById('sb-logout').addEventListener('click', async () => {
+    await call('go_offline');
     await db.auth.signOut({ scope: 'local' });
     location.reload(); // clears every trace of the account from the page
   });

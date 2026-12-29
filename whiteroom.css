@@ -126,6 +126,8 @@
   .wr input { font-size: 16px; } /* below 16px iOS zooms the page on focus */
   .wr-emotes .wr-btn { flex: 1; padding: 6px 4px; font-size: 13px; }
   .wr-hint { bottom: 120px; }
+  .wr-top { gap: 6px; }
+  .wr-top .wr-btn { padding: 6px 9px; font-size: 13px; }
   .wr-status { position: absolute; left: 14px; right: 14px; top: calc(60px + env(safe-area-inset-top)); font-size: 13px; }
   .wr-greet { bottom: calc(210px + env(safe-area-inset-bottom)); }
   .wr-log { bottom: calc(248px + env(safe-area-inset-bottom)); }

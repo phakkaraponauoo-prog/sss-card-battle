@@ -1,7 +1,7 @@
 // WHITE ROOM — first-person controls, chat, player list and emotes.
 // Loaded on demand by whiteroom-launcher.js.
 import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=2';
-import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=3';
+import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=4';
 import { Showcase } from './whiteroom-showcase.js?v=1';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=1';
 
@@ -20,7 +20,7 @@ const el = (tag, cls, text) => {
   return node;
 };
 
-export function openWhiteRoom({ name, onClose } = {}) {
+export function openWhiteRoom({ name, room, onClose } = {}) {
   const root = el('div', 'wr');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-label', 'WHITE ROOM');
@@ -31,6 +31,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     <div class="wr-top">
       <button class="wr-btn" data-act="exit">กลับสู่เกมการ์ด</button>
       <span class="wr-status" role="status"></span>
+      <button class="wr-btn" data-act="friends">เพื่อน <b data-friend-badge class="fr-badge" hidden></b></button>
       <button class="wr-btn" data-act="cards" hidden>โชว์การ์ด</button>
       <button class="wr-btn" data-act="list" aria-expanded="false" hidden></button>
     </div>
@@ -205,7 +206,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     const angle = Math.random() * Math.PI * 2;
     me.x = Math.sin(angle) * 5; me.z = Math.cos(angle) * 5;
     me.yaw = me.camYaw = angle; // face the centre
-    net = new RoomNet(events);
+    net = new RoomNet(events, { room });
     net.setPose(me.x, me.y, me.z, me.yaw, me.pitch);
     net.connect(myName);
     renderList();
@@ -232,6 +233,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     if (btn.dataset.emote) doEmote(btn.dataset.emote);
     if (btn.dataset.act === 'exit') close();
     if (btn.dataset.act === 'greet' && focusId) greetPlayer(focusId);
+    if (btn.dataset.act === 'friends') { keys.clear(); window.GameFriends.open(); }
     if (btn.dataset.act === 'cards') cardsUI.toggle();
     if (btn.dataset.act === 'list') {
       const list = $('.wr-list');
