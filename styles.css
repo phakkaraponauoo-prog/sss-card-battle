@@ -2169,7 +2169,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 .sb-user .btn { flex-shrink: 0; }
 
 /* ---------- Friends: panel, notices and badges (above White Room) ---------- */
-.sb-cat-card.sb-friends, .sb-cat-card.sb-whiteroom { height: 62px; flex-shrink: 0; }
+.sb-cat-card.sb-whiteroom { height: 62px; flex-shrink: 0; }
 .fr-badge {
   display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff;
   font-size: 11px; line-height: 18px; text-align: center; vertical-align: 1px;

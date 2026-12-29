@@ -250,6 +250,6 @@
     go(query ? { name: 'search', query } : { name: 'list' });
   };
 
-  for (const id of ['sb-friends-btn', 'btn-friends']) document.getElementById(id).addEventListener('click', open);
+  document.getElementById('btn-friends').addEventListener('click', open);
   window.GameFriends = { open, close, badge: () => requests };
 })();

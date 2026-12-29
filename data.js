@@ -212,14 +212,14 @@ window.GameData = (() => {
     },
     {
       id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Legendary', element: 'Tide',
-      hp: 405, atk: 108, spd: 32, live: true,
+      hp: 405, atk: 108, spd: 32, live: true, shinyImg: 'assets/sayaka_octavia_shiny.jpg', backImg: 'assets/sayaka_octavia_back.jpg',
       skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.32, heal: 0.16, desc: 'ระบำดาบสีครามโจมตีหมู่ 132% ATK + ฟื้นฟูทีม 16% HP' },
       passive: { name: 'Healing Soul Gem', guard: 0.22, drain: 0.16, desc: 'ลดดาเมจที่ได้รับ 22% และดูดเลือด 16%' },
       palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
     },
     {
       id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Legendary', element: 'Flame',
-      hp: 410, atk: 114, spd: 33, live: true,
+      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso.jpg', backImg: 'assets/kyoko_rosso_back.jpg',
       skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.36, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 136% ATK' },
       passive: { name: 'Crimson Spear', fierceBonus: 0.20, crit: 0.22, desc: 'โจมตีตรงแรงขึ้น +20% และคริ +22%' },
       palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
