@@ -1,7 +1,9 @@
 // WHITE ROOM — first-person controls, chat, player list and emotes.
-// Loaded on demand by whiteroom-launcher.js. Never reads or writes the card game's save.
+// Loaded on demand by whiteroom-launcher.js.
 import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=2';
-import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=2';
+import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=3';
+import { Showcase } from './whiteroom-showcase.js?v=1';
+import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=1';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
@@ -29,6 +31,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     <div class="wr-top">
       <button class="wr-btn" data-act="exit">กลับสู่เกมการ์ด</button>
       <span class="wr-status" role="status"></span>
+      <button class="wr-btn" data-act="cards" hidden>โชว์การ์ด</button>
       <button class="wr-btn" data-act="list" aria-expanded="false" hidden></button>
     </div>
     <div class="wr-list" hidden></div>
@@ -65,6 +68,20 @@ export function openWhiteRoom({ name, onClose } = {}) {
   const me = { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, camYaw: 0, camPitch: 0, bob: 0 };
   const stick = { x: 0, y: 0 };
   let net = null, netState = '', myName = '', entered = false, closed = false, focusId = null, jumpQueued = false, raf = 0, last = performance.now();
+
+  const showcase = new Showcase({
+    scene, server: window.GameEngine,
+    poseOf(id) {
+      if (id === net?.id) return { x: me.x, y: me.y, z: me.z, yaw: me.camYaw };
+      const g = players.get(id)?.holo.group;
+      return g?.visible ? { x: g.position.x, y: g.position.y, z: g.position.z, yaw: g.rotation.y } : null;
+    },
+    onRevoked: () => cardsUI.revoked(),
+  });
+  const cardsUI = createShowcaseUI({
+    root, engine: window.GameEngine, showcase, log, getNet: () => net,
+    onOpen() { keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock(); },
+  });
 
   // ---------- Text on screen ----------
   function log(text, name) {
@@ -103,6 +120,12 @@ export function openWhiteRoom({ name, onClose } = {}) {
 
   // ---------- Network events ----------
   const events = {
+    session(id) {
+      if (showcase.selfId) showcase.remove(showcase.selfId);
+      showcase.selfId = id;
+      queueMicrotask(() => cardsUI.sessionChanged());
+    },
+    show(id, state) { showcase.announce(id, state); },
     status(state) { netState = state; showStatus(); },
     join(id) {
       const tag = el('div', 'wr-tag');
@@ -125,6 +148,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     leave(id) {
       const p = players.get(id);
       if (!p) return;
+      showcase.remove(id);
       p.holo.leaving = true; // fades out, then the scene removes it
       p.tag.remove();
       players.delete(id);
@@ -166,7 +190,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     const locked = document.pointerLockElement === canvas;
     $('.wr-cross').hidden = !entered || touch;
     $('.wr-hint').hidden = !entered || touch || locked;
-    $('.wr-hint').textContent = 'คลิกในห้องเพื่อหันกล้อง • WASD เดิน • Space กระโดด • Enter แชต • 1–5 ท่าทาง • E ทักทาย';
+    $('.wr-hint').textContent = 'คลิกในห้องเพื่อหันกล้อง • WASD เดิน • Space กระโดด • Enter แชต • 1–5 ท่าทาง • E ทักทาย • คลิกการ์ดที่ลอยอยู่เพื่อดูรายละเอียด';
   }
 
   on($('.wr-gate'), 'submit', e => {
@@ -175,7 +199,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     if (!myName) return;
     entered = true;
     $('.wr-gate').remove();
-    for (const sel of ['[data-act=list]', '.wr-bottom']) $(sel).hidden = false;
+    for (const sel of ['[data-act=list]', '[data-act=cards]', '.wr-bottom']) $(sel).hidden = false;
     $('.wr-stick').hidden = $('.wr-jump').hidden = !touch;
     // Spread arrivals out so players do not appear inside one another
     const angle = Math.random() * Math.PI * 2;
@@ -208,6 +232,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     if (btn.dataset.emote) doEmote(btn.dataset.emote);
     if (btn.dataset.act === 'exit') close();
     if (btn.dataset.act === 'greet' && focusId) greetPlayer(focusId);
+    if (btn.dataset.act === 'cards') cardsUI.toggle();
     if (btn.dataset.act === 'list') {
       const list = $('.wr-list');
       list.hidden = !list.hidden;
@@ -222,6 +247,8 @@ export function openWhiteRoom({ name, onClose } = {}) {
     if (!entered || e.isComposing) return;
     if (document.activeElement === chatInput) { if (e.code === 'Escape') chatInput.blur(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Escape' && cardsUI.closeAll()) return;
+    if (e.target.closest?.('input')) return; // sliders use the arrow keys themselves
     if (e.code === 'Enter') {
       if (e.target.closest?.('button')) return;
       e.preventDefault(); keys.clear(); document.exitPointerLock?.(); chatInput.focus(); return;
@@ -246,17 +273,26 @@ export function openWhiteRoom({ name, onClose } = {}) {
     // Some browsers report one huge jump right after locking the pointer
     if (document.pointerLockElement === canvas && Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) turn(e.movementX, e.movementY, 0.0022);
   });
-  let look = null;
+  // Pressing on a floating card opens its details instead of turning the camera
+  let look = null, tap = null;
+  const cardAt = e => document.pointerLockElement === canvas ? showcase.pick(0, 0)
+    : showcase.pick(e.clientX / scene.width * 2 - 1, 1 - e.clientY / scene.height * 2);
   on(canvas, 'pointerdown', e => {
     if (!entered) return;
     chatInput.blur();
-    if (e.pointerType === 'mouse') lockPointer();
+    const hit = cardAt(e);
+    tap = hit && { hit, x: e.clientX, y: e.clientY, at: performance.now() };
+    if (e.pointerType === 'mouse' && !hit) { cardsUI.closeAll(); lockPointer(); }
     if (!look) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch {} }
   });
   on(canvas, 'pointermove', e => {
     if (!look || e.pointerId !== look.id || document.pointerLockElement === canvas) return;
     turn(e.clientX - look.x, e.clientY - look.y, e.pointerType === 'mouse' ? 0.004 : 0.006);
     look.x = e.clientX; look.y = e.clientY;
+  });
+  on(canvas, 'pointerup', e => {
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && performance.now() - tap.at < 600) cardsUI.inspect(tap.hit);
+    tap = null;
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, type, e => { if (look?.id === e.pointerId) look = null; });
 
@@ -305,7 +341,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
   function updateTags(now) {
     let best = null, bestScore = 0.16; // nearest to the crosshair, in view widths
     for (const [id, p] of players) {
-      const at = p.holo.group.visible ? scene.project(p.holo, 1.98) : null;
+      const at = p.holo.group.visible ? scene.project(p.holo, Math.max(1.98, showcase.topOf(id))) : null;
       p.tag.hidden = !at;
       if (!at) continue;
       p.bubble.hidden = now > p.bubbleUntil;
@@ -336,6 +372,7 @@ export function openWhiteRoom({ name, onClose } = {}) {
     me.camPitch += (me.pitch - me.camPitch) * k;
     scene.camera.position.set(me.x, EYE + me.y, me.z);
     scene.camera.rotation.set(me.camPitch, me.camYaw, 0);
+    showcase.update(dt);
     scene.render(performance.now(), dt);
     updateTags(performance.now());
   }
@@ -346,7 +383,9 @@ export function openWhiteRoom({ name, onClose } = {}) {
     cancelAnimationFrame(raf);
     ac.abort();
     if (document.pointerLockElement === canvas) document.exitPointerLock();
+    cardsUI.leave();
     const done = net ? net.close() : Promise.resolve();
+    showcase.dispose();
     scene.dispose();
     root.remove();
     document.documentElement.style.overflow = prevOverflow;
@@ -357,5 +396,5 @@ export function openWhiteRoom({ name, onClose } = {}) {
   nameInput.value = name; // the account's name; it is changed on the account, not here
   nameInput.readOnly = true;
   raf = requestAnimationFrame(frame);
-  return { close, me, players, scene, get net() { return net; } };
+  return { close, me, players, scene, showcase, get net() { return net; } };
 }

@@ -45,13 +45,14 @@ function limiter(count, windowMs) {
 }
 
 export class RoomNet {
-  // on: { status, join, leave, profile, move, chat, emote, greet }
+  // on: { session, status, join, leave, profile, move, chat, emote, greet, show }
   constructor(on, { maxPlayers = MAX_PLAYERS, roomPrefix = 'white-room-v2', direct = true, relay = true } = {}) {
     Object.assign(this, { on, maxPlayers, roomPrefix, useDirect: direct, useRelay: relay });
     this.roomNo = 1;
     this.players = new Map(); // player id -> { name, peerId, linkSeen, relaySeen, gates }
     this.links = new Map();   // WebRTC peer id -> player id
     this.pose = null;
+    this.show = null;         // [version, turn, size] of this player's card showcase; version 0 = hidden
     this.session = 0;
     this.closed = false;
     this.chatGate = limiter(5, 5000);
@@ -78,6 +79,8 @@ export class RoomNet {
     this.helloAt = -1e9;
     this.directReady = this.relayReady = false;
     this.failed = !this.useDirect;
+    this.show = null;
+    this.on.session?.(this.id);
     this.on.status('connecting');
     if (this.useRelay) {
       this.relay = new Relay({
@@ -114,7 +117,7 @@ export class RoomNet {
     }
     this.room = room;
     const act = {};
-    for (const key of ['profile', 'move', 'chat', 'emote', 'greet']) {
+    for (const key of ['profile', 'move', 'chat', 'emote', 'greet', 'show']) {
       act[key] = room.makeAction(key);
       act[key].onMessage((data, { peerId }) => {
         if (!live()) return;
@@ -150,6 +153,7 @@ export class RoomNet {
     player.linkSeen = performance.now();
     this.setName(id, data.n);
     if (this.pose) this.act.move.send(this.pose, { target: peerId }).catch(() => {});
+    if (this.show) this.act.show.send(this.show, { target: peerId }).catch(() => {});
   }
 
   linkDown(peerId) {
@@ -165,7 +169,7 @@ export class RoomNet {
   // ---------- Relay ----------
   hello(ask) {
     this.helloAt = performance.now();
-    this.relay?.send({ k: 'hello', d: { n: this.name, ask: ask ? 1 : 0 } }).catch(() => {});
+    this.relay?.send({ k: 'hello', d: { n: this.name, ask: ask ? 1 : 0, w: this.show } }).catch(() => {});
     if (this.pose) this.relay?.send({ k: 'move', d: this.pose }).catch(() => {});
   }
 
@@ -177,6 +181,7 @@ export class RoomNet {
       if (!player) return;
       player.relaySeen = performance.now();
       this.setName(from, msg.d?.n);
+      if (msg.d?.w && !player.peerId) this.deliver(from, 'show', msg.d.w, true);
       if (msg.d?.ask && performance.now() - this.helloAt > 500) this.hello(false);
       return;
     }
@@ -197,6 +202,8 @@ export class RoomNet {
       if (text && player.chatGate()) this.on.chat(id, text);
     } else if (key === 'emote') {
       if (EMOTES.includes(d) && player.emoteGate()) this.on.emote(id, d);
+    } else if (key === 'show') {
+      if (Array.isArray(d) && d.length === 3 && d.every(Number.isFinite)) this.on.show?.(id, d);
     } else if (key === 'greet') {
       if (player.emoteGate()) this.on.greet(id);
     }
@@ -290,6 +297,10 @@ export class RoomNet {
     if (!this.emoteGate()) return false;
     this.send('emote', name);
     return true;
+  }
+  setShow(show) {
+    this.show = show;
+    this.send('show', show);
   }
   greet(id) {
     if (!this.emoteGate()) return false;

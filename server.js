@@ -118,6 +118,10 @@
     ensureMarketAuctions: force => call('refresh_market', { p_force: !!force }),
     buyMarketAuction: offerId => call('buy_market', { p_offer: offerId }),
     claimBonus: () => call('claim_bonus'),
+    // White Room showcase. roomId is the player's id in the room; cards are named by their own instance ids.
+    setShowcase: (roomId, mode, instanceIds) => call('set_showcase', { p_room_id: roomId, p_mode: mode, p_instances: instanceIds }),
+    hideShowcase: () => call('hide_showcase'),
+    getShowcases: roomIds => call('get_showcases', { p_room_ids: roomIds }),
   });
 
   // Another tab or device may have played in the meantime
