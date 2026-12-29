@@ -12,7 +12,7 @@
     busy = true;
     sub.textContent = 'กำลังโหลดห้อง…';
     try {
-      const [mod] = await Promise.all([import('./whiteroom.js?v=1'), leaving]);
+      const [mod] = await Promise.all([import('./whiteroom.js?v=2'), leaving]);
       window.WhiteRoom = mod.openWhiteRoom({
         onClose(done) {
           leaving = done;

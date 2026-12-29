@@ -1,7 +1,7 @@
 // WHITE ROOM — first-person controls, chat, player list and emotes.
 // Loaded on demand by whiteroom-launcher.js. Never reads or writes the card game's save.
-import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=1';
-import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=1';
+import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=2';
+import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=2';
 
 const NAME_KEY = 'sss_white_room_name_v1';
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
@@ -46,7 +46,7 @@ export function openWhiteRoom({ onClose } = {}) {
       <h2>WHITE ROOM</h2>
       <label>ชื่อที่ผู้เล่นอื่นจะเห็น<input name="name" maxlength="${NAME_MAX}" autocomplete="off" required /></label>
       <button class="wr-enter" type="submit">เข้าห้อง</button>
-      <p>ผู้เล่นเชื่อมต่อถึงกันโดยตรง (P2P) คนในห้องจึงอาจเห็นที่อยู่ IP ของกันได้ อย่าแชร์ข้อมูลส่วนตัวในแชต</p>
+      <p>ผู้เล่นเชื่อมต่อถึงกันโดยตรง คนในห้องจึงอาจเห็นที่อยู่ IP ของกันได้ ถ้าต่อตรงไม่ได้ ข้อความจะส่งผ่านเซิร์ฟเวอร์สาธารณะ อย่าแชร์ข้อมูลส่วนตัวในแชต</p>
     </form>`;
   document.body.append(root);
   const $ = sel => root.querySelector(sel);
@@ -65,7 +65,7 @@ export function openWhiteRoom({ onClose } = {}) {
   const keys = new Set();
   const me = { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, camYaw: 0, camPitch: 0, bob: 0 };
   const stick = { x: 0, y: 0 };
-  let net = null, myName = '', entered = false, closed = false, focusId = null, jumpQueued = false, raf = 0, last = performance.now();
+  let net = null, netState = '', myName = '', entered = false, closed = false, focusId = null, jumpQueued = false, raf = 0, last = performance.now();
 
   // ---------- Text on screen ----------
   function log(text, name) {
@@ -77,7 +77,13 @@ export function openWhiteRoom({ onClose } = {}) {
     setTimeout(() => line.remove(), 14000);
   }
 
+  function showStatus() {
+    const alone = netState === 'online' && players.size === 0;
+    $('.wr-status').textContent = alone ? 'ยังไม่มีผู้เล่นอื่นในห้องตอนนี้' : STATUS[netState] ?? '';
+  }
+
   function renderList() {
+    showStatus();
     const btn = $('[data-act=list]'), list = $('.wr-list');
     btn.textContent = `ออนไลน์ ${players.size + 1}`;
     if (list.hidden) return;
@@ -98,7 +104,7 @@ export function openWhiteRoom({ onClose } = {}) {
 
   // ---------- Network events ----------
   const events = {
-    status(state) { $('.wr-status').textContent = STATUS[state] ?? ''; },
+    status(state) { netState = state; showStatus(); },
     join(id) {
       const tag = el('div', 'wr-tag');
       const bubble = el('div', 'wr-bubble');
@@ -126,7 +132,7 @@ export function openWhiteRoom({ onClose } = {}) {
       if (p.known) log(`${p.name} ออกจากห้อง`);
       renderList();
     },
-    move(id, pose) { players.get(id).holo.push(pose, performance.now()); },
+    move(id, pose, viaRelay) { players.get(id).holo.push(pose, performance.now(), viaRelay); },
     chat(id, text) {
       const p = players.get(id);
       if (p.muted) return;

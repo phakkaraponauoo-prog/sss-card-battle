@@ -5,7 +5,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
 export const ROOM = { size: 24, height: 8 };
 export const EYE = 1.6;
 const LIMIT = ROOM.size / 2 - 0.45;
-const INTERP_MS = 160; // remote players are drawn slightly in the past so movement stays smooth
+// Remote players are drawn slightly in the past so movement stays smooth; relayed updates come less often
+const INTERP_MS = { direct: 160, relay: 420 };
 
 export const clampToRoom = v => Math.max(-LIMIT, Math.min(LIMIT, v));
 const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -170,11 +171,13 @@ export class Hologram {
     this.shadow.rotation.x = -Math.PI / 2;
     this.group.add(this.shadow);
     this.snaps = [];
+    this.delay = INTERP_MS.direct;
     this.phase = 0; this.stride = 0; this.pitch = 0;
     this.emote = null; this.burst = 0; this.leaving = false;
   }
 
-  push([x, y, z, yaw, pitch], now) {
+  push([x, y, z, yaw, pitch], now, viaRelay = false) {
+    this.targetDelay = viaRelay ? INTERP_MS.relay : INTERP_MS.direct;
     const s = { t: now, x: clampToRoom(x), y: Math.max(0, Math.min(ROOM.height - 2, y)), z: clampToRoom(z), yaw: wrapAngle(yaw), pitch: Math.max(-1.5, Math.min(1.5, pitch)) };
     const last = this.snaps[this.snaps.length - 1];
     // After a pause, start the glide from now instead of stretching it over the whole gap
@@ -197,7 +200,8 @@ export class Hologram {
     u.uBurst.value = this.burst;
     if (!this.snaps.length) return true;
 
-    const t = now - INTERP_MS, s = this.snaps;
+    this.delay += (this.targetDelay - this.delay) * Math.min(1, dt * 2);
+    const t = now - this.delay, s = this.snaps;
     while (s.length > 2 && s[1].t <= t) s.shift();
     const a = s[0], b = s[1] || a;
     const k = b === a ? 1 : Math.max(0, Math.min(1, (t - a.t) / Math.max(1, b.t - a.t)));
