@@ -12,6 +12,7 @@
   let filterRarity = 'All';
   let filterPack = 'shadow';
   let activeBattle = null;
+  let simulating = false; // true while balanceEnemies plays test battles: no sound, no drawing
   const BGM_KEY = 'sss_bgm';
   let bgmEnabled = true;
   try { bgmEnabled = localStorage.getItem(BGM_KEY) !== 'off'; } catch {}
@@ -109,11 +110,13 @@
     if (!bgmCtx || bgmCtx.state !== 'running') unlockBgm();
   }, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', syncBgm);
-  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const numbers = new Intl.NumberFormat('en-US');
+  const fmt = (n) => (simulating ? '' : numbers.format(Number(n || 0))); // formatting is slow, and nobody reads test battles
 
   // Lightweight Web Audio synth SFX for pack tear & rarity reveal
   let audioCtx = null;
   function playSfx(kind) {
+    if (simulating) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1343,7 +1346,7 @@
             <div class="tcg-name">${nm.name}</div>
             <div class="tcg-meta">
               <span>${nm.title}</span>
-              <span>ATK ${nm.atk}</span>
+              <span>ATK ${fmt(opts.atk ?? nm.atk)}</span>
             </div>
           </div>
         </div>
@@ -1507,7 +1510,7 @@
             <img src="${nm.img || VFX.nightmareArt(nm)}" alt="${nm.name}" />
             <div class="nm-mini-info">
               <div class="nm-mini-name">${nm.name}</div>
-              <div class="nm-mini-sub">HP ${fmt(nm.hp)} • ATK ${nm.atk}</div>
+              <div class="nm-mini-sub">ความเก่งปรับตามทีมคุณ</div>
               ${nm.passive ? `<div class="nm-mini-sub" style="color:#fda4af">${nm.passive.name}</div>` : ''}
             </div>
           </div>
@@ -1545,6 +1548,152 @@
         startNightmareBattle(sid);
       });
     });
+  }
+
+  // power scales the enemies: 1 is the strength written in data.js
+  function createBattle(setup, power) {
+    const { stage, allies, passiveCards } = setup;
+    const enemies = stage.enemies.map((nmId, idx) => {
+      const nm = NIGHTMARE_CARDS[nmId];
+      const hp = Math.max(1, Math.round(nm.hp * power));
+      return {
+        uid: 'enemy_' + idx,
+        side: 'enemy',
+        id: nmId,
+        name: nm.name,
+        maxHp: hp,
+        hp,
+        atk: Math.max(1, Math.round(nm.atk * power)),
+        spd: nm.spd,
+        energy: 25,
+        poison: 0,
+        suspicion: stage.mode === 'poison' ? 45 : 0,
+        skill: nm.skill,
+        passive: nm.passive || null,
+      };
+    });
+    return {
+      run: null,
+      stage,
+      mode: stage.mode || 'combat',
+      power,
+      slowed: gain => Math.max(1, Math.round(gain / Math.max(1, power))), // climbing and poisoning take longer when enemies are stronger
+      allies: allies.map(u => ({ ...u })),
+      enemies,
+      passiveCards: passiveCards.map(p => ({ ...p })),
+      fighterIds: setup.fighterIds,
+      targetIdx: 0,
+      turnOrder: [],
+      turnPtr: 0,
+      climbProgress: 0,
+      blizzardNext: false,
+      bellProgress: 0,
+      bellRings: 0,
+      mkArrived: false,
+      duoActive: setup.duoActive,
+      duoObj: setup.duoObj,
+      busy: false,
+      ended: false,
+      won: false,
+      rewardInfo: null,
+      log: stage.spellIntro || `เข้าสู่ ${stage.code}: ${stage.name}`,
+    };
+  }
+
+  // ---------- Difficulty: every stage is cleared about 5% of the time, whatever the team ----------
+  // Before a battle, the team plays the stage many times in memory with several ways of playing, and the
+  // enemies get the strength at which the best of those ways wins STAGE_WIN_RATE of the time.
+  const STAGE_WIN_RATE = 0.05;
+  const powerCache = new Map();
+
+  // Ways of playing. dodgeAt: dodge once an enemy has this much energy. low: dodge below this share of HP.
+  const FIGHT_STYLES = [[Infinity, 0], [100, 0], [100, 0.5], [60, 0], [0, 0]];
+  const POISON_STYLES = [[Infinity, false], [100, true], [70, true], [40, true], [1, true]]; // [calm them down from this suspicion, dodge when caught]
+
+  function chooseAction(b, actor, style) {
+    const foes = b.enemies.filter(e => e.hp > 0);
+    if (b.mode === 'poison') {
+      b.targetIdx = b.enemies.indexOf(foes.reduce((x, y) => (y.poison > x.poison ? y : x)));
+      if (actor.energy >= 100) return 'skill';
+      const suspicion = Math.max(...foes.map(e => e.suspicion));
+      if (style[1] && suspicion >= 100 && actor.hp < actor.maxHp) return 'evade';
+      return suspicion >= style[0] ? 'distract' : 'poison';
+    }
+    b.targetIdx = b.enemies.indexOf(foes.reduce((x, y) => (y.hp < x.hp ? y : x)));
+    if (actor.energy >= 100 && b.mode !== 'bell_boss') return 'skill';
+    const danger = foes.some(e => e.energy >= style[0]) || actor.hp < actor.maxHp * style[1];
+    const main = b.mode === 'climb' ? 'climb' : b.mode === 'bell_boss' ? 'bell' : 'attack';
+    const almostDone = b.climbProgress >= 90 || b.bellProgress >= 88;
+    return danger && !almostDone ? 'evade' : main;
+  }
+
+  function testBattle(setup, power, style) {
+    const b = activeBattle = createBattle(setup, power);
+    rebuildTurnOrder();
+    for (let turn = 0; turn < 600; turn++) {
+      const actor = getCurrentActor();
+      resolveTurn(b, actor, actor.side === 'ally' ? chooseAction(b, actor, style) : actor.energy >= 100 ? 'skill' : 'attack');
+      if (!b.enemies.some(u => u.hp > 0)) return true;
+      if (!b.allies.some(u => u.hp > 0)) return false;
+    }
+    return false;
+  }
+
+  async function balanceEnemies(setup) {
+    const key = JSON.stringify([setup.stage.id, setup.allies.map(u => [u.id, u.maxHp, u.atk, u.spd])]);
+    if (powerCache.has(key)) return powerCache.get(key);
+
+    // Work in short slices so the page stays responsive
+    let until = 0;
+    const pause = async () => {
+      await new Promise(resolve => setTimeout(resolve));
+      until = performance.now() + 30;
+    };
+    await pause();
+    const winRate = async (power, style, battles) => {
+      let wins = 0;
+      for (let done = 0; done < battles;) {
+        const shown = activeBattle;
+        simulating = true;
+        try {
+          do { if (testBattle(setup, power, style)) wins++; done++; } while (done < battles && performance.now() < until);
+        } finally {
+          simulating = false;
+          activeBattle = shown;
+        }
+        if (performance.now() >= until) await pause();
+      }
+      return wins / battles;
+    };
+    // Strength is searched in doublings: 2^-6 to 2^6 times the written strength
+    const search = async (style, low, high, steps, battles) => {
+      for (let i = 0; i < steps; i++) {
+        const mid = (low + high) / 2;
+        if (await winRate(2 ** mid, style, battles) > STAGE_WIN_RATE) low = mid; else high = mid;
+      }
+      return (low + high) / 2;
+    };
+
+    const styles = setup.stage.mode === 'poison' ? POISON_STYLES : FIGHT_STYLES;
+    let best = { at: -Infinity, style: null };
+    for (const style of styles) {
+      const at = await search(style, -6, 6, 7, 120);
+      if (at > best.at) best = { at, style };
+    }
+    let at = await search(best.style, best.at - 0.4, best.at + 0.4, 6, 700);
+    // The first pass is quick and can miss, so look for a way of playing that still wins too often
+    for (let round = 0; round < 4; round++) {
+      let top = { rate: 0, style: null };
+      for (const style of styles) {
+        const rate = await winRate(2 ** at, style, 300);
+        if (rate > top.rate) top = { rate, style };
+      }
+      if (top.rate <= STAGE_WIN_RATE * 1.4) break;
+      at = await search(top.style, at, at + (top.rate > 0.3 ? 1.5 : 0.5), 6, 700);
+    }
+    const power = 2 ** at;
+    powerCache.set(key, power);
+    return power;
   }
 
   let battleStarting = false;
@@ -1651,55 +1800,36 @@
       allies.forEach(u => { u.atk = Math.round(u.atk * (1 + teamAuraTotal)); });
     }
 
-    const enemies = stageData.enemies.map((nmId, idx) => {
-      const nm = NIGHTMARE_CARDS[nmId];
-      return {
-        uid: 'enemy_' + idx,
-        side: 'enemy',
-        id: nmId,
-        name: nm.name,
-        maxHp: nm.hp,
-        hp: nm.hp,
-        atk: nm.atk,
-        spd: nm.spd,
-        energy: 25,
-        poison: 0,
-        suspicion: stageData.mode === 'poison' ? 45 : 0,
-        skill: nm.skill,
-        passive: nm.passive || null,
-      };
-    });
-
     battleStarting = true;
-    const started = await E.startStage(stageId, readyFighterIds);
-    battleStarting = false;
-    if (!started.ok) { playSfx('locked'); toast(started.message); return; }
-    if (currentTab !== 'stage') return;
-
-    activeBattle = {
-      run: started.run,
-      stage: stageData,      mode: stageData.mode || 'combat',
+    document.querySelectorAll('[data-start-stage]').forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.startStage === stageId) btn.textContent = 'กำลังเตรียมด่าน…';
+    });
+    const setup = {
+      stage: stageData,
       allies,
-      enemies,
       passiveCards,
       fighterIds: readyFighterIds,
-      targetIdx: 0,
-      turnOrder: [],
-      turnPtr: 0,
-      climbProgress: 0,
-      blizzardNext: false,
-      bellProgress: 0,
-      bellRings: 0,
-      mkArrived: false,
       duoActive: sunphisActive,
       duoObj: duoObj || null,
-      busy: false,
-      ended: false,
-      won: false,
-      rewardInfo: null,
-      log: stageData.spellIntro || `เข้าสู่ ${stageData.code}: ${stageData.name}`,
     };
-    rebuildTurnOrder();
+    let power = 1, started;
+    try {
+      power = await balanceEnemies(setup);
+      started = await E.startStage(stageId, readyFighterIds);
+    } finally {
+      battleStarting = false;
+    }
+    if (!started.ok) {
+      playSfx('locked');
+      toast(started.message);
+      if (currentTab === 'stage') renderStage();
+      return;
+    }
+    if (currentTab !== 'stage') return;
+
+    activeBattle = createBattle(setup, power);
+    activeBattle.run = started.run;    rebuildTurnOrder();
     renderNightmareBattle();
     advanceIfEnemyOrAuto();
   }
@@ -1738,8 +1868,10 @@
     return activeBattle.enemies[activeBattle.targetIdx] || null;
   }
 
+  const unitEl = (uid) => (simulating ? null : document.querySelector(`[data-uid="${uid}"]`));
+
   function spawnFloatText(uid, text, cls = '') {
-    const el = document.querySelector(`[data-uid="${uid}"]`);
+    const el = unitEl(uid);
     if (!el) return;
     const span = document.createElement('div');
     span.className = `float-dmg ${cls}`;
@@ -1909,6 +2041,7 @@
       wrap.className = `nm-unit${u.hp <= 0 ? ' dead' : ''}${actor && actor.uid === u.uid ? ' active-turn' : ''}${idx === b.targetIdx && u.hp > 0 ? ' targeted' : ''}`;
       wrap.dataset.uid = u.uid;
       wrap.appendChild(createNightmareCardEl(u.id, {
+        atk: u.atk,
         onClick: () => {
           if (u.hp <= 0 || b.ended) return;
           b.targetIdx = idx;
@@ -1979,13 +2112,15 @@
       activeBattle = null;
       renderStage();
     });
-    $('bt-attack')?.addEventListener('click', () => executeTurnAction('attack'));
-    $('bt-evade')?.addEventListener('click', () => executeTurnAction('evade'));
-    $('bt-skill')?.addEventListener('click', () => executeTurnAction('skill'));
-    $('bt-climb')?.addEventListener('click', () => executeTurnAction('climb'));
-    $('bt-poison')?.addEventListener('click', () => executeTurnAction('poison'));
-    $('bt-distract')?.addEventListener('click', () => executeTurnAction('distract'));
-    $('bt-bell')?.addEventListener('click', () => executeTurnAction('bell'));
+    // One click, one turn: extra clicks before the redraw used to play the enemy's turn too
+    const playerTurn = (action) => { if (!b.busy && !b.ended) executeTurnAction(action); };
+    $('bt-attack')?.addEventListener('click', () => playerTurn('attack'));
+    $('bt-evade')?.addEventListener('click', () => playerTurn('evade'));
+    $('bt-skill')?.addEventListener('click', () => playerTurn('skill'));
+    $('bt-climb')?.addEventListener('click', () => playerTurn('climb'));
+    $('bt-poison')?.addEventListener('click', () => playerTurn('poison'));
+    $('bt-distract')?.addEventListener('click', () => playerTurn('distract'));
+    $('bt-bell')?.addEventListener('click', () => playerTurn('bell'));
     $('bt-retry')?.addEventListener('click', () => startNightmareBattle(b.stage.id));
     $('bt-back')?.addEventListener('click', () => { activeBattle = null; renderStage(); });
     $('bt-next-stage')?.addEventListener('click', (e) => {
@@ -2134,7 +2269,7 @@
       dmg = Math.max(8, Math.round(dmg * (1 - target.passive.guard)));
     }
     target.hp = Math.max(0, target.hp - dmg);
-    const tEl = document.querySelector(`[data-uid="${target.uid}"]`);
+    const tEl = unitEl(target.uid);
     if (tEl) tEl.classList.add('hit-shake');
     spawnFloatText(target.uid, `-${fmt(dmg)}${crit ? '!' : ''}`, crit ? 'crit' : '');
 
@@ -2158,6 +2293,37 @@
     const actor = getCurrentActor();
     if (!actor) return;
     b.busy = true;
+    resolveTurn(b, actor, action);
+
+    setTimeout(async () => {
+      if (!activeBattle || activeBattle !== b) return;
+      const enemiesAlive = b.enemies.some(u => u.hp > 0);
+      const alliesAlive = b.allies.some(u => u.hp > 0);
+      if (!enemiesAlive || !alliesAlive) {
+        const won = !enemiesAlive;
+        b.rewardInfo = await E.finishStage(b.run, won, b.stage.id); // the server decides the reward
+        if (activeBattle !== b) return;
+        if (!b.rewardInfo.ok) toast(b.rewardInfo.message);
+        b.ended = true;
+        b.busy = false;
+        b.won = won;
+        if (b.won) {
+          playSfx('win');
+          updateHUD();
+        } else {
+          playSfx('lose');
+        }
+        renderNightmareBattle();
+        return;
+      }
+      b.busy = false;
+      renderNightmareBattle();
+      advanceIfEnemyOrAuto();
+    }, 480);
+  }
+
+  // The rules of one turn. Real battles and the test battles in balanceEnemies both use it.
+  function resolveTurn(b, actor, action) {
     const wasEvading = !!actor.evading;
     actor.evading = false;
 
@@ -2191,7 +2357,7 @@
 
     let logMsg = '';
     if (b.mode === 'climb' && isAlly && (action === 'climb' || doingSkill)) {
-      const gain = doingSkill ? 16 : (8 + Math.floor(Math.random() * 4));
+      const gain = b.slowed(doingSkill ? 16 : 8 + Math.random() * 3);
       if (doingSkill) {
         actor.energy = 0;
         const healAmt = Math.round(actor.maxHp * 0.15);
@@ -2222,8 +2388,8 @@
         logMsg = `${actor.name} ชวนคุยเบี่ยงเบนความสนใจ — ความระแวงของทุกคนลดลง -18% และ +30% EN`;
       } else if (target) {
         playSfx(doingSkill ? 'skill' : 'poison');
-        const pGain = doingSkill ? 30 : (15 + Math.floor(Math.random() * 8));
-        const sGain = doingSkill ? 0 : (44 + Math.floor(Math.random() * 14));
+        const pGain = b.slowed(doingSkill ? 30 : 15 + Math.random() * 7);
+        const sGain = doingSkill ? 0 : Math.round((44 + Math.random() * 13) * Math.max(1, b.power));
         if (doingSkill) actor.energy = 0;
         else actor.energy = Math.min(100, actor.energy + 30);
         target.poison = Math.min(100, (target.poison || 0) + pGain);
@@ -2246,7 +2412,7 @@
         const resHit = applyDamageToUnit(actor, target, raw, true);
         logMsg = `${actor.name} จับพิรุธได้และชักอาวุธฟัน ${target.name} ${fmt(resHit.dmg)} ดาเมจ!`;
       } else {
-        actor.suspicion = Math.min(100, (actor.suspicion || 0) + 38);
+        actor.suspicion = Math.min(100, (actor.suspicion || 0) + Math.round(38 * Math.max(1, b.power)));
         logMsg = `${actor.name} มองซันนี่ด้วยสายตาจับจ้อง (ความระแวงเพิ่มเป็น ${actor.suspicion}%)`;
       }
     } else if (b.mode === 'bell_boss' && isAlly && action === 'bell') {
@@ -2276,7 +2442,7 @@
       spawnFloatText(actor.uid, 'SHADOW STEP', 'heal');
       logMsg = `${actor.name} เข้าสู่ท่าหลบเงา (ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38% และ +30% EN)`;
     } else if (doingSkill) {
-      const actorEl = document.querySelector(`[data-uid="${actor.uid}"]`);
+      const actorEl = unitEl(actor.uid);
       if (actorEl) actorEl.classList.add(isAlly ? 'lunge-up' : 'lunge-down');
       actor.energy = 0;
       const sk = actor.skill;
@@ -2372,7 +2538,7 @@
         logMsg = `${actor.name} ปลดปล่อย ${sk.name} สร้างความเสียหายรวม ${fmt(totalDmg)}`;
       }
     } else {
-      const actorEl = document.querySelector(`[data-uid="${actor.uid}"]`);
+      const actorEl = unitEl(actor.uid);
       if (actorEl) actorEl.classList.add(isAlly ? 'lunge-up' : 'lunge-down');
       playSfx('hit');
       const offMult = getOffenseMult(actor);
@@ -2393,32 +2559,6 @@
     actor.hasActed = true;
     b.log = logMsg;
     b.turnPtr++;
-
-    setTimeout(async () => {
-      if (!activeBattle || activeBattle !== b) return;
-      const enemiesAlive = b.enemies.some(u => u.hp > 0);
-      const alliesAlive = b.allies.some(u => u.hp > 0);
-      if (!enemiesAlive || !alliesAlive) {
-        const won = !enemiesAlive;
-        b.rewardInfo = await E.finishStage(b.run, won, b.stage.id); // the server decides the reward
-        if (activeBattle !== b) return;
-        if (!b.rewardInfo.ok) toast(b.rewardInfo.message);
-        b.ended = true;
-        b.busy = false;
-        b.won = won;
-        if (b.won) {
-          playSfx('win');
-          updateHUD();
-        } else {
-          playSfx('lose');
-        }
-        renderNightmareBattle();
-        return;
-      }
-      b.busy = false;
-      renderNightmareBattle();
-      advanceIfEnemyOrAuto();
-    }, 480);
   }
 
   // ---------- 3. COLLECTION TAB ----------
