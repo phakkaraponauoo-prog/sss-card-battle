@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229o" />
+  <link rel="stylesheet" href="styles.css?v=20261229p" />
   <link rel="stylesheet" href="whiteroom.css?v=4" />
 </head>
 <body>
@@ -109,7 +109,11 @@
           <div class="topbar-title" id="topbar-title">Shadow Slave • เปิดซองการ์ด</div>
         </div>
         <div class="topbar-right">
-          <div class="wallet-pill pill-coins" id="hud-coins">1,500 เหรียญ</div>
+          <div class="ms-wrap" id="mission" hidden>
+            <button class="btn btn-sm" id="btn-mission" aria-expanded="false" aria-controls="mission-panel">MISSION <b class="fr-badge" id="mission-badge" hidden></b></button>
+            <section class="ms-panel" id="mission-panel" aria-label="ภารกิจประจำวัน" hidden></section>
+          </div>
+          <div class="wallet-pill pill-coins" id="hud-coins"></div>
           <button class="btn-outline" id="btn-daily">รับเหรียญฟรี</button>
         </div>
       </header>
@@ -137,8 +141,8 @@
   <script src="vfx.js?v=20261229d"></script>
   <script src="engine.js?v=20261229q"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-  <script src="server.js?v=3"></script>
-  <script src="ui.js?v=20261229s"></script>
+  <script src="server.js?v=4"></script>
+  <script src="ui.js?v=20261229t"></script>
   <script src="friends.js?v=1"></script>
   <script src="whiteroom-launcher.js?v=6"></script>
 </body>

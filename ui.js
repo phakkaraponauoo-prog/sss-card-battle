@@ -353,6 +353,7 @@
     warmOwnedShinyClips();
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
+    drawMissions();
     const activePack = PACKS[activePackIdx] || PACKS[0];
     $('topbar-title').textContent = currentTab === 'packs'
       ? `${activePack.name} • เปิดซองการ์ด`
@@ -362,6 +363,40 @@
       const isMatch = b.dataset.tab === currentTab && (b.dataset.pack === undefined || Number(b.dataset.pack) === activePackIdx);
       b.classList.toggle('active', isMatch);
     });
+  }
+
+  function openMissions(open) {
+    $('mission-panel').hidden = !open;
+    $('btn-mission').setAttribute('aria-expanded', String(open));
+    if (open) drawMissions();
+  }
+
+  function drawMissions() {
+    const m = E.getState().missions;
+    $('mission').hidden = !m;
+    if (!m) return;
+    const ready = m.list.filter(x => !x.claimed && m.opened >= x.goal).length;
+    $('mission-badge').hidden = !ready;
+    $('mission-badge').textContent = ready;
+    $('btn-mission').setAttribute('aria-label', ready ? `MISSION มีรางวัลรอรับ ${ready} รายการ` : 'MISSION');
+    if ($('mission-panel').hidden) return;
+    const left = Math.max(0, Math.ceil((m.resetAt - Date.now()) / 60000));
+    $('mission-panel').innerHTML = `
+      <h2>ภารกิจประจำวัน</h2>
+      <ul>${m.list.map(x => {
+        const done = Math.min(m.opened, x.goal);
+        return `<li class="${x.claimed ? 'claimed' : ''}">
+          <div class="ms-info">
+            <b>เปิดการ์ด ${x.goal} ครั้ง</b>
+            <span class="ms-reward">+${fmt(x.reward)} เหรียญ</span>
+            <progress max="${x.goal}" value="${done}" aria-label="เปิดแล้ว ${done} จาก ${x.goal}"></progress>
+          </div>
+          ${x.claimed ? '<span class="ms-state">รับแล้ว</span>'
+            : done >= x.goal ? `<button class="btn btn-sm btn-primary" data-mission="${x.goal}">รับ</button>`
+            : `<span class="ms-state">${done}/${x.goal}</span>`}
+        </li>`;
+      }).join('')}</ul>
+      <p>เริ่มใหม่ในอีก ${Math.floor(left / 60)} ชม. ${left % 60} นาที</p>`;
   }
 
   function starsText(rarity) {
@@ -3196,7 +3231,7 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest?.(CLICK_SEL);
     if (!el) return;
-    if (CUSTOM_CLICK_IDS.has(el.id)) return;
+    if (CUSTOM_CLICK_IDS.has(el.id) || el.dataset.mission) return;
     if (CLOSE_IDS.has(el.id)) { playSfx('close'); return; }
     playSfx('click');
   });
@@ -3215,6 +3250,26 @@
     toast(res.ok ? `Welcome Pack: รับ +${fmt(res.coins)} เหรียญแล้ว (รับได้อีกครั้งใน 12 ชม.)` : res.message);
     updateHUD();
   }
+  // Daily missions: a small panel beside the coins. The server counts the opened cards and pays.
+  $('btn-mission').addEventListener('click', () => {
+    openMissions($('mission-panel').hidden);
+    const reset = E.getState().missions?.resetAt;
+    if (reset && Date.now() > reset) E.refresh(); // midnight has passed since the last answer
+  });
+  $('mission-panel').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-mission]');
+    if (!btn) return;
+    btn.disabled = true;
+    const res = await E.claimMission(Number(btn.dataset.mission));
+    playSfx(res.ok ? 'welcome' : 'locked');
+    toast(res.ok ? `ภารกิจสำเร็จ: รับ +${fmt(res.coins)} เหรียญแล้ว` : res.message);
+    updateHUD();
+    ($('mission-panel').querySelector('[data-mission]') || $('btn-mission')).focus();
+  });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#mission')) openMissions(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('mission-panel').hidden) { openMissions(false); $('btn-mission').focus(); }
+  });
   $('btn-daily').addEventListener('click', doClaimBonus);
   $('sb-welcome-btn').addEventListener('click', doClaimBonus);
   $('btn-toggle-sb').addEventListener('click', () => $('app-shell').classList.toggle('sb-collapsed'));
