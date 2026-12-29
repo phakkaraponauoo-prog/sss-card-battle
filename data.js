@@ -6,8 +6,9 @@ window.GameData = (() => {
     Epic:      { rank: 3, grade: 'B',  stars: 3, color: '#3b82f6', label: 'Rare',     sellCoins: 40,  sellShards: 28,  mult: 1.60 },
     Legendary: { rank: 4, grade: 'A',  stars: 4, color: '#94a3b8', label: 'Epic',     sellCoins: 96,  sellShards: 65,  mult: 2.15 },
     Mythic:    { rank: 5, grade: 'S',  stars: 5, color: '#f59e0b', label: 'Legend',   sellCoins: 220, sellShards: 150, mult: 2.85 },
-    Astral:    { rank: 6, grade: 'SS', stars: 6, color: '#a855f7', label: 'Mythic',   sellCoins: 560, sellShards: 380, mult: 3.80 },
-    Celestial: { rank: 7, grade: 'SSS', stars: 7, color: '#f43f5e', label: 'Ultimate', sellCoins: 1400, sellShards: 950, mult: 5.00 },
+    Secret:    { rank: 6, grade: 'SECRET', stars: 5, color: '#14b8a6', label: 'Hidden', sellCoins: 350, sellShards: 240, mult: 3.30 },
+    Astral:    { rank: 7, grade: 'SS', stars: 6, color: '#a855f7', label: 'Mythic',   sellCoins: 560, sellShards: 380, mult: 3.80 },
+    Celestial: { rank: 8, grade: 'SSS', stars: 7, color: '#f43f5e', label: 'Ultimate', sellCoins: 1400, sellShards: 950, mult: 5.00 },
   };
 
   const ELEMENTS = {
@@ -194,6 +195,21 @@ window.GameData = (() => {
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
       palette: ['#09090b', '#581c87', '#e879f9'], emblem: ''
     },
+    // SECRET - between S and SS, Madoka pack only
+    {
+      id: 'homura_nocturne', madoka: true, name: 'Akemi Homura, Midnight Artillery', rarity: 'Secret', element: 'Void',
+      hp: 510, atk: 139, spd: 35, live: true, img: 'assets/homura_nocturne.jpg', shinyImg: 'assets/homura_nocturne_shiny_poster.jpg', shinyVideo: 'assets/homura_nocturne_shiny.mp4', shinyPoster: 'assets/homura_nocturne_shiny_poster.jpg',
+      skill: { name: 'Midnight Barrage', kind: 'aoe', mult: 1.46, desc: 'ยิงบาซูก้าถล่มศัตรูทั้งทีมยามเที่ยงคืน 146% ATK' },
+      passive: { name: 'Silent Trigger', ambush: 0.30, crit: 0.22, desc: 'ซุ่มโจมตีแรงขึ้น +30% และคริ +22%' },
+      palette: ['#0b1026', '#4338ca', '#c4b5fd'], emblem: ''
+    },
+    {
+      id: 'madoka_dawn', madoka: true, name: 'Ultimate Madoka, Wings of Dawn', rarity: 'Secret', element: 'Solar',
+      hp: 522, atk: 133, spd: 34, live: true, img: 'assets/madoka_dawn.jpg', shinyImg: 'assets/madoka_dawn_shiny_poster.jpg', shinyVideo: 'assets/madoka_dawn_shiny.mp4', shinyPoster: 'assets/madoka_dawn_shiny_poster.jpg',
+      skill: { name: 'Dawn of Every Wish', kind: 'buff_team', atkBuff: 0.28, heal: 0.24, desc: 'แสงรุ่งอรุณเพิ่มพลังโจมตีทั้งทีม +28% และฟื้นฟู 24% HP' },
+      passive: { name: 'Embrace of Hope', teamAtkAura: 0.18, guard: 0.16, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +18% และลดดาเมจที่ได้รับ 16%' },
+      palette: ['#3b1a5a', '#f472b6', '#fff3c4'], emblem: ''
+    },
     {
       id: 'homura_ribbon', madoka: true, name: 'Akemi Homura, Time Weaver', rarity: 'Mythic', element: 'Void',
       hp: 480, atk: 130, spd: 35, live: true,
@@ -203,7 +219,7 @@ window.GameData = (() => {
     },
     {
       id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Astral', element: 'Solar',
-      hp: 542, atk: 147, spd: 35, live: true, img: 'assets/mami_finale.jpg', backImg: 'assets/mami_finale_back.jpg', shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
+      hp: 542, atk: 147, spd: 35, live: true, img: 'assets/mami_finale.jpg?v=2', backImg: 'assets/mami_finale_back.jpg', shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
       shinyBackVideo: 'assets/mami_finale_shiny_back.mp4', shinyBackPoster: 'assets/mami_finale_shiny_back_poster.jpg',
       credit: '©Magica Quartet/Aniplex · Magia Record Partners',
       skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.55, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 155% ATK' },
@@ -212,14 +228,16 @@ window.GameData = (() => {
     },
     {
       id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Astral', element: 'Tide',
-      hp: 538, atk: 141, spd: 35, live: true, shinyImg: 'assets/sayaka_octavia_shiny.jpg', backImg: 'assets/sayaka_octavia_back.jpg',
+      hp: 538, atk: 141, spd: 35, live: true, img: 'assets/sayaka_octavia.jpg', backImg: 'assets/sayaka_octavia_back.jpg', shinyImg: 'assets/sayaka_octavia_shiny_poster.jpg', shinyVideo: 'assets/sayaka_octavia_shiny.mp4', shinyPoster: 'assets/sayaka_octavia_shiny_poster.jpg',
+      shinyBackVideo: 'assets/sayaka_octavia_shiny_back.mp4', shinyBackPoster: 'assets/sayaka_octavia_shiny_back_poster.jpg',
       skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.48, heal: 0.22, desc: 'ระบำดาบสีครามโจมตีหมู่ 148% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'Healing Soul Gem', guard: 0.24, drain: 0.20, desc: 'ลดดาเมจที่ได้รับ 24% และดูดเลือด 20%' },
       palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
     },
     {
       id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Legendary', element: 'Flame',
-      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso_garden.jpg', backImg: 'assets/kyoko_rosso_garden_back.jpg',
+      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg', shinyVideo: 'assets/kyoko_rosso_shiny.mp4', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg',
+      shinyBackVideo: 'assets/kyoko_rosso_shiny_back.mp4', shinyBackPoster: 'assets/kyoko_rosso_shiny_back_poster.jpg',
       skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.36, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 136% ATK' },
       passive: { name: 'Crimson Spear', fierceBonus: 0.20, crit: 0.22, desc: 'โจมตีตรงแรงขึ้น +20% และคริ +22%' },
       palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
@@ -332,7 +350,7 @@ window.GameData = (() => {
       desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
-      odds: { Common: 0, Rare: 0, Epic: 84.0, Legendary: 15, Mythic: 0.6, Astral: 0.3, Celestial: 0.1 },
+      odds: { Common: 0, Rare: 0, Epic: 83.55, Legendary: 15, Mythic: 0.6, Secret: 0.45, Astral: 0.3, Celestial: 0.1 },
     },
   ];
 

@@ -266,7 +266,7 @@
     const w = (canvas.width = canvas.offsetWidth || 540);
     const h = (canvas.height = canvas.offsetHeight || 620);
     const cx = w * 0.5, cy = h * 0.44;
-    const isSS = grade.startsWith('SS'); // SS and SSS
+    const isSS = grade.startsWith('SS') || grade === 'SECRET'; // Secret, SS and SSS
     const isS = grade === 'S';
     const count = isSS ? 72 : isS ? 46 : grade === 'A' ? 28 : 18;
     const mythicPalette = ['#ffffff', '#e9d5ff', '#c084fc', '#bae6fd'];
@@ -628,7 +628,7 @@
           <div class="bento-head">
             <div>
               <div class="bento-title">การ์ดแรร์ (Top Chase)</div>
-              <div class="bento-sub">ระดับ B / A / S / SS / SSS • คลิกดู 3D</div>
+              <div class="bento-sub">ระดับ ${Object.keys(RARITIES).filter(r => pack.odds[r] > 0).map(r => RARITIES[r].grade).join(' / ')} • คลิกดู 3D</div>
             </div>
             <button class="btn btn-sm" id="btn-view-all-chase">ดูทั้งหมด (${topChase.length} ใบ)</button>
           </div>
@@ -948,7 +948,7 @@
       const card = BY_ID[pull.id];
       const r = RARITIES[card.rarity] || RARITIES.Epic;
       const isLast = idx === tearOrder.length - 1;
-      const isSS = r.grade.startsWith('SS'); // SS and SSS
+      const isSS = r.rank >= 6; // Secret, SS and SSS
       const isS = r.grade === 'S';
       const isHigh = isSS || isS || pull.isShiny;
 
@@ -977,7 +977,7 @@
             ? 'rgba(250,204,21,0.56)'
             : `${r.color}44`;
       const rayColor2 = isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
-      const tierBannerTxt = isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : (isS ? 'LEGEND • S' : '');
+      const tierBannerTxt = isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : (isS ? 'LEGEND • S' : '');
 
       container.innerHTML = `
         <div class="pack-stage" id="pack-stage" style="--tear-c:${leakColor}">
@@ -1297,7 +1297,7 @@
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
-    const isSS = r.grade.startsWith('SS'); // SS and SSS
+    const isSS = r.rank >= 6; // Secret, SS and SSS
     const isS = r.grade === 'S';
     const washBg = isSS
       ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
@@ -1311,7 +1311,7 @@
         <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
         <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
         ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
-        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
         <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
         <canvas class="fx-canvas" id="fx-canvas"></canvas>
         <div class="stage-topbar">
@@ -2747,10 +2747,10 @@
       : card.madoka
         ? 'assets/madoka_pack.png?v=2'
         : 'assets/shadow_back.png';
-    // The Shiny version of a card can have a moving back; the normal version keeps the still one
+    // The Shiny version of a card can have its own back, moving or still; the normal version keeps the still one
     const backArtHtml = (shiny) => shiny && card.shinyBackVideo
       ? `<video class="card-back-art" src="${card.shinyBackVideo}" poster="${card.shinyBackPoster || backArtImg}" autoplay loop muted playsinline preload="auto"></video>`
-      : `<img class="card-back-art" src="${backArtImg}" alt="${cardPack.name} Back" />`;
+      : `<img class="card-back-art" src="${(shiny && card.shinyBackPoster) || backArtImg}" alt="${cardPack.name} Back" />`;
     const p = card.passive || { name: 'None', desc: 'ไม่มีความสามารถติดตัว' };
     const sk = card.skill || null;
     const pTags = [];
@@ -2934,7 +2934,7 @@
           entry: previewingShiny ? { copies: own ? own.copies : 1, shiny: true, locked: own ? own.locked : false } : own,
         }));
       }
-      if (card.shinyBackVideo) {
+      if (card.shinyBackVideo || card.shinyBackPoster) {
         flipInner.querySelector('.card-back-art').outerHTML = backArtHtml(previewingShiny);
         syncShinyClips();
       }
@@ -2969,7 +2969,7 @@
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
-    const isSS = r.grade.startsWith('SS'); // SS and SSS
+    const isSS = r.rank >= 6; // Secret, SS and SSS
     const isS = r.grade === 'S';
     const washBg = isSS
       ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
@@ -2983,7 +2983,7 @@
         <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
         <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
         ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
-        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
         <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
         <canvas class="fx-canvas" id="fx-canvas"></canvas>
         <div class="stage-topbar">
@@ -3035,7 +3035,7 @@
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
-    const isSS = r.grade.startsWith('SS'); // SS and SSS
+    const isSS = r.rank >= 6; // Secret, SS and SSS
     const isS = r.grade === 'S';
     const washBg = isSS
       ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
@@ -3049,7 +3049,7 @@
         <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
         <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
         ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
-        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
         <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
         <canvas class="fx-canvas" id="fx-canvas"></canvas>
         <div class="stage-topbar">
@@ -3325,7 +3325,7 @@
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
-    const isSS = r.grade.startsWith('SS'); // SS and SSS
+    const isSS = r.rank >= 6; // Secret, SS and SSS
     const isS = r.grade === 'S';
     const washBg = isSS
       ? 'radial-gradient(circle at 50% 45%, rgba(232,121,249,0.68), rgba(168,85,247,0.42) 38%, rgba(56,189,248,0.24) 64%, transparent 86%)'
@@ -3339,7 +3339,7 @@
         <div class="fx-rays-2 on" style="--ray-c2:${rayColor2}"></div>
         <div class="fx-shockwave ${isSS ? 'tier-ss' : 'tier-s'} go"></div>
         ${isSS ? '<div class="fx-shockwave tier-ss delay-1 go"></div><div class="fx-shockwave tier-ss delay-2 go"></div>' : ''}
-        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
+        <div class="fx-tier-banner ${isSS ? 'tier-ss' : 'tier-s'} on">${isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S'}</div>
         <div class="fx-flash ${isSS ? 'boom-ss' : 'boom-s'}"></div>
         <canvas class="fx-canvas" id="fx-canvas"></canvas>
         <div class="stage-topbar">
@@ -3493,7 +3493,7 @@
     const container = $('reveal-container');
     overlay.classList.remove('hidden');
     container.className = '';
-    const isSS = r.grade.startsWith('SS'); // SS and SSS
+    const isSS = r.rank >= 6; // Secret, SS and SSS
     const isS = r.grade === 'S';
     const washBg = isShiny
       ? 'radial-gradient(circle at 50% 45%, rgba(250,204,21,0.68), rgba(217,119,6,0.34) 48%, transparent 80%)'
@@ -3502,7 +3502,7 @@
         : 'radial-gradient(circle at 50% 45%, rgba(254,240,138,0.62), rgba(245,158,11,0.36) 46%, transparent 82%)';
     const rayColor = isShiny ? 'rgba(250,204,21,0.58)' : isSS ? 'rgba(232,121,249,0.52)' : 'rgba(250,204,21,0.56)';
     const rayColor2 = isShiny ? 'rgba(254,240,138,0.48)' : isSS ? 'rgba(56,189,248,0.44)' : 'rgba(254,240,138,0.38)';
-    const bannerTxt = isShiny ? `SHINY • ${isSS ? 'MYTHIC SS' : r.grade}` : (isSS ? (r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S');
+    const bannerTxt = isShiny ? `SHINY • ${r.grade === 'SS' ? 'MYTHIC SS' : r.grade}` : (isSS ? (r.grade === 'SECRET' ? 'SECRET' : r.grade === 'SSS' ? 'ULTIMATE • SSS' : 'MYTHIC • SS') : 'LEGEND • S');
     container.innerHTML = `
       <div class="pack-stage ${isSS ? 'impact-shake-ss' : 'impact-shake'}" id="pack-stage">
         <div class="stage-wash on" style="background:${washBg}"></div>

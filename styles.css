@@ -540,7 +540,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 }
 .grade-badge {
   display: inline-grid; place-items: center;
-  width: 28px; height: 22px;
+  width: max-content; min-width: 28px; padding: 0 6px; height: 22px;
   border-radius: 6px;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 800; font-size: 12px;
@@ -556,6 +556,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 .tier-B  { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
 .tier-A  { background: linear-gradient(135deg, #94a3b8, #475569); }
 .tier-S  { background: linear-gradient(135deg, #f59e0b, #b45309); }
+.tier-SECRET { background: linear-gradient(135deg, #020617, #0f766e, #5eead4, #312e81); background-size: 200% 200%; animation: holoShimmer 4s ease infinite; }
 .tier-SS { background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4, #f59e0b); background-size: 200% 200%; animation: holoShimmer 4s ease infinite; }
 .tier-SSS { background: linear-gradient(135deg, #be123c, #f43f5e, #f59e0b, #fde047, #ec4899); background-size: 200% 200%; animation: holoShimmer 3s ease infinite; }
 
@@ -636,6 +637,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   box-shadow: 0 3px 10px rgba(0,0,0,0.45);
   transform: skewX(-10deg);
 }
+.tcg-corner-grade.tier-SECRET { font-size: 10px; letter-spacing: 0.06em; }
 .tcg-badges {
   position: absolute; right: 6px; top: 6px; z-index: 4;
   display: flex; gap: 3px;

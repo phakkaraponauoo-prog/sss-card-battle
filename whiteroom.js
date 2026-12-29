@@ -2,9 +2,9 @@
 // Loaded on demand by whiteroom-launcher.js.
 import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=3';
 import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=5';
-import { Showcase } from './whiteroom-showcase.js?v=2';
-import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=2';
-import { createDuel } from './whiteroom-duel.js?v=2';
+import { Showcase } from './whiteroom-showcase.js?v=3';
+import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=3';
+import { createDuel } from './whiteroom-duel.js?v=3';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;

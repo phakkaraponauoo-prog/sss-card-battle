@@ -22,6 +22,7 @@ const LOOK = {
   Epic: { glow: '#2f80ff', power: 0.42, dots: 8 },
   Legendary: { glow: '#9333ea', power: 0.52, dots: 14 },
   Mythic: { glow: '#f5a300', power: 0.62, dots: 20 },
+  Secret: { glow: '#14b8a6', power: 0.65, dots: 24 },
   Astral: { glow: '#dc143c', power: 0.68, dots: 26 },
   Celestial: { glow: '#ff3fa4', power: 0.8, dots: 34, foil: 1 },
 };
