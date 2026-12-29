@@ -12,39 +12,49 @@
   let filterRarity = 'All';
   let filterPack = 'shadow';
   let activeBattle = null;
-  let stageBgmEnabled = true;
+  let bgmEnabled = true;
 
-  // YouTube Ambient BGM for STAGE mode: Griffin Tyler - Forgotten Shore [Shadow Slave OST]
-  const STAGE_BGM_VIDEO_ID = 'mVfGOyYV1kU';
+  // YouTube background music, one shared player
+  const BGM_TRACKS = {
+    stage: 'mVfGOyYV1kU',  // Griffin Tyler - Forgotten Shore [Shadow Slave OST]
+    madoka: 'UqpttJ4SFXU', // Sideralis - Sis Puella Magica! (Extended Reimagined Version)
+  };
+  const BGM_VOLUME = 22;
   let ytPlayer = null;
   let ytReady = false;
+  let loadedBgm = BGM_TRACKS.stage;
+  const bgmPositions = {}; // where each track was left, so it resumes instead of restarting
 
-  function initStageBgmPlayer() {
+  function wantedBgm() {
+    if (!bgmEnabled) return null;
+    if (currentTab === 'stage') return BGM_TRACKS.stage;
+    if (currentTab === 'packs' && PACKS[activePackIdx]?.id === 'madoka') return BGM_TRACKS.madoka;
+    return null;
+  }
+
+  function initBgmPlayer() {
     if (ytPlayer || !window.YT || !window.YT.Player || !$('yt-bgm-host')) return;
     ytPlayer = new window.YT.Player('yt-bgm-host', {
       height: '1',
       width: '1',
-      videoId: STAGE_BGM_VIDEO_ID,
+      videoId: loadedBgm,
       playerVars: {
         autoplay: 0,
         controls: 0,
         disablekb: 1,
         fs: 0,
-        loop: 1,
-        playlist: STAGE_BGM_VIDEO_ID,
         modestbranding: 1,
         playsinline: 1,
         rel: 0,
         origin: window.location.origin,
       },
       events: {
-        onReady: (e) => {
+        onReady: () => {
           ytReady = true;
-          e.target.setVolume(22);
-          syncStageBgm();
+          syncBgm();
         },
         onStateChange: (e) => {
-          if (e.data === window.YT.PlayerState.ENDED && currentTab === 'stage' && stageBgmEnabled) {
+          if (e.data === window.YT.PlayerState.ENDED && wantedBgm() === loadedBgm) {
             e.target.seekTo(0);
             e.target.playVideo();
           }
@@ -53,24 +63,30 @@
     });
   }
 
-  function syncStageBgm() {
+  function syncBgm() {
     if (!ytPlayer) {
-      initStageBgmPlayer();
+      initBgmPlayer();
       return;
     }
     if (!ytReady) return;
     try {
-      if (currentTab === 'stage' && stageBgmEnabled) {
-        ytPlayer.setVolume(22);
-        ytPlayer.playVideo();
-      } else {
+      const track = wantedBgm();
+      if (!track) {
         ytPlayer.pauseVideo();
+        return;
       }
+      ytPlayer.setVolume(BGM_VOLUME);
+      if (track === loadedBgm) {
+        ytPlayer.playVideo();
+        return;
+      }
+      bgmPositions[loadedBgm] = ytPlayer.getCurrentTime() || 0;
+      loadedBgm = track;
+      ytPlayer.loadVideoById({ videoId: track, startSeconds: bgmPositions[track] || 0 });
     } catch {}
   }
-
-  window.onYouTubeIframeAPIReady = () => initStageBgmPlayer();
-  if (window.YT && window.YT.Player) initStageBgmPlayer();
+  window.onYouTubeIframeAPIReady = () => initBgmPlayer();
+  if (window.YT && window.YT.Player) initBgmPlayer();
 
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
@@ -511,6 +527,9 @@
           <span>•</span>
           <span>ขายคืนรับเหรียญได้ทันที</span>
         </div>
+        ${pack.id === 'madoka' ? `
+          <button class="btn btn-sm" id="btn-pack-bgm" style="margin-top:12px" title="Sis Puella Magica! (Extended Reimagined Version) — Sideralis">เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
+        ` : ''}
       </section>
 
       <section class="bento-grid">
@@ -542,6 +561,12 @@
         <div class="slab-row" id="recent-row"></div>
       </section>
     `;
+
+    $('btn-pack-bgm')?.addEventListener('click', (e) => {
+      bgmEnabled = !bgmEnabled;
+      e.currentTarget.textContent = `เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}`;
+      syncBgm();
+    });
 
     const pillBar = $('pack-pill-bar');
     const pillBtn = document.createElement('button');
@@ -1295,7 +1320,7 @@
           <div class="section-desc">${chapter.sub}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm ${stageBgmEnabled ? 'btn-primary' : ''}" id="btn-stage-bgm">เพลงพื้นหลัง: ${stageBgmEnabled ? 'เปิด' : 'ปิด'}</button>
+          <button class="btn btn-sm ${bgmEnabled ? 'btn-primary' : ''}" id="btn-stage-bgm">เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
           <span class="wallet-pill">ผ่านแล้ว ${clearedCount} / ${chStages.length} ด่าน</span>
         </div>
       </div>
@@ -1451,8 +1476,8 @@
     });
 
     $('btn-stage-bgm')?.addEventListener('click', () => {
-      stageBgmEnabled = !stageBgmEnabled;
-      syncStageBgm();
+      bgmEnabled = !bgmEnabled;
+      syncBgm();
       renderStage();
     });
 
@@ -1737,7 +1762,7 @@
             <div class="section-title" style="font-size:20px">${b.stage.name}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-sm ${stageBgmEnabled ? 'btn-primary' : ''}" id="bt-bgm">BGM: ${stageBgmEnabled ? 'เปิด' : 'ปิด'}</button>
+            <button class="btn btn-sm ${bgmEnabled ? 'btn-primary' : ''}" id="bt-bgm">BGM: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
             <button class="btn btn-sm" id="bt-exit">ออกจากด่าน</button>
           </div>
         </div>
@@ -1880,8 +1905,8 @@
     }
 
     $('bt-bgm')?.addEventListener('click', () => {
-      stageBgmEnabled = !stageBgmEnabled;
-      syncStageBgm();
+      bgmEnabled = !bgmEnabled;
+      syncBgm();
       renderNightmareBattle();
     });
     $('bt-exit')?.addEventListener('click', () => {
@@ -3028,7 +3053,7 @@
     currentTab = tab;
     document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
-    syncStageBgm();
+    syncBgm();
     // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
   window.previewRevealVfx = (cardId) => {
     const card = BY_ID[cardId] || CARDS[0];
