@@ -557,6 +557,7 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
 .tier-A  { background: linear-gradient(135deg, #94a3b8, #475569); }
 .tier-S  { background: linear-gradient(135deg, #f59e0b, #b45309); }
 .tier-SS { background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4, #f59e0b); background-size: 200% 200%; animation: holoShimmer 4s ease infinite; }
+.tier-SSS { background: linear-gradient(135deg, #be123c, #f43f5e, #f59e0b, #fde047, #ec4899); background-size: 200% 200%; animation: holoShimmer 3s ease infinite; }
 
 /* Horizontal Drag-Scroll Slab Row */
 .slab-row {

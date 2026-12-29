@@ -7,6 +7,7 @@ window.GameData = (() => {
     Legendary: { rank: 4, grade: 'A',  stars: 4, color: '#94a3b8', label: 'Epic',     sellCoins: 96,  sellShards: 65,  mult: 2.15 },
     Mythic:    { rank: 5, grade: 'S',  stars: 5, color: '#f59e0b', label: 'Legend',   sellCoins: 220, sellShards: 150, mult: 2.85 },
     Astral:    { rank: 6, grade: 'SS', stars: 6, color: '#a855f7', label: 'Mythic',   sellCoins: 560, sellShards: 380, mult: 3.80 },
+    Celestial: { rank: 7, grade: 'SSS', stars: 7, color: '#f43f5e', label: 'Ultimate', sellCoins: 1400, sellShards: 950, mult: 5.00 },
   };
 
   const ELEMENTS = {
@@ -167,7 +168,14 @@ window.GameData = (() => {
       passive: { name: 'หลบหลีกเงา (Lone Shadow)', evadeChance: 0.20, guard: 0.10, desc: 'โอกาสหลบการโจมตีพ้นติดตัว 20% และลดดาเมจ 10%' },
       palette: ['#09090b', '#1e1b4b', '#f59e0b'], emblem: ''
     },
-    // ===== MADOKA MAGICA ROSTER (Grade SS -> B) =====
+    // ===== MADOKA MAGICA ROSTER (Grade SSS -> B) =====
+    {
+      id: 'madoka_homura_bond', madoka: true, name: 'Madoka & Homura, Bond of Light and Dark', rarity: 'Celestial', element: 'Solar',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/madoka_homura_sss.jpg', backImg: 'assets/madoka_homura_sss_back.jpg',
+      skill: { name: 'Light and Dark as One', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและความมืดโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
+      passive: { name: 'Unbroken Bond', teamAtkAura: 0.22, guard: 0.22, crit: 0.20, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +22% ATK • ลดดาเมจที่ได้รับ 22% • คริ +20%' },
+      palette: ['#1e1033', '#a855f7', '#f9a8d4'], emblem: ''
+    },
     {
       id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
       hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess_front.jpg', shinyImg: 'assets/madoka_goddess_shiny.png?v=2', shinyPoster: 'assets/madoka_goddess_shiny_poster.jpg', shinyVideo: 'assets/madoka_goddess_shiny.mp4?v=2',
@@ -263,7 +271,7 @@ window.GameData = (() => {
       desc: 'ซองสุ่มการ์ด Puella Magi Madoka Magica (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #581c87, #be185d, #18181b)',
-      odds: { Common: 0, Rare: 0, Epic: 84.1, Legendary: 15, Mythic: 0.6, Astral: 0.3 },
+      odds: { Common: 0, Rare: 0, Epic: 84.0, Legendary: 15, Mythic: 0.6, Astral: 0.3, Celestial: 0.1 },
     },
   ];
 
