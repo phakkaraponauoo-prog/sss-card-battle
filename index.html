@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229p" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
   <link rel="stylesheet" href="whiteroom.css?v=4" />
 </head>
 <body>
@@ -118,6 +118,21 @@
         </div>
       </header>
 
+      <!-- Small icons under the free coins button -->
+      <div class="under-bar">
+        <button class="icon-btn" id="btn-friends" aria-label="เพื่อน" title="เพื่อน">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18.5 8v6M15.5 11h6" /></svg>
+          <b class="fr-badge" data-friend-badge hidden></b>
+        </button>
+        <div class="ms-wrap" id="mail" hidden>
+          <button class="icon-btn" id="btn-mail" aria-label="กล่องจดหมาย" title="กล่องจดหมาย" aria-expanded="false" aria-controls="mail-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6.5L20.5 7" /></svg>
+            <b class="fr-badge" id="mail-badge" hidden></b>
+          </button>
+          <section class="ms-panel" id="mail-panel" aria-label="กล่องจดหมาย" hidden></section>
+        </div>
+      </div>
+
       <main class="stage" id="stage"></main>
     </div>
   </div>
@@ -141,9 +156,9 @@
   <script src="vfx.js?v=20261229d"></script>
   <script src="engine.js?v=20261229q"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-  <script src="server.js?v=4"></script>
-  <script src="ui.js?v=20261229u"></script>
-  <script src="friends.js?v=1"></script>
+  <script src="server.js?v=5"></script>
+  <script src="ui.js?v=20261230a"></script>
+  <script src="friends.js?v=2"></script>
   <script src="whiteroom-launcher.js?v=6"></script>
 </body>
 </html>

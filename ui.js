@@ -357,6 +357,7 @@
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
     drawMissions();
+    drawMail();
     const activePack = PACKS[activePackIdx] || PACKS[0];
     $('topbar-title').textContent = currentTab === 'packs'
       ? `${activePack.name} • เปิดซองการ์ด`
@@ -368,10 +369,39 @@
     });
   }
 
-  function openMissions(open) {
-    $('mission-panel').hidden = !open;
-    $('btn-mission').setAttribute('aria-expanded', String(open));
-    if (open) drawMissions();
+  // Small panels that hang from a button: missions and mail
+  function openPanel(name, open) {
+    $(`${name}-panel`).hidden = !open;
+    $(`btn-${name}`).setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    openPanel(name === 'mail' ? 'mission' : 'mail', false);
+    (name === 'mail' ? drawMail : drawMissions)();
+  }
+
+  function drawMail() {
+    const mails = E.getState().mails;
+    $('mail').hidden = !mails;
+    if (!mails) return;
+    const waiting = mails.filter(m => m.coins && !m.claimed).length;
+    $('mail-badge').hidden = !waiting;
+    $('mail-badge').textContent = waiting;
+    $('btn-mail').setAttribute('aria-label', waiting ? `กล่องจดหมาย มีของขวัญรอรับ ${waiting} รายการ` : 'กล่องจดหมาย');
+    const panel = $('mail-panel');
+    if (panel.hidden) return;
+    panel.innerHTML = `<h2>กล่องจดหมาย</h2>${mails.length ? `<ul>${mails.map(m => `
+      <li class="${m.claimed ? 'claimed' : ''}">
+        <div class="ms-info">
+          <b></b>
+          ${m.coins ? `<span class="ms-reward">+${fmt(m.coins)} เหรียญ</span>` : ''}
+          <span class="mail-body"></span>
+          <small>${timeAgo(m.at)}</small>
+        </div>
+        ${!m.coins ? '' : m.claimed ? '<span class="ms-state">รับแล้ว</span>' : `<button class="btn btn-sm btn-primary" data-mail="${m.id}">รับ</button>`}
+      </li>`).join('')}</ul>` : '<p>ยังไม่มีจดหมาย</p>'}`;
+    panel.querySelectorAll('li').forEach((li, i) => { // written text is always shown as plain text
+      li.querySelector('b').textContent = mails[i].title;
+      li.querySelector('.mail-body').textContent = mails[i].body;
+    });
   }
 
   function drawMissions() {
@@ -3089,7 +3119,6 @@
     const myList = st.myAuctions || [];
     const activeMine = myList.filter(a => a.status === 'active');
     const market = st.marketAuctions;
-    if (market.length === 0 && !marketLoading) loadMarket(false);
     const listableIds = Object.keys(st.owned).filter(id => BY_ID[id] && !st.owned[id].locked);
 
     const stage = $('stage');
@@ -3097,7 +3126,7 @@
       <div class="section-head">
         <div>
           <div class="section-title">ประมูลการ์ด (Auction House)</div>
-          <div class="section-desc">ตั้งขายการ์ดในตลาดประมูล 24 ชั่วโมง หรือเลือกซื้อการ์ดจากนักสะสมคนอื่น</div>
+          <div class="section-desc">ซื้อขายการ์ดกับผู้เล่นคนอื่น ตั้งขายได้ครั้งละ 24 ชั่วโมง</div>
         </div>
         <span class="wallet-pill">กำลังลงประมูล ${activeMine.length} รายการ</span>
       </div>
@@ -3105,6 +3134,7 @@
       <div class="auction-rule-bar">
         <span>ค่าธรรมเนียมลงประมูล: <strong style="color:var(--gold)">${fmt(E.AUCTION_FEE)} เหรียญ</strong></span>
         <span>ระยะเวลาประมูล: <strong style="color:var(--text)">1 วัน (24 ชั่วโมง)</strong></span>
+        <span>เมื่อขายได้: <strong style="color:var(--text)">รับราคาขายเต็ม แต่ไม่คืนค่าธรรมเนียม</strong></span>
         <span>หากหมดเวลาไม่มีผู้ซื้อ: <strong style="color:#22c55e">คืนการ์ด + คืนเงิน ${fmt(E.AUCTION_FEE)} เหรียญเต็มจำนวน</strong></span>
       </div>
 
@@ -3123,7 +3153,7 @@
                 return `<option value="${id}">[${r.grade} • ${r.label}] ${c.name}${own.shiny ? ' (SHINY)' : ''} — มี x${own.copies} ใบ</option>`;
               }).join('')}
             </select>
-            <input class="auction-input" id="auc-price-input" type="number" min="100" max="999999" step="50" value="1500" placeholder="ตั้งราคาขาย (เหรียญ)" />
+            <input class="auction-input" id="auc-price-input" type="number" min="100" max="999999" step="50" value="5000" placeholder="ตั้งราคาขาย (เหรียญ)" />
             <button class="btn btn-primary" id="btn-list-auction">ลงประมูล (-${fmt(E.AUCTION_FEE)} เหรียญ)</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
@@ -3132,6 +3162,7 @@
             <button class="chip" data-quick-price="3000">3,000 เหรียญ</button>
             <button class="chip" data-quick-price="5000">5,000 เหรียญ</button>
           </div>
+          <div class="auction-net" id="auc-net" role="status"></div>
         ` : `
           <div style="padding:10px 0;font-size:13px;color:var(--muted)">
             ยังไม่มีการ์ดที่พร้อมลงประมูล (ต้องมีการ์ดที่ปลดล็อกแล้วอย่างน้อย 1 ใบในคลัง)
@@ -3151,7 +3182,7 @@
         <div class="bento-head">
           <div>
             <div class="bento-title">ตลาดประมูลการ์ด</div>
-            <div class="bento-sub">คลิกการ์ดเพื่อดู 3D หรือกดซื้อทันที</div>
+            <div class="bento-sub">การ์ดที่ผู้เล่นคนอื่นลงขาย • คลิกการ์ดเพื่อดู 3D หรือกดซื้อทันที</div>
           </div>
           <button class="btn btn-sm" id="btn-refresh-market">รีเฟรชตลาด</button>
         </div>
@@ -3163,8 +3194,22 @@
       btn.addEventListener('click', () => {
         const inp = $('auc-price-input');
         if (inp) inp.value = btn.dataset.quickPrice;
+        showNet();
       });
     });
+
+    // What the seller really gains, since the fee is kept when the card is sold
+    const showNet = () => {
+      const net = Number($('auc-price-input').value || 0) - E.AUCTION_FEE;
+      $('auc-net').textContent = net > 0
+        ? `ถ้าขายได้ กำไรหลังหักค่าธรรมเนียม ${fmt(net)} เหรียญ`
+        : `ราคานี้ขายได้ก็ไม่คุ้มค่าธรรมเนียม (${fmt(net)} เหรียญ)`;
+      $('auc-net').classList.toggle('loss', net <= 0);
+    };
+    if ($('auc-price-input')) {
+      $('auc-price-input').addEventListener('input', showNet);
+      showNet();
+    }
 
     $('btn-list-auction')?.addEventListener('click', async () => {
       const cardId = $('auc-card-select')?.value;
@@ -3191,11 +3236,12 @@
         box.className = 'auction-item';
         box.appendChild(createCardEl(item.cardId, {
           entry: { copies: 1, shiny: item.isShiny, locked: false },
-          badge: item.status === 'active' ? 'AUCTION' : 'คืนแล้ว',
+          badge: { active: 'AUCTION', sold: 'ขายแล้ว' }[item.status] || 'คืนแล้ว',
           onClick: () => openInspectModal(item.cardId),
         }));
         const statusTxt = item.status === 'active'
           ? formatTimeLeft(item.expiresAt)
+          : item.status === 'sold' ? `ขายแล้ว • ได้รับ ${fmt(item.price)} เหรียญ`
           : 'หมดเวลา 1 วัน • คืนการ์ด + เงินแล้ว';
         box.insertAdjacentHTML('beforeend', `
           <div class="auction-item-meta">
@@ -3206,7 +3252,7 @@
             <span>ค่าธรรมเนียมมัดจำ</span>
             <span>${fmt(item.fee)} เหรียญ</span>
           </div>
-          <div class="auction-status-pill${item.status === 'refunded' ? ' refunded' : ''}" style="text-align:center">${statusTxt}</div>
+          <div class="auction-status-pill${item.status === 'active' ? '' : ' refunded'}" style="text-align:center">${statusTxt}</div>
         `);
         myGrid.appendChild(box);
       });
@@ -3215,7 +3261,7 @@
     const mGrid = $('market-auction-grid');
     const available = market.filter(m => !m.sold && BY_ID[m.cardId]);
     if (available.length === 0) {
-      mGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:6px 0">สินค้าในรอบนี้ถูกซื้อหมดแล้ว — กดรีเฟรชตลาดเพื่อดูรอบใหม่</div>';
+      mGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:6px 0">ยังไม่มีผู้เล่นคนอื่นลงขายการ์ดตอนนี้ — ลองกดรีเฟรชอีกครั้งภายหลัง</div>';
     } else {
       available.forEach(item => {
         const box = document.createElement('div');
@@ -3247,6 +3293,7 @@
         if (!res.ok) {
           playSfx('locked');
           toast(res.message);
+          if (res.state) renderAuction(); // someone else was faster: show what is left
           return;
         }
         playSfx('sell');
@@ -3265,6 +3312,7 @@
   function switchTab(tab) {
     if (tab !== 'stage') activeBattle = null;
     currentTab = tab;
+    if (tab === 'auction') loadMarket(true); // other players list and buy all the time
     document.querySelectorAll('.sb-cat-card[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (window.innerWidth <= 960) $('app-shell')?.classList.add('sb-collapsed');
     syncBgm();
@@ -3371,7 +3419,7 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest?.(CLICK_SEL);
     if (!el) return;
-    if (CUSTOM_CLICK_IDS.has(el.id) || el.dataset.mission) return;
+    if (CUSTOM_CLICK_IDS.has(el.id) || el.dataset.mission || el.dataset.mail) return;
     if (CLOSE_IDS.has(el.id)) { playSfx('close'); return; }
     playSfx('click');
   });
@@ -3392,24 +3440,33 @@
   }
   // Daily missions: a small panel beside the coins. The server counts the opened cards and pays.
   $('btn-mission').addEventListener('click', () => {
-    openMissions($('mission-panel').hidden);
+    openPanel('mission', $('mission-panel').hidden);
     const reset = E.getState().missions?.resetAt;
     if (reset && Date.now() > reset) E.refresh(); // midnight has passed since the last answer
   });
-  $('mission-panel').addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-mission]');
+  $('btn-mail').addEventListener('click', () => {
+    const open = $('mail-panel').hidden;
+    openPanel('mail', open);
+    if (open) E.refresh(); // new mail may have come since the page was opened
+  });
+  const claimFrom = (name, claim, done) => $(`${name}-panel`).addEventListener('click', async (e) => {
+    const btn = e.target.closest(`[data-${name}]`);
     if (!btn) return;
     btn.disabled = true;
-    const res = await E.claimMission(Number(btn.dataset.mission));
+    const res = await claim(Number(btn.dataset[name]));
     playSfx(res.ok ? 'welcome' : 'locked');
-    toast(res.ok ? `ภารกิจสำเร็จ: รับ +${fmt(res.coins)} เหรียญแล้ว` : res.message);
+    toast(res.ok ? `${done}: รับ +${fmt(res.coins)} เหรียญแล้ว` : res.message);
     updateHUD();
-    ($('mission-panel').querySelector('[data-mission]') || $('btn-mission')).focus();
+    ($(`${name}-panel`).querySelector(`[data-${name}]`) || $(`btn-${name}`)).focus();
   });
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#mission')) openMissions(false); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('mission-panel').hidden) { openMissions(false); $('btn-mission').focus(); }
-  });
+  claimFrom('mission', E.claimMission, 'ภารกิจสำเร็จ');
+  claimFrom('mail', E.claimMail, 'ของขวัญจากกล่องจดหมาย');
+  for (const name of ['mission', 'mail']) {
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest(`#${name}`)) openPanel(name, false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$(`${name}-panel`).hidden) { openPanel(name, false); $(`btn-${name}`).focus(); }
+    });
+  }
   $('btn-daily').addEventListener('click', doClaimBonus);
   $('sb-welcome-btn').addEventListener('click', doClaimBonus);
   $('btn-toggle-sb').addEventListener('click', () => $('app-shell').classList.toggle('sb-collapsed'));
@@ -3495,7 +3552,8 @@
   });
 
   // Called by server.js after signing in and when it refreshes the account
-  E.onChange = ({ refunded }) => {
+  E.onChange = ({ refunded, sales = [] }) => {
+    sales.forEach(s => toast(`ขาย ${BY_ID[s.cardId]?.name || s.cardId} ได้แล้ว: รับ +${fmt(s.price)} เหรียญ`));
     if (refunded > 0) toast(`หมดเวลาประมูล ${refunded} รายการ (ไม่มีผู้ซื้อ): คืนการ์ดและค่าธรรมเนียมแล้ว`);
     if (activeBattle) updateHUD(); else render();
   };

@@ -132,7 +132,7 @@
   }
   const section = (title, rows) => { const s = el('section', 'fr-section'); s.append(el('h3', '', title), ...rows); return s; };
 
-  const requestBtn = name => button('เพิ่มเพื่อน', () => act('friend_request', { p_name: name }));
+  const requestBtn = name => button('เพิ่มเพื่อน', () => act('friend_request', { p_name: name }, `ส่งคำขอเป็นเพื่อนถึง ${name} แล้ว`));
   const answerBtns = name => [button('รับ', () => act('friend_respond', { p_name: name, p_accept: true }), 'btn btn-primary btn-sm'), button('ปฏิเสธ', () => act('friend_respond', { p_name: name, p_accept: false }))];
   const cancelBtn = name => button('ยกเลิกคำขอ', () => act('friend_remove', { p_name: name }));
   const inviteBtn = name => button('ชวนเข้า WHITE ROOM', () => act('invite_friend', { p_name: name, p_room: window.WhiteRoom?.net?.roomNo || 1 }, `ชวน ${name} แล้ว`));
@@ -146,9 +146,11 @@
     const rows = list => list.map(f => person(f.username, f.status, statusText(f, res.serverNow), f.status === 'offline' ? [] : [inviteShort(f.username)]));
     const out = [];
     if (res.incoming.length) out.push(section(`คำขอเป็นเพื่อน (${res.incoming.length})`, res.incoming.map(n => person(n, '', '', answerBtns(n)))));
-    out.push(section(`ออนไลน์ (${on.length})`, on.length ? rows(on) : [el('p', 'fr-note', res.friends.length ? 'ยังไม่มีเพื่อนออนไลน์' : 'ยังไม่มีเพื่อน ค้นหาชื่อผู้เล่นด้านบนเพื่อส่งคำขอ')]));
+    out.push(section(`ออนไลน์ (${on.length})`, on.length ? rows(on) : [el('p', 'fr-note', res.friends.length ? 'ยังไม่มีเพื่อนออนไลน์' : 'ยังไม่มีเพื่อน กดเพิ่มเพื่อนจากรายชื่อด้านล่าง หรือค้นหาชื่อด้านบน')]));
+    const more = (res.suggested || []).map(n => person(n, '', '', [requestBtn(n)]));
     if (off.length) out.push(section(`ออฟไลน์ (${off.length})`, rows(off)));
     if (res.outgoing.length) out.push(section(`คำขอที่ส่งไป (${res.outgoing.length})`, res.outgoing.map(n => person(n, '', 'รออีกฝ่ายตอบ', [cancelBtn(n)]))));
+    if (more.length) out.push(section('ผู้เล่นที่แอดได้', more));
     return out;
   }
   const inviteShort = name => { const b = inviteBtn(name); b.textContent = 'ชวน'; b.title = 'ชวนเข้า WHITE ROOM'; return b; };
@@ -158,7 +160,7 @@
     if (!res.ok) return [el('p', 'fr-note', res.message)];
     const words = { friend: 'เป็นเพื่อนกันแล้ว', outgoing: 'ส่งคำขอแล้ว', incoming: 'ขอเป็นเพื่อนกับคุณ', none: '' };
     return [section(`ผลค้นหา "${query}"`, res.players.length ? res.players.map(p => person(p.username, '', words[p.relation], actionsFor(p.relation, p.username)))
-      : [el('p', 'fr-note', 'ไม่พบผู้เล่นที่ชื่อขึ้นต้นด้วยคำนี้')])];
+      : [el('p', 'fr-note', 'ไม่พบผู้เล่นชื่อนี้')])];
   }
 
   async function profileView({ who }) {
@@ -248,6 +250,6 @@
     go(query ? { name: 'search', query } : { name: 'list' });
   };
 
-  document.getElementById('sb-friends-btn').addEventListener('click', open);
+  for (const id of ['sb-friends-btn', 'btn-friends']) document.getElementById(id).addEventListener('click', open);
   window.GameFriends = { open, close, badge: () => requests };
 })();
