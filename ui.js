@@ -373,7 +373,7 @@
       const inspect = $('inspect-overlay');
       const top = document.querySelector('.card-zoom-overlay')
         || (inspect.classList.contains('hidden') ? null : inspect);
-      document.querySelectorAll('video.tcg-art-img').forEach(v => {
+      document.querySelectorAll('video.tcg-art-img, video.card-back-art').forEach(v => {
         const visible = top ? top.contains(v) : !inspect.contains(v);
         if (!visible) v.pause();
         else if (v.paused) v.play().catch(() => {});
@@ -2490,6 +2490,10 @@
       : card.madoka
         ? 'assets/madoka_pack.png?v=2'
         : 'assets/shadow_back.png';
+    // The Shiny version of a card can have a moving back; the normal version keeps the still one
+    const backArtHtml = (shiny) => shiny && card.shinyBackVideo
+      ? `<video class="card-back-art" src="${card.shinyBackVideo}" poster="${card.shinyBackPoster || backArtImg}" autoplay loop muted playsinline preload="auto"></video>`
+      : `<img class="card-back-art" src="${backArtImg}" alt="${cardPack.name} Back" />`;
     const p = card.passive || { name: 'None', desc: 'ไม่มีความสามารถติดตัว' };
     const sk = card.skill || null;
     const pTags = [];
@@ -2511,7 +2515,7 @@
       <div class="flip-face front" id="inspect-front"></div>
       <div class="flip-face back" style="--pack-border:${activeBorder}">
         <div class="card-back-inner" id="card-back-inner">
-          <img class="card-back-art" src="${backArtImg}" alt="${cardPack.name} Back" />
+          ${backArtHtml(!!(own && own.shiny))}
           <div class="card-back-tap-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
@@ -2672,6 +2676,10 @@
           packBorder: activeBorder,
           entry: previewingShiny ? { copies: own ? own.copies : 1, shiny: true, locked: own ? own.locked : false } : own,
         }));
+      }
+      if (card.shinyBackVideo) {
+        flipInner.querySelector('.card-back-art').outerHTML = backArtHtml(previewingShiny);
+        syncShinyClips();
       }
       const btn = $('ins-shiny-preview');
       if (btn) btn.textContent = previewingShiny ? 'ดูภาพปกติ' : 'ดูภาพ Shiny';
