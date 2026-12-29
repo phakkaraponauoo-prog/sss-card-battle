@@ -45,7 +45,7 @@ function limiter(count, windowMs) {
 }
 
 export class RoomNet {
-  // on: { session, status, join, leave, profile, move, chat, emote, greet, show }
+  // on: { session, status, join, leave, profile, move, chat, emote, greet, show, duel }
   constructor(on, { maxPlayers = MAX_PLAYERS, roomPrefix = 'white-room-v2', direct = true, relay = true, room = 1 } = {}) {
     Object.assign(this, { on, maxPlayers, roomPrefix, useDirect: direct, useRelay: relay });
     this.roomNo = Math.min(MAX_ROOMS, Math.max(1, room));
@@ -117,7 +117,7 @@ export class RoomNet {
     }
     this.room = room;
     const act = {};
-    for (const key of ['profile', 'move', 'chat', 'emote', 'greet', 'show']) {
+    for (const key of ['profile', 'move', 'chat', 'emote', 'greet', 'show', 'duel']) {
       act[key] = room.makeAction(key);
       act[key].onMessage((data, { peerId }) => {
         if (!live()) return;
@@ -204,6 +204,8 @@ export class RoomNet {
       if (EMOTES.includes(d) && player.emoteGate()) this.on.emote(id, d);
     } else if (key === 'show') {
       if (Array.isArray(d) && d.length === 3 && d.every(Number.isFinite)) this.on.show?.(id, d);
+    } else if (key === 'duel') {
+      this.on.duel?.(); // only a hint to ask the server; it carries no result
     } else if (key === 'greet') {
       if (player.emoteGate()) this.on.greet(id);
     }
@@ -302,6 +304,7 @@ export class RoomNet {
     this.show = show;
     this.send('show', show);
   }
+  pokeDuel() { this.send('duel', 1); }
   greet(id) {
     if (!this.emoteGate()) return false;
     this.send('greet', 1, id);

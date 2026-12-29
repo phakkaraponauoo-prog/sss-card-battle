@@ -115,7 +115,7 @@ function plateTexture(card) {
   return tex;
 }
 
-class FloatingCard {
+export class FloatingCard {
   constructor(lib, card, boost, playVideo) {
     const look = LOOK[card.rarity];
     this.card = card;
@@ -168,6 +168,8 @@ class FloatingCard {
     plate.position.set(0, -0.93, 0.03);
     plate.renderOrder = 5;
     this.outer.add(plate);
+    this.plate = plate;
+    this.extras = []; // glow and particles
 
     if (look.power) {
       const glow = new THREE.Mesh(lib.glow, keep(new THREE.ShaderMaterial({
@@ -177,6 +179,7 @@ class FloatingCard {
       glow.position.z = -0.56; // behind the card even when it is turned edge-on
       glow.scale.setScalar(1.12);
       this.outer.add(glow);
+      this.extras.push(glow);
     }
     const dots = Math.round(look.dots * boost);
     if (dots) {
@@ -188,6 +191,7 @@ class FloatingCard {
       })));
       points.frustumCulled = false;
       this.outer.add(points);
+      this.extras.push(points);
     }
   }
 

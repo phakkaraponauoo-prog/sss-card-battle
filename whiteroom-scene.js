@@ -209,12 +209,13 @@ export class Hologram {
     p.set(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
     this.group.rotation.y = a.yaw + wrapAngle(b.yaw - a.yaw) * k;
     this.pitch = a.pitch + (b.pitch - a.pitch) * k;
-    this.shadow.position.y = 0.012 - p.y;
+    this.shadow.position.y = 0.012 - p.y + (this.sitting ? 0.42 : 0);
     this.shadow.scale.setScalar(1 + p.y * 0.5);
 
     const speed = Math.hypot(p.x - px, p.z - pz) / Math.max(dt, 0.001);
     this.stride += (Math.min(1, speed / 3.5) - this.stride) * Math.min(1, dt * 10);
     this.phase += dt * 8.5;
+    if (this.sitting) p.y -= 0.42;
     this.pose(now, p.y > 0.05);
     return true;
   }
@@ -229,6 +230,7 @@ export class Hologram {
     L[ARM_R].set(swing * 0.6 + idle, 0.13);
     L[LEG_L].set(swing * 0.65, 0);
     L[LEG_R].set(-swing * 0.65, 0);
+    if (this.sitting) { L[LEG_L].set(1.42, -0.06); L[LEG_R].set(1.42, 0.06); L[ARM_L].x = 0.55; L[ARM_R].x = 0.55; }
     if (airborne) { L[ARM_L].y = -0.7; L[ARM_R].y = 0.7; L[LEG_L].x = 0.4; L[LEG_R].x = -0.25; }
 
     if (this.emote) {

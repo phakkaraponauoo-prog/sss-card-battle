@@ -1,0 +1,349 @@
+// WHITE ROOM — the card duel table: two seats, four cards each, three moves.
+// The server owns the whole duel (supabase/05_duel.sql). This file draws it and sends the player's choice.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
+import { FloatingCard, cardArt } from './whiteroom-showcase.js?v=2';
+
+const { RARITIES, BY_ID } = window.GameData;
+const TABLE = { w: 1.9, d: 1.5, h: 0.74, clear: 1.75 }; // clear: how close a standing player can walk
+const SEAT_Z = 1.14, SIT_DROP = 0.42, REACH = 2.9;
+const REVEAL_MS = 1500; // both moves are shown this long before the next round
+const MOVES = { attack: 'ต่อสู้', defend: 'ป้องกัน', dodge: 'หลบหลีก' };
+const REASON = { ko: '', left: 'อีกฝ่ายออกจากโต๊ะ', idle: 'ไม่เลือกท่าครบ 3 ตา', limit: 'ครบ 40 ตา ตัดสินจากเลือดที่เหลือ' };
+const side = i => (i === 0 ? 1 : -1); // seat 1 is on the +z side
+
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+function buildTable(shadow) {
+  const group = new THREE.Group();
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: 'varying vec3 vN; void main() { vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vN; void main() { float l = dot(normalize(vN), normalize(vec3(0.35, 1.0, 0.55))); gl_FragColor = vec4(vec3(0.86 + 0.14 * clamp(l * 0.5 + 0.5, 0.0, 1.0)), 1.0); }',
+  });
+  const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); group.add(m); return geo; };
+  const geos = [
+    add(new THREE.BoxGeometry(TABLE.w, 0.05, TABLE.d), 0, TABLE.h - 0.025, 0),
+    add(new THREE.BoxGeometry(0.3, TABLE.h - 0.09, 0.3), 0, (TABLE.h - 0.05) / 2 + 0.02, 0),
+    add(new THREE.BoxGeometry(0.95, 0.04, 0.75), 0, 0.02, 0),
+  ];
+  const stool = new THREE.CylinderGeometry(0.23, 0.2, SIT_DROP, 32);
+  geos.push(stool);
+  for (const i of [0, 1]) add(stool, 0, SIT_DROP / 2, side(i) * SEAT_Z);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), shadow);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0.008;
+  geos.push(ground.geometry);
+  group.add(ground);
+  return { group, dispose() { group.removeFromParent(); mat.dispose(); geos.forEach(g => g.dispose()); } };
+}
+
+// me: the player's own pose. getNet(): the room connection. players: id -> { holo }.
+export function createDuel({ root, scene, showcase, engine, me, players, getNet, log, onSeat }) {
+  const call = window.GameServer.call;
+  const table = buildTable(scene.shared.shadowMat);
+  scene.scene.add(table.group);
+
+  const hud = el('div', 'wr-score'); hud.hidden = true;
+  const sit = el('button', 'wr-sit'); sit.hidden = true; sit.type = 'button';
+  const box = el('section', 'wr-duel'); box.hidden = true; box.setAttribute('aria-label', 'ประชันการ์ด');
+  const pops = el('div', 'wr-tags');
+  root.append(pops, hud, sit, box);
+
+  let state = null, room = 0, seat = -1, closed = false, timer = 0, soon = 0, busy = false;
+  let picking = true, picks = [], drawn = '', skew = 0;
+  let reveal = null;                 // { last, until } while a finished round is shown
+  const shown = { cur: [0, 0], hp: [[], []] };
+  const cards = [[], []];            // FloatingCard per seat, by position in the team
+  const leaving = [];
+
+  // ---------- Talking to the server ----------
+  async function send(fn, args) {
+    const res = await call(fn, { p_room: room, ...args });
+    const view = res.ok ? res : res.view;
+    if (view) apply(view);
+    return res;
+  }
+  async function refresh() {
+    clearTimeout(timer);
+    if (closed || !room) return;
+    await send('duel_get', { p_room_id: seat >= 0 ? getNet().id : null });
+    if (!closed) timer = setTimeout(refresh, seat >= 0 ? 2000 : 5000);
+  }
+  // Another player says something changed at the table: look now instead of waiting for the next check
+  function poke() { if (!soon) soon = setTimeout(() => { soon = 0; refresh(); }, 120); }
+  async function act(fn, args) {
+    if (busy) return { ok: false };
+    busy = true; draw();
+    const res = await send(fn, args);
+    busy = false;
+    if (res.ok) getNet().pokeDuel(); else if (res.message) log(res.message);
+    draw(true);
+    return res;
+  }
+
+  function apply(view) {
+    if (closed || view.room !== room || (state && view.version < state.version)) return;
+    const before = state;
+    state = view;
+    skew = Date.now() - view.serverNow;
+    const mine = view.you - 1;
+    if (mine !== seat) { seat = mine; picking = true; takeSeat(); }
+    // A newly finished round is played out before the table moves on
+    const fresh = view.last && before && view.phase !== 'wait' && (before.last?.round !== view.last.round || before.phase === 'wait');
+    if (fresh && before.phase === 'fight') startReveal(view.last);
+    else if (!reveal) settle();
+    if (view.phase === 'fight' && before?.phase !== 'fight') { picking = false; reveal = null; settle(); }
+    if (view.phase === 'done' && before?.phase === 'fight') log(resultText(view.result));
+    draw();
+  }
+  function settle() {
+    [0, 1].forEach(i => {
+      const s = state?.seats[i];
+      shown.cur[i] = s?.cur || 0;
+      shown.hp[i] = (s?.team || []).map(c => c.hp);
+    });
+    syncCards();
+  }
+  function startReveal(last) {
+    reveal = { last, start: performance.now() };
+    [0, 1].forEach(i => {
+      pop(i, MOVES[last.act[i]], `wr-move ${last.act[i]}`, -0.12);
+      if (last.act[1 - i] === 'attack') setTimeout(() => { if (!closed) pop(i, last.dodged[i] ? 'หลบได้!' : `-${last.dmg[i]}`, last.dodged[i] ? 'wr-dodged' : 'wr-hit', 0.14); }, 450);
+    });
+    setTimeout(() => {
+      if (closed) return;
+      reveal = null;
+      settle(); draw(true);
+    }, REVEAL_MS);
+    setTimeout(() => { if (!closed && state) { [0, 1].forEach(i => { const c = shown.cur[i]; if (shown.hp[i][c] !== undefined) shown.hp[i][c] = state.seats[i]?.team?.[c]?.hp ?? shown.hp[i][c]; }); drawScore(); } }, 500);
+  }
+  const resultText = r => !r ? '' : `${r.winner ? `${r.name || 'ผู้เล่น'} ชนะการประชัน` : 'การประชันเสมอกัน'}${REASON[r.reason] ? ` (${REASON[r.reason]})` : ''}`;
+
+  // ---------- Sitting ----------
+  function takeSeat() {
+    root.classList.toggle('wr-seated', seat >= 0);
+    Object.assign(me, { vx: 0, vz: 0, vy: 0, y: 0 });
+    if (seat >= 0) {
+      const yaw = seat === 0 ? 0 : Math.PI;
+      Object.assign(me, { x: 0, z: side(seat) * SEAT_Z, yaw, camYaw: yaw, pitch: -0.12 });
+      onSeat();
+    } else if (Math.hypot(me.x, me.z) < TABLE.clear) me.z = Math.sign(me.z || 1) * (TABLE.clear + 0.3);
+  }
+  function freeSeat() {
+    if (!state || seat >= 0 || Math.hypot(me.x, me.z) > REACH) return -1;
+    const near = me.z >= 0 ? 0 : 1;
+    if (state.phase === 'fight') return -1;
+    return [near, 1 - near].find(i => !state.seats[i]?.rid) ?? -1;
+  }
+  async function sitDown() {
+    const i = freeSeat();
+    if (i < 0) return;
+    await act('duel_sit', { p_seat: i + 1, p_room_id: getNet().id });
+  }
+  sit.onclick = sitDown;
+
+  // ---------- Buttons and text ----------
+  const button = (text, fn, cls = 'wr-btn') => { const b = el('button', cls, text); b.type = 'button'; b.disabled = busy; b.onclick = fn; return b; };
+  const leaveBtn = text => button(text, () => act('duel_leave', {}));
+
+  function drawPicker() {
+    const own = Object.entries(engine.getState().owned).sort(([a, x], [b, y]) => engine.calcStats(b, y).power - engine.calcStats(a, x).power);
+    picks = picks.filter(id => own.some(([k]) => k === id));
+    const head = el('p', 'wr-duel-line', own.length < 4 ? `ต้องมีการ์ดต่างกันอย่างน้อย 4 แบบ (ตอนนี้มี ${own.length})` : `เลือกการ์ด 4 ใบ ตามลำดับที่จะลงสู้ (${picks.length}/4)`);
+    const grid = el('div', 'wr-picks wr-duel-picks');
+    own.forEach(([id, c]) => {
+      const b = el('button', 'wr-pick'), at = picks.indexOf(id), s = engine.calcStats(id, c);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(at >= 0));
+      const img = el('img'); img.src = cardArt(id, c.shiny).front; img.alt = '';
+      b.append(img, el('span', '', BY_ID[id].name), el('small', '', `HP ${s.hp} • ATK ${s.atk}`));
+      if (at >= 0) b.append(el('i', 'wr-order', String(at + 1)));
+      b.onclick = () => { if (at >= 0) picks.splice(at, 1); else if (picks.length < 4) picks.push(id); draw(true); };
+      grid.append(b);
+    });
+    const go = button('พร้อมประชัน', async () => { if ((await act('duel_ready', { p_cards: picks })).ok) { picking = false; draw(true); } }, 'wr-enter');
+    go.disabled = busy || picks.length !== 4;
+    const row = el('div', 'wr-duel-row');
+    row.append(leaveBtn('ลุกจากโต๊ะ'), go);
+    return [head, grid, row];
+  }
+
+  function draw(force) {
+    drawScore();
+    const mine = seat >= 0 && state?.seats[seat];
+    box.hidden = !mine;
+    if (!mine) { drawn = ''; return; }
+    const other = state.seats[1 - seat];
+    const mode = reveal ? 'reveal' : state.phase === 'fight' ? 'fight' : state.phase === 'done' && !picking ? 'done' : mine.ready ? 'ready' : 'pick';
+    const key = [mode, busy, state.round, mine.mine, other?.chosen, other?.name, picks].join('|');
+    if (!force && key === drawn) return;
+    drawn = key;
+    const scroll = box.querySelector('.wr-duel-picks')?.scrollTop || 0;
+    if (mode === 'pick') box.replaceChildren(...drawPicker());
+    if (mode === 'ready') { const row = el('div', 'wr-duel-row'); row.append(leaveBtn('ลุกจากโต๊ะ')); box.replaceChildren(el('p', 'wr-duel-line', other?.rid ? `รอ ${other.name} เลือกการ์ด…` : 'พร้อมแล้ว รอคู่แข่งมานั่งอีกฝั่ง'), row); }
+    if (mode === 'fight' || mode === 'reveal') {
+      const row = el('div', 'wr-moves');
+      for (const [move, label] of Object.entries(MOVES)) {
+        const b = button(label, () => act('duel_act', { p_round: state.round, p_act: move }), `wr-act ${move}`);
+        b.disabled = busy || mode === 'reveal' || !!mine.mine;
+        b.setAttribute('aria-pressed', String(mode === 'fight' && mine.mine === move));
+        row.append(b);
+      }
+      const text = mode === 'reveal' ? 'ผลของตานี้' : mine.mine ? 'รออีกฝ่ายเลือกท่า…' : mine.charge ? 'เลือกท่า • โจมตีครั้งนี้แรงขึ้น 35%' : 'เลือกท่า';
+      const line = el('p', 'wr-duel-line', text);
+      const quit = leaveBtn('ยอมแพ้'); quit.classList.add('wr-quit');
+      box.replaceChildren(line, row, quit);
+    }
+    if (mode === 'done') {
+      const r = state.result, won = r?.winner === seat + 1;
+      const row = el('div', 'wr-duel-row');
+      row.append(leaveBtn('ลุกจากโต๊ะ'), button('ประชันอีกครั้ง', () => { picking = true; draw(true); }, 'wr-enter'));
+      box.replaceChildren(el('h2', '', !r?.winner ? 'เสมอกัน' : won ? 'คุณชนะ!' : 'คุณแพ้'), el('p', 'wr-duel-line', REASON[r?.reason] || ''), row);
+    }
+    const grid = box.querySelector('.wr-duel-picks');
+    if (grid) grid.scrollTop = scroll;
+  }
+
+  // Names, health and time left; also for anyone watching nearby
+  function drawScore() {
+    const live = state && state.phase !== 'wait' && state.seats.every(s => s?.team?.length) && (seat >= 0 || Math.hypot(me.x, me.z) < 7);
+    hud.hidden = !live;
+    if (!live) return;
+    const order = seat === 1 ? [1, 0] : [0, 1]; // the player's own side is always on the left
+    hud.replaceChildren(...order.flatMap((i, n) => {
+      const s = state.seats[i], cur = Math.min(3, shown.cur[i]), c = s.team[cur], hp = shown.hp[i][cur] ?? 0;
+      const col = el('div', 'wr-side');
+      const bar = el('div', 'wr-hp'), fill = el('i');
+      fill.style.width = `${Math.max(0, hp / c.maxHp * 100)}%`;
+      if (hp / c.maxHp < 0.3) fill.className = 'low';
+      bar.append(fill);
+      col.append(el('b', '', i === seat ? 'คุณ' : s.name || 'ออกไปแล้ว'), el('span', '', BY_ID[c.cardId].name), bar,
+        el('small', '', `HP ${hp}/${c.maxHp} • เหลือ ${Math.max(0, 4 - shown.cur[i])} ใบ`));
+      return n ? [el('div', 'wr-clock'), col] : [col];
+    }));
+    tickClock();
+  }
+  function tickClock() {
+    const clock = hud.querySelector('.wr-clock');
+    if (!clock || !state) return;
+    const left = state.phase === 'fight' && state.deadline ? Math.max(0, Math.ceil((state.deadline + skew - Date.now()) / 1000)) : null;
+    const text = left === null ? 'จบ' : String(Math.min(20, left));
+    if (clock.textContent !== text) clock.textContent = text;
+  }
+
+  // ---------- Cards on the table ----------
+  const keyOf = c => `${c.cardId}|${c.shiny}|${c.level}|${c.fuse}|${c.evo}`;
+  function syncCards() {
+    [0, 1].forEach(i => {
+      const team = state?.seats[i]?.team || [];
+      for (let n = 0; n < 4; n++) {
+        const want = team[n] && n >= shown.cur[i] ? keyOf(team[n]) : null, have = cards[i][n];
+        if (have && have.key !== want) { leaving.push(have); cards[i][n] = null; }
+        if (want && !cards[i][n]) {
+          const card = new FloatingCard(showcase.lib, team[n], 0.6, false);
+          card.key = want;
+          card.lay = n > shown.cur[i] ? 1 : 0; // 1 = lying on the table, 0 = standing in play
+          scene.scene.add(card.outer);
+          cards[i][n] = card;
+        }
+      }
+    });
+  }
+
+  const point = new THREE.Vector3(), flat = new THREE.Quaternion(), up = new THREE.Quaternion(), euler = new THREE.Euler();
+  // The two cards in play stand side by side as seen from where the viewer is, each toward its owner's side
+  const spread = { x: -0.44, z: 0.1 };
+  let flip = 1, fit = 1; // fit shrinks the pair on a narrow phone screen
+  function aim(cam, dt) {
+    const { fov, aspect } = scene.camera;
+    fit = seat >= 0 ? Math.min(1, Math.tan(fov * Math.PI / 360) * aspect * 1.05 / 0.7) : 1;
+    if (seat >= 0) { spread.x = -0.44 * fit; spread.z = 0.1; return; }
+    const d = Math.hypot(cam.x, cam.z) || 1, rx = cam.z / d, rz = -cam.x / d;
+    flip += ((rz >= 0 ? 1 : -1) - flip) * Math.min(1, dt * 5);
+    spread.x = rx * 0.44 * flip; spread.z = rz * 0.44 * flip;
+  }
+  const spot = i => [spread.x * side(i), 1.24, spread.z * side(i)];
+  function pop(i, text, cls, lift) {
+    const node = el('div', `wr-pop ${cls}`, text);
+    const [x, y, z] = spot(i);
+    node.at = [x, y + lift, z];
+    pops.append(node);
+    setTimeout(() => node.remove(), REVEAL_MS);
+  }
+
+  function update(now, dt) {
+    const t = (Date.now() / 1000) % 3600, cam = scene.camera.position;
+    aim(cam, dt);
+    const age = reveal ? (now - reveal.start) / 1000 : 9;
+    [0, 1].forEach(i => cards[i].forEach((c, n) => {
+      if (!c) return;
+      c.grow = Math.min(1, c.grow + dt * 2.5);
+      c.lay += ((n > shown.cur[i] ? 1 : 0) - c.lay) * Math.min(1, dt * 6);
+      const k = c.lay, s = side(i), [ax, ay, az] = spot(i);
+      const lunge = age < 0.7 ? Math.sin(Math.min(1, age / 0.7) * Math.PI) : 0;
+      const move = n === shown.cur[i] && reveal ? reveal.last.act[i] : null;
+      const reach = move === 'attack' ? -0.85 * lunge : move === 'dodge' ? 0.45 * lunge : 0; // toward or away from the other card
+      const x = ax * (1 + reach), z = az * (1 + reach);
+      const y = ay + Math.sin(t * 1.6 + i * 2) * 0.02 + (move === 'dodge' ? 0.12 * lunge : 0);
+      c.outer.position.set(x + ((n - 2) * 0.31 * s - x) * k, y + (TABLE.h + 0.012 - y) * k, z + (s * 0.4 - z) * k);
+      up.setFromEuler(euler.set(0, Math.atan2(cam.x - x, cam.z - z), 0));
+      flat.setFromEuler(euler.set(-Math.PI / 2, 0, i === 0 ? 0 : Math.PI));
+      c.outer.quaternion.slerpQuaternions(up, flat, k);
+      const height = 0.6 * fit + (0.38 - 0.6 * fit) * k;
+      c.outer.scale.setScalar(Math.max(0.001, height / 1.5 * c.grow * (move === 'defend' ? 1 - 0.08 * lunge : 1)));
+      c.inner.rotation.set(0, (1 - k) * Math.sin(t * 0.8 + i) * 0.12, 0);
+      for (const extra of c.extras) extra.visible = k < 0.4;
+      c.plate.visible = k < 0.4;
+    }));
+    for (let i = leaving.length - 1; i >= 0; i--) {
+      const c = leaving[i];
+      c.grow -= dt * 2.5;
+      c.outer.scale.multiplyScalar(0.92);
+      c.outer.position.y += dt * 0.4;
+      if (c.grow <= 0) { c.dispose(); leaving.splice(i, 1); }
+    }
+    for (const node of pops.children) {
+      point.set(...node.at).project(scene.camera);
+      node.style.transform = `translate(${((point.x + 1) / 2 * scene.width).toFixed(1)}px, ${((1 - point.y) / 2 * scene.height).toFixed(1)}px) translate(-50%, -100%)`;
+      node.hidden = point.z > 1;
+    }
+    // Seated players are drawn sitting, as long as they really are at their stool
+    for (const [id, p] of players) {
+      const i = state ? state.seats.findIndex(s => s?.rid === id) : -1;
+      p.holo.sitting = i >= 0 && Math.hypot(p.holo.group.position.x, p.holo.group.position.z - side(i) * SEAT_Z) < 0.4;
+    }
+    const free = freeSeat();
+    if (sit.hidden !== free < 0) sit.hidden = free < 0;
+    if (free >= 0) { const text = `${matchMedia('(pointer: coarse)').matches ? '' : '[F] '}นั่งประชันการ์ด`; if (sit.textContent !== text) sit.textContent = text; }
+    if ((update.at = (update.at || 0) + dt) > 0.5) { update.at = 0; drawScore(); }
+  }
+
+  return {
+    get seated() { return seat >= 0; },
+    sitDrop: SIT_DROP,
+    // Keeps standing players out of the table
+    block() {
+      const d = Math.hypot(me.x, me.z);
+      if (d < TABLE.clear) { const k = TABLE.clear / (d || 1); me.x = d ? me.x * k : 0; me.z = d ? me.z * k : TABLE.clear; }
+    },
+    key(code) {
+      if (code === 'KeyF') { sitDown(); return true; }
+      if (seat < 0) return false;
+      const move = { Digit1: 'attack', Digit2: 'defend', Digit3: 'dodge' }[code];
+      if (move && state.phase === 'fight' && !reveal && !state.seats[seat].mine) act('duel_act', { p_round: state.round, p_act: move });
+      return true;
+    },
+    setRoom(n) { if (n !== room) { room = n; state = null; seat = -1; settle(); takeSeat(); } refresh(); },
+    poke, update,
+    close() {
+      closed = true;
+      clearTimeout(timer); clearTimeout(soon);
+      if (seat >= 0) { call('duel_leave', { p_room: room }).then(() => {}); getNet()?.pokeDuel(); }
+      for (const c of [...cards.flat(), ...leaving]) c?.dispose();
+      table.dispose();
+    },
+  };
+}

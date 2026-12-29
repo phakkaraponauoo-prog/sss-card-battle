@@ -118,7 +118,59 @@
 .wr-detail .wr-credit { margin-top: 10px; font-size: 11px; }
 .wr-stat { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid #e6f3f6; font-size: 13px; }
 
+/* Card duel table */
+.wr-seated .wr-bottom, .wr-seated .wr-hint, .wr-seated .wr-greet, .wr-seated .wr-cross, .wr-seated .wr-stick, .wr-seated .wr-jump, .wr-seated [data-act=cards] { display: none; }
+.wr-sit {
+  position: absolute; left: 50%; bottom: 164px; transform: translateX(-50%); min-height: 46px; padding: 8px 22px; white-space: nowrap;
+  border: 0; border-radius: 12px; background: #00c4dc; color: #052a32; font-weight: 800;
+}
+.wr-score {
+  position: absolute; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(620px, calc(100vw - 24px));
+  display: grid; grid-template-columns: 1fr 48px 1fr; gap: 12px; align-items: center; pointer-events: none;
+}
+.wr-side { min-width: 0; display: grid; gap: 3px; padding: 8px 12px; border: 1px solid #cfe9ee; border-radius: 12px; background: rgba(255, 255, 255, 0.92); }
+.wr-side b, .wr-side span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-side span { font-size: 13px; }
+.wr-side small { font-size: 12px; color: #3d6c77; }
+.wr-hp { height: 9px; border-radius: 5px; background: #d9edf1; overflow: hidden; }
+.wr-hp i { display: block; height: 100%; border-radius: 5px; background: #00b8d4; }
+.wr-hp i.low { background: #e11d48; }
+.wr-clock { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid #00b8d4; border-radius: 50%; background: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wr-duel {
+  position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px));
+  display: grid; gap: 10px; justify-items: center;
+}
+.wr-duel h2 { padding: 2px 22px; border-radius: 12px; background: rgba(255, 255, 255, 0.94); font-size: 30px; }
+.wr-duel-line { padding: 3px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.88); font-weight: 700; text-align: center; }
+.wr-duel-line:empty { display: none; }
+.wr-duel-row { display: flex; gap: 8px; }
+.wr-duel-row button { min-height: 46px; padding: 6px 20px; }
+.wr-duel .wr-enter { border: 0; border-radius: 10px; background: #00c4dc; color: #052a32; font-weight: 800; }
+.wr-duel button:disabled { opacity: 0.5; cursor: default; }
+.wr-duel-picks { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: 38vh; padding: 10px; border: 1px solid #cfe9ee; border-radius: 14px; background: #fff; }
+.wr-duel-picks .wr-pick { position: relative; }
+.wr-order { position: absolute; right: 9px; top: 9px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #00c4dc; color: #052a32; font-weight: 800; font-style: normal; }
+.wr-moves { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.wr .wr-act { min-height: 64px; border: 2px solid; border-radius: 14px; background: #fff; font-size: 19px; font-weight: 800; }
+.wr .wr-act.attack { border-color: #e11d48; color: #be123c; }
+.wr .wr-act.defend { border-color: #0284c7; color: #0369a1; }
+.wr .wr-act.dodge { border-color: #0d9488; color: #0f766e; }
+.wr .wr-act:disabled { opacity: 1; border-color: #d5e3e7; color: #6d8790; }
+.wr .wr-act[aria-pressed=true]:disabled { opacity: 1; background: #e8fbfe; }
+.wr-quit { font-size: 12px; }
+.wr-pop { position: absolute; left: 0; top: 0; font-weight: 800; white-space: nowrap; }
+.wr-move { padding: 3px 12px; border-radius: 9px; background: #fff; border: 2px solid; }
+.wr-move.attack { color: #be123c; } .wr-move.defend { color: #0369a1; } .wr-move.dodge { color: #0f766e; }
+.wr-hit { font-size: 30px; color: #e11d48; text-shadow: 0 0 5px #fff, 0 0 5px #fff; }
+.wr-dodged { font-size: 22px; color: #0f766e; text-shadow: 0 0 5px #fff, 0 0 5px #fff; }
+
 @media (max-width: 720px), (pointer: coarse) {
+  .wr-score { top: calc(84px + env(safe-area-inset-top)); grid-template-columns: 1fr 40px 1fr; gap: 6px; }
+  .wr-side { padding: 6px 9px; }
+  .wr-clock { width: 40px; height: 40px; }
+  .wr-duel-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wr-sit { bottom: calc(260px + env(safe-area-inset-bottom)); }
+  .wr-seated .wr-log { bottom: calc(190px + env(safe-area-inset-bottom)); }
   .wr-panel, .wr-detail { max-height: calc(100% - 76px); }
   .wr-detail { grid-template-columns: 110px 1fr; gap: 14px; }
   .wr-bottom { flex-direction: column-reverse; align-items: stretch; gap: 8px; }

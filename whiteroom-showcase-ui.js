@@ -1,5 +1,5 @@
 // WHITE ROOM — the Card Showcase menu and the card detail window.
-import { MODES, SIZE, cardArt } from './whiteroom-showcase.js?v=1';
+import { MODES, SIZE, cardArt } from './whiteroom-showcase.js?v=2';
 
 const { RARITIES, BY_ID } = window.GameData;
 const el = (tag, cls, text) => {
