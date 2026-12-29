@@ -219,7 +219,7 @@ window.GameData = (() => {
     },
     {
       id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Legendary', element: 'Flame',
-      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso.jpg', backImg: 'assets/kyoko_rosso_back.jpg',
+      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso_garden.jpg', backImg: 'assets/kyoko_rosso_garden_back.jpg',
       skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.36, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 136% ATK' },
       passive: { name: 'Crimson Spear', fierceBonus: 0.20, crit: 0.22, desc: 'โจมตีตรงแรงขึ้น +20% และคริ +22%' },
       palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
