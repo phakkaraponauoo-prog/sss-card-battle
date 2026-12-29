@@ -12,82 +12,103 @@
   let filterRarity = 'All';
   let filterPack = 'shadow';
   let activeBattle = null;
+  const BGM_KEY = 'sss_bgm';
   let bgmEnabled = true;
+  try { bgmEnabled = localStorage.getItem(BGM_KEY) !== 'off'; } catch {}
 
-  // YouTube background music, one shared player
+  // Original background music, looped through Web Audio so the loop has no gap.
+  // The .m4a copies are for browsers that cannot decode Ogg: they carry `lead` seconds
+  // of the loop's end in front, and the loop's start again behind it.
   const BGM_TRACKS = {
-    stage: 'mVfGOyYV1kU',  // Griffin Tyler - Forgotten Shore [Shadow Slave OST]
-    madoka: 'UqpttJ4SFXU', // Sideralis - Sis Puella Magica! (Extended Reimagined Version)
+    stage: { file: 'assets/bgm_stage', length: 4032000 / 44100 },
+    madoka: { file: 'assets/bgm_madoka', length: 90 },
   };
-  const BGM_VOLUME = 22;
-  let ytPlayer = null;
-  let ytReady = false;
-  let loadedBgm = BGM_TRACKS.stage;
+  const BGM_VOLUME = 0.25;
+  const BGM_FADE = 0.5;
+  const BGM_LEAD = 0.25;
+  let bgmCtx = null;    // created on the first tap or key press: browsers block sound before that
+  let bgmPlaying = null; // { track, source, gain, startedAt, offset }
+  const bgmLoads = {};
   const bgmPositions = {}; // where each track was left, so it resumes instead of restarting
 
   function wantedBgm() {
-    if (!bgmEnabled) return null;
+    if (!bgmEnabled || document.hidden) return null;
     if (currentTab === 'stage') return BGM_TRACKS.stage;
     if (currentTab === 'packs' && PACKS[activePackIdx]?.id === 'madoka') return BGM_TRACKS.madoka;
     return null;
   }
 
-  function initBgmPlayer() {
-    if (ytPlayer || !window.YT || !window.YT.Player || !$('yt-bgm-host')) return;
-    ytPlayer = new window.YT.Player('yt-bgm-host', {
-      height: '1',
-      width: '1',
-      videoId: loadedBgm,
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        rel: 0,
-        origin: window.location.origin,
-      },
-      events: {
-        onReady: () => {
-          ytReady = true;
-          syncBgm();
-        },
-        onStateChange: (e) => {
-          if (e.data === window.YT.PlayerState.ENDED && wantedBgm() === loadedBgm) {
-            e.target.seekTo(0);
-            e.target.playVideo();
-          }
-        },
-      },
-    });
+  function loadBgm(track) {
+    const get = async (ext, start) => {
+      const res = await fetch(`${track.file}.${ext}?v=1`);
+      if (!res.ok) throw new Error(`BGM ${res.status}`);
+      const data = await res.arrayBuffer();
+      const buffer = await new Promise((ok, fail) => bgmCtx.decodeAudioData(data, ok, fail)?.catch(fail));
+      return { buffer, start };
+    };
+    if (!bgmLoads[track.file]) {
+      bgmLoads[track.file] = get('ogg', 0).catch(() => get('m4a', BGM_LEAD));
+      bgmLoads[track.file].catch(() => { delete bgmLoads[track.file]; }); // try again next time
+    }
+    return bgmLoads[track.file];
   }
 
-  function syncBgm() {
-    if (!ytPlayer) {
-      initBgmPlayer();
-      return;
-    }
-    if (!ytReady) return;
+  function stopBgm() {
+    if (!bgmPlaying) return;
+    const { track, source, gain, startedAt, offset } = bgmPlaying;
+    const now = bgmCtx.currentTime;
+    bgmPositions[track.file] = (offset + Math.max(0, now - startedAt)) % track.length;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, BGM_FADE / 4);
+    source.stop(now + BGM_FADE * 1.5);
+    bgmPlaying = null;
+  }
+
+  async function syncBgm() {
+    if (!bgmCtx) return;
+    const track = wantedBgm();
+    if (bgmPlaying && bgmPlaying.track === track) return;
+    stopBgm();
+    if (!track) return;
     try {
-      const track = wantedBgm();
-      if (!track) {
-        ytPlayer.pauseVideo();
-        return;
-      }
-      ytPlayer.setVolume(BGM_VOLUME);
-      if (track === loadedBgm) {
-        ytPlayer.playVideo();
-        return;
-      }
-      bgmPositions[loadedBgm] = ytPlayer.getCurrentTime() || 0;
-      loadedBgm = track;
-      ytPlayer.loadVideoById({ videoId: track, startSeconds: bgmPositions[track] || 0 });
+      const { buffer, start } = await loadBgm(track);
+      if (bgmPlaying || wantedBgm() !== track) return; // the player moved on while it loaded
+      const source = bgmCtx.createBufferSource();
+      const gain = bgmCtx.createGain();
+      const now = bgmCtx.currentTime;
+      const offset = bgmPositions[track.file] || 0;
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = start;
+      source.loopEnd = start + track.length;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.setTargetAtTime(BGM_VOLUME, now, BGM_FADE / 2);
+      source.connect(gain); gain.connect(bgmCtx.destination);
+      source.start(now, start + offset);
+      bgmPlaying = { track, source, gain, startedAt: now, offset };
+    } catch (err) {
+      console.warn('Background music could not be played', err);
+    }
+  }
+
+  function toggleBgm() {
+    bgmEnabled = !bgmEnabled;
+    try { localStorage.setItem(BGM_KEY, bgmEnabled ? 'on' : 'off'); } catch {}
+    syncBgm();
+  }
+
+  const BGM_GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
+  function unlockBgm() {
+    try {
+      bgmCtx = bgmCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (bgmCtx.state !== 'running') bgmCtx.resume();
+      syncBgm();
     } catch {}
   }
-  window.onYouTubeIframeAPIReady = () => initBgmPlayer();
-  if (window.YT && window.YT.Player) initBgmPlayer();
-
+  BGM_GESTURES.forEach((type) => document.addEventListener(type, () => {
+    if (!bgmCtx || bgmCtx.state !== 'running') unlockBgm();
+  }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', syncBgm);
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
   // Lightweight Web Audio synth SFX for pack tear & rarity reveal
@@ -522,7 +543,7 @@
           <span>ขายคืนรับเหรียญได้ทันที</span>
         </div>
         ${pack.id === 'madoka' ? `
-          <button class="btn btn-sm" id="btn-pack-bgm" style="margin-top:12px" title="Sis Puella Magica! (Extended Reimagined Version) — Sideralis">เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
+          <button class="btn btn-sm" id="btn-pack-bgm" style="margin-top:12px">เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
         ` : ''}
       </section>
 
@@ -557,9 +578,8 @@
     `;
 
     $('btn-pack-bgm')?.addEventListener('click', (e) => {
-      bgmEnabled = !bgmEnabled;
+      toggleBgm();
       e.currentTarget.textContent = `เพลงพื้นหลัง: ${bgmEnabled ? 'เปิด' : 'ปิด'}`;
-      syncBgm();
     });
 
     const pillBar = $('pack-pill-bar');
@@ -1480,8 +1500,7 @@
     });
 
     $('btn-stage-bgm')?.addEventListener('click', () => {
-      bgmEnabled = !bgmEnabled;
-      syncBgm();
+      toggleBgm();
       renderStage();
     });
 
@@ -1916,8 +1935,7 @@
     }
 
     $('bt-bgm')?.addEventListener('click', () => {
-      bgmEnabled = !bgmEnabled;
-      syncBgm();
+      toggleBgm();
       renderNightmareBattle();
     });
     $('bt-exit')?.addEventListener('click', () => {
