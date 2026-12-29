@@ -2272,3 +2272,116 @@ html[data-theme="dark"] .ms-reward { color: #fde047; }
   #mission-panel { left: 0; right: auto; }
   .under-bar { padding: 8px 12px 0; }
 }
+
+.inspect-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ---------- Phones: everything fits the screen, and no button is out of reach ---------- */
+@media (max-width: 600px) {
+  .section-title { font-size: 18px; line-height: 1.35; }
+  .section-head { gap: 10px; margin-bottom: 12px; }
+  .bento-card, .squad-bar, .auction-create-box { padding: 14px 12px; border-radius: 18px; margin-bottom: 14px; }
+  .chapter-tabs { padding-bottom: 8px; margin-bottom: 8px; }
+
+  /* Windows never grow past the screen; long ones scroll inside */
+  .overlay { padding: 12px; }
+  .summon-sheet, .reveal-container { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .reveal-container { padding: 14px 12px; border-radius: 20px; gap: 12px; }
+  .reveal-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; padding: 2px; }
+
+  /* Card details: a smaller card, with the sell buttons always in view */
+  .inspect-modal {
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 14px 14px 0; gap: 10px; border-radius: 20px; align-items: start; align-content: start;
+  }
+  .tilt-card-wrap { width: min(150px, 24vh); margin: 0 auto; }
+  .inspect-modal h2 { font-size: 18px !important; margin: 8px 0 2px !important; }
+  .inspect-modal .stat-bars { gap: 5px; margin: 8px 0; }
+  .inspect-modal .stat-row { padding: 6px 10px; font-size: 12.5px; gap: 10px; }
+  .inspect-modal .stat-row strong { text-align: right; }
+  .inspect-buttons {
+    position: sticky; bottom: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; margin: 10px -14px 0; padding: 10px 14px 14px;
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .inspect-buttons .btn { height: 42px; padding: 0 8px; }
+  #ins-sell { grid-column: 1 / -1; order: -1; height: 46px; font-size: 14px; }
+
+  /* Opening packs */
+  .pack-pill { min-width: 180px; height: 58px; border-radius: 16px; padding: 8px 14px; }
+  .booster-foil { width: 164px; height: 246px; }
+  .booster-foil.hero-center { transform: none; }
+  .buy-dock { flex-wrap: nowrap; gap: 6px; width: 100%; }
+  .stepper { gap: 2px; padding: 0; }
+  .step-val { min-width: 26px; }
+  .buy-dock .buy-cta { flex: 1; min-width: 0; padding: 0 6px; font-size: clamp(11px, 3.5vw, 13.5px); white-space: nowrap; }
+  .step-btn { width: 34px; }
+  .pack-stage { width: 100%; min-height: 0; height: calc(100vh - 24px); height: calc(100dvh - 24px); padding: 12px 12px 14px; border-radius: 20px; }
+  .stage-center { min-height: 0; }
+  .slab-reveal-box { width: min(62vw, 36vh); }
+  .tear-pack-wrap { width: min(62vw, 36vh); height: auto; aspect-ratio: 2 / 3; }
+
+  /* Card lists */
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  .auction-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .auction-item { padding: 8px; gap: 6px; border-radius: 14px; }
+  .auction-item-meta { flex-wrap: wrap; gap: 2px 6px; font-size: 11px; }
+  .auction-price { font-size: 14px; }
+  .auction-item .btn { width: 100%; height: 38px; }
+  .auction-rule-bar { flex-direction: column; gap: 4px; padding: 10px 12px; font-size: 12px; }
+  .auction-form-row > * { width: 100%; min-width: 0; flex: none; }
+  .auction-input, .auction-select { height: 44px; font-size: 16px; } /* 16px keeps iPhones from zooming in */
+
+  /* Small cards: team and battle */
+  .squad-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .squad-slot-empty { padding: 4px; font-size: 11px; border-radius: 10px; }
+  .squad-pick-item { flex-basis: 84px; }
+  .nm-arena { padding: 12px 10px; border-radius: 18px; }
+  .nm-arena-head { margin-bottom: 8px; gap: 8px; flex-wrap: nowrap; }
+  .nm-arena-head > :first-child { min-width: 0; }
+  .nm-arena-head > :last-child { flex-shrink: 0; flex-wrap: nowrap !important; }
+  .nm-arena-head .section-title { font-size: 16px !important; }
+  .nm-arena-head .stage-code { display: none; }
+  .nm-battle-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .nm-battle-row .nm-unit { flex: 0 1 80px; min-width: 0; gap: 3px; }
+  #nm-enemy-row .nm-unit { flex-basis: 88px; }
+  .nm-unit.active-turn { transform: translateY(-3px); }
+  .nm-unit .unit-nums { flex-direction: column; font-size: 10px; line-height: 1.35; }
+  .nm-unit > div[title] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .battle-side-label { font-size: 11px; margin-bottom: 6px; gap: 8px; }
+  .battle-side-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-card { padding: 3px; border-radius: 10px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .slab-inner { border-radius: 7px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-corner-grade { left: 4px; top: 4px; padding: 1px 5px; font-size: 9px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .fatigue-ring { left: 4px; top: 22px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-badges { right: 3px; top: 3px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-badge { padding: 1px 4px; font-size: 8px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-bottom { padding: 3px 5px 4px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-name { font-size: 9.5px; }
+  :is(.squad-slots, .squad-pick-item) .tcg-meta, .nm-unit .tcg-meta > :first-child, #nm-ally-row .tcg-meta, #nm-enemy-row .tcg-badges { display: none; }
+  .nm-controls { position: fixed; left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 26; padding: 8px 10px 10px; gap: 6px; box-shadow: var(--shadow-lg); }
+  .nm-arena:has(.nm-controls) { padding-bottom: 124px; }
+  .nm-controls > * { width: 100%; }
+  .nm-controls .btn { display: block; flex: 1 1 26%; min-width: 0; height: 44px; padding: 0 6px; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm-controls #bt-skill { flex-grow: 1.5; }
+  .nm-log { padding: 8px 10px; margin-top: 8px; }
+  body:has(.nm-arena) :is(.under-bar, .topbar-right) { display: none; } /* room for the fight */
+  body:has(.nm-controls) .toast-stack { bottom: 128px; }
+}
+
+/* Small tablets, and phones held sideways */
+@media (min-width: 601px) and (max-width: 960px), (min-width: 601px) and (max-height: 640px) {
+  .overlay { padding: 12px; }
+  .inspect-modal {
+    grid-template-columns: 200px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start;
+    max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto;
+  }
+  .inspect-modal .tilt-stage { position: sticky; top: 0; }
+  .tilt-card-wrap { width: min(190px, 50vh); }
+  .inspect-buttons { position: sticky; bottom: -18px; z-index: 3; margin-bottom: -18px; padding: 10px 0 14px; background: var(--surface); }
+  .summon-sheet, .reveal-container { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+@media (min-width: 601px) and (max-height: 640px) {
+  .pack-stage { min-height: 0; height: calc(100vh - 24px); height: calc(100dvh - 24px); padding: 10px 16px; }
+  .stage-center { min-height: 0; }
+  .slab-reveal-box { width: 26vh; }
+  .tear-pack-wrap { width: 30vh; height: 45vh; }
+}

@@ -2722,7 +2722,7 @@
           <div class="stat-row"><span>มูลค่าขายคืน (ต่อใบ)</span><strong style="color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</strong></div>
           <div class="stat-row"><span>สถานะ</span><strong>${own ? (own.shiny ? 'Shiny Foil' : 'ครอบครองแล้ว') : 'ยังไม่มีในคลัง'}</strong></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <div class="inspect-buttons">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
           ${(card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
           ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
