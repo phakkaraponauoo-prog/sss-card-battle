@@ -1,5 +1,5 @@
-// WHITE ROOM — the card duel table: two seats, four cards each, three moves.
-// The server owns the whole duel (supabase/05_duel.sql). This file draws it and sends the player's choice.
+// WHITE ROOM — the card duel table: two seats, four cards each, five moves.
+// The server owns the whole duel (supabase/05_duel.sql and 13_duel_tactics.sql). This file draws it and sends the player's choice.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
 import { FloatingCard, cardArt } from './whiteroom-showcase.js?v=2';
 
@@ -7,7 +7,33 @@ const { RARITIES, BY_ID } = window.GameData;
 const TABLE = { w: 1.9, d: 1.5, h: 0.74, clear: 1.75 }; // clear: how close a standing player can walk
 const SEAT_Z = 1.14, SIT_DROP = 0.42, REACH = 2.9;
 const REVEAL_MS = 1500; // both moves are shown this long before the next round
-const MOVES = { attack: 'ต่อสู้', defend: 'ป้องกัน', dodge: 'หลบหลีก' };
+// Every move has an answer: defend > attack > dodge > skill > defend
+const MOVES = { attack: 'ต่อสู้', defend: 'ป้องกัน', dodge: 'หลบหลีก', swap: 'สลับการ์ด' };
+const HINTS = { attack: 'ชนะหลบหลีก • ได้ 1 พลัง', defend: 'ชนะต่อสู้ • สวนกลับ', dodge: 'ชนะสกิล • สวนกลับ', swap: 'ใบใหม่เจ็บครึ่งเดียว' };
+const SKILLS = {
+  burst: { cost: 2, tag: 'ระเบิดพลัง', hint: 'ตีแรงมาก ทะลุป้องกัน' },
+  drain: { cost: 2, tag: 'ดูดพลังชีวิต', hint: 'ทะลุป้องกันและฟื้นเลือด' },
+  swift: { cost: 1, tag: 'จู่โจมไว', hint: 'ทะลุป้องกัน ใช้พลังน้อย' },
+  heal: { cost: 2, tag: 'ฟื้นฟู', hint: 'ฟื้นเลือด 32% และเจ็บครึ่งเดียว' },
+  foresee: { cost: 2, tag: 'พยากรณ์', hint: 'หลบทุกท่าและสวนกลับ' },
+};
+const TRAITS = {
+  crit: ['คริติคอล', 'ต่อสู้มีโอกาส 20% แรงขึ้น 50%'], guard: ['ผิวแกร่ง', 'เจ็บน้อยลง 10%'], evade: ['พลิ้วไหว', 'มีโอกาส 12% หลบต่อสู้ได้เอง'],
+  drain: ['กระหายเลือด', 'ต่อสู้แล้วฟื้นเลือดเล็กน้อย'], ambush: ['ซุ่มโจมตี', 'โจมตีครั้งแรกแรงขึ้น 30%'], lead: ['ผู้นำ', 'ลงสนามครั้งแรกได้ 1 พลัง'],
+};
+const NOTES = { counter: 'สวนกลับ!', riposte: 'หลบแล้วสวน!', foresee: 'อ่านทางออก!', evade: 'พลิ้วหลบ!', crit: 'คริติคอล!', ambush: 'ซุ่มโจมตี!', tired: 'ป้องกันไม่ทัน' };
+const STRIKES = ['attack', 'burst', 'drain', 'swift'];
+
+// What a card brings to the table. The same sorting as card_stats in the database, which has the last word.
+export function duelCard(id, stats) {
+  const { skill: k = {}, passive: p = {} } = BY_ID[id];
+  const press = (v, middle) => Math.round(middle * (v / middle) ** 0.35);
+  return {
+    hp: press(stats.hp, 460), atk: press(stats.atk, 120),
+    skill: k.kind === 'heal' ? 'heal' : k.kind === 'buff_team' ? 'swift' : ['predict', 'evade_team'].includes(k.kind) ? 'foresee' : k.kind === 'aoe' && k.heal ? 'drain' : 'burst',
+    trait: p.teamAtkAura || p.foresightStart ? 'lead' : p.ambush ? 'ambush' : p.drain ? 'drain' : p.evadeChance ? 'evade' : p.fierceBonus || p.selfBurn || (p.crit && !p.guard) ? 'crit' : p.guard || p.dangerSense ? 'guard' : 'crit',
+  };
+}
 const REASON = { ko: '', left: 'อีกฝ่ายออกจากโต๊ะ', idle: 'ไม่เลือกท่าครบ 3 ตา', limit: 'ครบ 40 ตา ตัดสินจากเลือดที่เหลือ' };
 const side = i => (i === 0 ? 1 : -1); // seat 1 is on the +z side
 
@@ -40,21 +66,46 @@ function buildTable(shadow) {
   return { group, dispose() { group.removeFromParent(); mat.dispose(); geos.forEach(g => g.dispose()); } };
 }
 
+// Thin rings that spread over the floor from under the table
+function buildWin(scene) {
+  const group = new THREE.Group();
+  group.visible = false;
+  const geo = new THREE.RingGeometry(0.988, 1, 128);
+  const mats = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: 0x00cfe8, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const rings = mats.map(m => { const r = new THREE.Mesh(geo, m); r.rotation.x = -Math.PI / 2; r.position.y = 0.014; group.add(r); return r; });
+  scene.add(group);
+  return {
+    show(age) { // seconds since the win, or below zero for nothing
+      group.visible = age >= 0 && age < 4;
+      if (!group.visible) return;
+      rings.forEach((r, n) => {
+        const t = Math.min(1, Math.max(0, (age - n * 0.4) / 2.6));
+        r.scale.setScalar(1 + (1 - (1 - t) ** 3) * 4);
+        mats[n].opacity = t > 0 && t < 1 ? 0.85 * (1 - t) : 0;
+      });
+    },
+    dispose() { group.removeFromParent(); geo.dispose(); mats.forEach(m => m.dispose()); },
+  };
+}
 // me: the player's own pose. getNet(): the room connection. players: id -> { holo }.
 export function createDuel({ root, scene, showcase, engine, me, players, getNet, log, onSeat }) {
   const call = window.GameServer.call;
   const table = buildTable(scene.shared.shadowMat);
   scene.scene.add(table.group);
+  const glow = buildWin(scene.scene);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const hud = el('div', 'wr-score'); hud.hidden = true;
   const sit = el('button', 'wr-sit'); sit.hidden = true; sit.type = 'button';
   const box = el('section', 'wr-duel'); box.hidden = true; box.setAttribute('aria-label', 'ประชันการ์ด');
   const pops = el('div', 'wr-tags');
-  root.append(pops, hud, sit, box);
+  const banner = el('div', 'wr-win'); banner.hidden = true; banner.setAttribute('role', 'status');
+  root.append(pops, hud, banner, sit, box);
 
   let state = null, room = 0, seat = -1, closed = false, timer = 0, soon = 0, busy = false;
-  let picking = true, picks = [], drawn = '', skew = 0;
-  let reveal = null;                 // { last, until } while a finished round is shown
+  let picking = true, picks = [], drawn = '', skew = 0, swapping = false;
+  let reveal = null;                 // { last, start } while a finished round is shown
+  let win = null;                    // { i, start } while the winner is celebrated
   const shown = { cur: [0, 0], hp: [[], []] };
   const cards = [[], []];            // FloatingCard per seat, by position in the team
   const leaving = [];
@@ -90,13 +141,15 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     state = view;
     skew = Date.now() - view.serverNow;
     const mine = view.you - 1;
-    if (mine !== seat) { seat = mine; picking = true; takeSeat(); }
+    if (mine !== seat) { if (mine < 0) stopWin(); seat = mine; picking = true; takeSeat(); }
     // A newly finished round is played out before the table moves on
     const fresh = view.last && before && view.phase !== 'wait' && (before.last?.round !== view.last.round || before.phase === 'wait');
     if (fresh && before.phase === 'fight') startReveal(view.last);
     else if (!reveal) settle();
-    if (view.phase === 'fight' && before?.phase !== 'fight') { picking = false; reveal = null; settle(); }
-    if (view.phase === 'done' && before?.phase === 'fight') log(resultText(view.result));
+    if (view.phase === 'fight' && before?.phase !== 'fight') { picking = false; swapping = false; reveal = null; settle(); }
+    if (before && view.round !== before.round) swapping = false;
+    if (view.phase !== 'done') stopWin();
+    if (view.phase === 'done' && before?.phase === 'fight') { if (reveal) reveal.then = celebrate; else celebrate(); }
     draw();
   }
   function settle() {
@@ -108,17 +161,48 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     syncCards();
   }
   function startReveal(last) {
-    reveal = { last, start: performance.now() };
+    const now = reveal = { last, start: performance.now() };
+    // A swapped-in card stands up first, then takes the blow
+    if (last.played) [0, 1].forEach(i => { shown.cur[i] = last.played[i]; });
+    const later = (ms, fn) => setTimeout(() => { if (!closed && reveal === now) fn(); }, ms);
     [0, 1].forEach(i => {
-      pop(i, MOVES[last.act[i]], `wr-move ${last.act[i]}`, -0.12);
-      if (last.act[1 - i] === 'attack') setTimeout(() => { if (!closed) pop(i, last.dodged[i] ? 'หลบได้!' : `-${last.dmg[i]}`, last.dodged[i] ? 'wr-dodged' : 'wr-hit', 0.14); }, 450);
+      const a = last.act[i], skill = SKILLS[a];
+      pop(i, skill ? BY_ID[last.cards[i]].skill.name : MOVES[a], `wr-move ${skill ? 'skill' : a}`, -0.12);
+      const note = NOTES[last.note?.[i]];
+      later(450, () => {
+        if (last.dmg[i]) pop(i, `-${last.dmg[i]}`, 'wr-hit', 0.14);
+        else if (note || last.dodged[i]) pop(i, note || 'หลบได้!', 'wr-dodged', 0.14);
+        if (note && last.dmg[i]) pop(i, note, 'wr-dodged', 0.27);
+      });
+      if (last.heal?.[i]) later(750, () => pop(i, `+${last.heal[i]}`, 'wr-heal', 0.02));
     });
-    setTimeout(() => {
-      if (closed) return;
-      reveal = null;
-      settle(); draw(true);
-    }, REVEAL_MS);
-    setTimeout(() => { if (!closed && state) { [0, 1].forEach(i => { const c = shown.cur[i]; if (shown.hp[i][c] !== undefined) shown.hp[i][c] = state.seats[i]?.team?.[c]?.hp ?? shown.hp[i][c]; }); drawScore(); } }, 500);
+    later(500, () => { [0, 1].forEach(i => { const c = shown.cur[i], hp = state.seats[i]?.team?.[c]?.hp; if (hp !== undefined) shown.hp[i][c] = hp; }); drawScore(); });
+    later(REVEAL_MS, () => { reveal = null; settle(); draw(true); now.then?.(); });
+  }
+
+  // ---------- The winner's moment: their card steps to the middle, rings spread over the floor, one line of text ----------
+  function celebrate() {
+    const r = state?.result;
+    if (!r) return;
+    log(resultText(r));
+    const i = r.winner - 1;
+    const head = !r.winner ? 'เสมอกัน' : i === seat ? 'ชนะ' : seat >= 0 ? 'แพ้' : 'ผู้ชนะ';
+    banner.className = `wr-win${r.winner && (i === seat || seat < 0) ? '' : ' quiet'}`;
+    banner.replaceChildren(el('i'), el('b', '', head), el('span', '', !r.winner ? '' : i === seat ? (REASON[r.reason] || 'ประชันครั้งนี้เป็นของคุณ') : seat >= 0 ? `${r.name || 'ผู้เล่น'} ชนะครั้งนี้` : r.name || 'ผู้เล่น'), el('i'));
+    banner.hidden = false;
+    win = { i, start: performance.now() };
+    root.classList.add('wr-celebrate');
+    draw(true);
+    setTimeout(() => root.classList.remove('wr-celebrate'), 1600);
+    const mine = win;
+    setTimeout(() => { if (win === mine && seat < 0) stopWin(); }, 5000); // players keep it until they choose what is next
+  }
+  function stopWin() {
+    if (!win) return;
+    win = null;
+    banner.hidden = true;
+    glow.show(-1);
+    root.classList.remove('wr-celebrate');
   }
   const resultText = r => !r ? '' : `${r.winner ? `${r.name || 'ผู้เล่น'} ชนะการประชัน` : 'การประชันเสมอกัน'}${REASON[r.reason] ? ` (${REASON[r.reason]})` : ''}`;
 
@@ -155,11 +239,12 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     const head = el('p', 'wr-duel-line', own.length < 4 ? `ต้องมีการ์ดต่างกันอย่างน้อย 4 แบบ (ตอนนี้มี ${own.length})` : `เลือกการ์ด 4 ใบ ตามลำดับที่จะลงสู้ (${picks.length}/4)`);
     const grid = el('div', 'wr-picks wr-duel-picks');
     own.forEach(([id, c]) => {
-      const b = el('button', 'wr-pick'), at = picks.indexOf(id), s = engine.calcStats(id, c);
+      const b = el('button', 'wr-pick'), at = picks.indexOf(id), s = duelCard(id, engine.calcStats(id, c));
       b.type = 'button';
       b.setAttribute('aria-pressed', String(at >= 0));
       const img = el('img'); img.src = cardArt(id, c.shiny).front; img.alt = '';
-      b.append(img, el('span', '', BY_ID[id].name), el('small', '', `HP ${s.hp} • ATK ${s.atk}`));
+      b.append(img, el('span', '', BY_ID[id].name), el('small', '', `HP ${s.hp} • ATK ${s.atk}`), el('small', 'wr-kind', `สกิล${SKILLS[s.skill].tag}`), el('small', 'wr-kind', TRAITS[s.trait][0]));
+      b.title = `สกิล: ${SKILLS[s.skill].hint}\n${TRAITS[s.trait][0]}: ${TRAITS[s.trait][1]}`;
       if (at >= 0) b.append(el('i', 'wr-order', String(at + 1)));
       b.onclick = () => { if (at >= 0) picks.splice(at, 1); else if (picks.length < 4) picks.push(id); draw(true); };
       grid.append(b);
@@ -178,30 +263,47 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     if (!mine) { drawn = ''; return; }
     const other = state.seats[1 - seat];
     const mode = reveal ? 'reveal' : state.phase === 'fight' ? 'fight' : state.phase === 'done' && !picking ? 'done' : mine.ready ? 'ready' : 'pick';
-    const key = [mode, busy, state.round, mine.mine, other?.chosen, other?.name, picks].join('|');
+    const key = [mode, busy, swapping, state.round, mine.mine, other?.chosen, other?.name, picks].join('|');
     if (!force && key === drawn) return;
     drawn = key;
     const scroll = box.querySelector('.wr-duel-picks')?.scrollTop || 0;
     if (mode === 'pick') box.replaceChildren(...drawPicker());
     if (mode === 'ready') { const row = el('div', 'wr-duel-row'); row.append(leaveBtn('ลุกจากโต๊ะ')); box.replaceChildren(el('p', 'wr-duel-line', other?.rid ? `รอ ${other.name} เลือกการ์ด…` : 'พร้อมแล้ว รอคู่แข่งมานั่งอีกฝั่ง'), row); }
     if (mode === 'fight' || mode === 'reveal') {
-      const row = el('div', 'wr-moves');
-      for (const [move, label] of Object.entries(MOVES)) {
-        const b = button(label, () => act('duel_act', { p_round: state.round, p_act: move }), `wr-act ${move}`);
-        b.disabled = busy || mode === 'reveal' || !!mine.mine;
-        b.setAttribute('aria-pressed', String(mode === 'fight' && mine.mine === move));
-        row.append(b);
-      }
-      const text = mode === 'reveal' ? 'ผลของตานี้' : mine.mine ? 'รออีกฝ่ายเลือกท่า…' : mine.charge ? 'เลือกท่า • โจมตีครั้งนี้แรงขึ้น 35%' : 'เลือกท่า';
-      const line = el('p', 'wr-duel-line', text);
+      const cur = Math.min(3, state.seats[seat].cur), card = mine.team[cur], locked = busy || mode === 'reveal' || !!mine.mine;
       const quit = leaveBtn('ยอมแพ้'); quit.classList.add('wr-quit');
-      box.replaceChildren(line, row, quit);
+      if (swapping && !locked) {
+        const row = el('div', 'wr-moves');
+        mine.team.forEach((c, n) => {
+          if (n === cur || c.hp <= 0) return;
+          const b = button(BY_ID[c.cardId].name, () => { swapping = false; act('duel_act', { p_round: state.round, p_act: `swap${n}` }); }, 'wr-act swap');
+          b.append(el('small', '', `HP ${c.hp}/${c.maxHp} • ${SKILLS[c.skill].tag}`));
+          row.append(b);
+        });
+        box.replaceChildren(el('p', 'wr-duel-line', 'เลือกการ์ดที่จะลงแทน'), row, button('กลับ', () => { swapping = false; draw(true); }));
+      } else {
+        const row = el('div', 'wr-moves five');
+        const add = (move, label, hint, off, fn) => {
+          const b = button(label, fn || (() => act('duel_act', { p_round: state.round, p_act: move })), `wr-act ${move}`);
+          b.append(el('small', '', hint));
+          b.disabled = locked || !!off;
+          b.setAttribute('aria-pressed', String(mode === 'fight' && !!mine.mine?.startsWith(move)));
+          row.append(b);
+        };
+        const skill = SKILLS[card.skill], spare = mine.team.some((c, n) => n !== cur && c.hp > 0);
+        add('attack', MOVES.attack, HINTS.attack);
+        add('defend', MOVES.defend, mine.tired ? 'เพิ่งป้องกันไป รอบนี้กันได้น้อย' : HINTS.defend);
+        add('dodge', MOVES.dodge, HINTS.dodge);
+        add('skill', BY_ID[card.cardId].skill.name, `${skill.hint} • ใช้ ${skill.cost} พลัง`, mine.en < skill.cost);
+        add('swap', MOVES.swap, HINTS.swap, !spare, () => { swapping = true; draw(true); });
+        const text = mode === 'reveal' ? 'ผลของตานี้' : mine.mine ? 'รออีกฝ่ายเลือกท่า…' : `เลือกท่า • พลังงาน ${mine.en}/3`;
+        box.replaceChildren(el('p', 'wr-duel-line', text), row, quit);
+      }
     }
     if (mode === 'done') {
-      const r = state.result, won = r?.winner === seat + 1;
       const row = el('div', 'wr-duel-row');
-      row.append(leaveBtn('ลุกจากโต๊ะ'), button('ประชันอีกครั้ง', () => { picking = true; draw(true); }, 'wr-enter'));
-      box.replaceChildren(el('h2', '', !r?.winner ? 'เสมอกัน' : won ? 'คุณชนะ!' : 'คุณแพ้'), el('p', 'wr-duel-line', REASON[r?.reason] || ''), row);
+      row.append(leaveBtn('ลุกจากโต๊ะ'), button('ประชันอีกครั้ง', () => { picking = true; stopWin(); draw(true); }, 'wr-enter'));
+      box.replaceChildren(row); // the result itself is in the banner
     }
     const grid = box.querySelector('.wr-duel-picks');
     if (grid) grid.scrollTop = scroll;
@@ -220,8 +322,13 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       fill.style.width = `${Math.max(0, hp / c.maxHp * 100)}%`;
       if (hp / c.maxHp < 0.3) fill.className = 'low';
       bar.append(fill);
-      col.append(el('b', '', i === seat ? 'คุณ' : s.name || 'ออกไปแล้ว'), el('span', '', BY_ID[c.cardId].name), bar,
-        el('small', '', `HP ${hp}/${c.maxHp} • เหลือ ${Math.max(0, 4 - shown.cur[i])} ใบ`));
+      const top = el('div', 'wr-side-top'), pips = el('span', 'wr-en');
+      pips.setAttribute('aria-label', `พลังงาน ${s.en} จาก 3`);
+      for (let k = 0; k < 3; k++) pips.append(el('i', k < s.en ? 'on' : ''));
+      top.append(el('b', '', i === seat ? 'คุณ' : s.name || 'ออกไปแล้ว'), pips);
+      const info = el('small', '', `HP ${hp}/${c.maxHp} • เหลือ ${shown.hp[i].filter(x => x > 0).length} ใบ • ${TRAITS[c.trait]?.[0] || ''}`);
+      info.title = TRAITS[c.trait]?.[1] || '';
+      col.append(top, el('span', '', BY_ID[c.cardId].name), bar, info);
       return n ? [el('div', 'wr-clock'), col] : [col];
     }));
     tickClock();
@@ -240,12 +347,12 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     [0, 1].forEach(i => {
       const team = state?.seats[i]?.team || [];
       for (let n = 0; n < 4; n++) {
-        const want = team[n] && n >= shown.cur[i] ? keyOf(team[n]) : null, have = cards[i][n];
+        const want = team[n] && shown.hp[i][n] > 0 ? keyOf(team[n]) : null, have = cards[i][n];
         if (have && have.key !== want) { leaving.push(have); cards[i][n] = null; }
         if (want && !cards[i][n]) {
           const card = new FloatingCard(showcase.lib, team[n], 0.6, false);
           card.key = want;
-          card.lay = n > shown.cur[i] ? 1 : 0; // 1 = lying on the table, 0 = standing in play
+          card.lay = n !== shown.cur[i] ? 1 : 0; // 1 = lying on the table, 0 = standing in play
           scene.scene.add(card.outer);
           cards[i][n] = card;
         }
@@ -278,23 +385,32 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     const t = (Date.now() / 1000) % 3600, cam = scene.camera.position;
     aim(cam, dt);
     const age = reveal ? (now - reveal.start) / 1000 : 9;
+    const since = win ? (now - win.start) / 1000 : 99, ease = v => { const q = Math.min(1, Math.max(0, v)); return q * q * (3 - 2 * q); };
+    const lift = win && win.i >= 0 ? ease(since / 0.9) : 0, turn = ease((since - 0.1) / 1.9);
+    glow.show(win && win.i >= 0 && !calm ? since : -1);
     [0, 1].forEach(i => cards[i].forEach((c, n) => {
       if (!c) return;
       c.grow = Math.min(1, c.grow + dt * 2.5);
-      c.lay += ((n > shown.cur[i] ? 1 : 0) - c.lay) * Math.min(1, dt * 6);
+      const beaten = win && win.i >= 0 && win.i !== i; // the losing side lies down
+      c.lay += ((n !== shown.cur[i] || beaten ? 1 : 0) - c.lay) * Math.min(1, dt * 6);
       const k = c.lay, s = side(i), [ax, ay, az] = spot(i);
       const lunge = age < 0.7 ? Math.sin(Math.min(1, age / 0.7) * Math.PI) : 0;
       const move = n === shown.cur[i] && reveal ? reveal.last.act[i] : null;
-      const reach = move === 'attack' ? -0.85 * lunge : move === 'dodge' ? 0.45 * lunge : 0; // toward or away from the other card
+      const strike = STRIKES.includes(move), reach = strike ? (move === 'burst' ? -1.05 : -0.85) * lunge : move === 'dodge' ? 0.45 * lunge : 0; // toward or away from the other card
       const x = ax * (1 + reach), z = az * (1 + reach);
-      const y = ay + Math.sin(t * 1.6 + i * 2) * 0.02 + (move === 'dodge' ? 0.12 * lunge : 0);
-      c.outer.position.set(x + ((n - 2) * 0.31 * s - x) * k, y + (TABLE.h + 0.012 - y) * k, z + (s * 0.4 - z) * k);
+      const y = ay + Math.sin(t * 1.6 + i * 2) * 0.02 + (move === 'dodge' ? 0.12 : move === 'heal' || move === 'foresee' ? 0.16 : 0) * lunge;
+      c.outer.position.set(x + ((n - 1.5) * 0.31 * s - x) * k, y + (TABLE.h + 0.012 - y) * k, z + (s * 0.4 - z) * k);
       up.setFromEuler(euler.set(0, Math.atan2(cam.x - x, cam.z - z), 0));
       flat.setFromEuler(euler.set(-Math.PI / 2, 0, i === 0 ? 0 : Math.PI));
       c.outer.quaternion.slerpQuaternions(up, flat, k);
       const height = 0.6 * fit + (0.38 - 0.6 * fit) * k;
       c.outer.scale.setScalar(Math.max(0.001, height / 1.5 * c.grow * (move === 'defend' ? 1 - 0.08 * lunge : 1)));
       c.inner.rotation.set(0, (1 - k) * Math.sin(t * 0.8 + i) * 0.12, 0);
+      if (lift && win.i === i && n === shown.cur[i]) { // the winning card: to the middle, facing the viewer, with one slow turn
+        c.outer.position.lerp(point.set(0, 1.33, 0), lift);
+        c.outer.quaternion.slerp(up.setFromEuler(euler.set(0, Math.atan2(cam.x, cam.z), 0)), lift);
+        c.inner.rotation.y = c.inner.rotation.y * (1 - lift) + (calm ? 0 : turn * Math.PI * 2);
+      } else if (lift) c.outer.scale.multiplyScalar(Math.max(0.001, 1 - lift)); // everything else leaves the table
       for (const extra of c.extras) extra.visible = k < 0.4;
       c.plate.visible = k < 0.4;
     }));
@@ -332,18 +448,18 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     key(code) {
       if (code === 'KeyF') { sitDown(); return true; }
       if (seat < 0) return false;
-      const move = { Digit1: 'attack', Digit2: 'defend', Digit3: 'dodge' }[code];
-      if (move && state.phase === 'fight' && !reveal && !state.seats[seat].mine) act('duel_act', { p_round: state.round, p_act: move });
+      const move = { Digit1: 'attack', Digit2: 'defend', Digit3: 'dodge', Digit4: 'skill', Digit5: 'swap' }[code];
+      if (move) { if (swapping) { swapping = false; draw(true); } else box.querySelector(`.wr-act.${move}`)?.click(); } // a disabled button ignores this
       return true;
     },
-    setRoom(n) { if (n !== room) { room = n; state = null; seat = -1; settle(); takeSeat(); } refresh(); },
+    setRoom(n) { if (n !== room) { stopWin(); room = n; state = null; seat = -1; settle(); takeSeat(); } refresh(); },
     poke, update,
     close() {
       closed = true;
       clearTimeout(timer); clearTimeout(soon);
       if (seat >= 0) { call('duel_leave', { p_room: room }).then(() => {}); getNet()?.pokeDuel(); }
       for (const c of [...cards.flat(), ...leaving]) c?.dispose();
-      table.dispose();
+      table.dispose(); glow.dispose();
     },
   };
 }
