@@ -24,28 +24,28 @@ window.GameData = (() => {
     // SS — Mythic (Supreme / Sovereign Tier: HP 525-560, ATK 138-148, SPD 34-36)
     {
       id: 'sunny_web', shadow: true, name: 'Sunny, Sovereign of Shadows', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_v6.png',
+      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_v6.png', shinyImg: 'assets/sunny_web_shiny_poster.jpg', shinyVideo: 'assets/sunny_web_shiny.mp4', shinyPoster: 'assets/sunny_web_shiny_poster.jpg',
       skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 20%' },
       passive: { name: 'หลบหลีกเงา (Shadow Evasion)', evadeChance: 0.30, drain: 0.20, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 30% และดูดเลือด 20% ทุกการโจมตี' },
       palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
     },
     {
       id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
-      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png',
+      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_crown_shiny_poster.jpg', shinyVideo: 'assets/nephis_crown_shiny.mp4', shinyPoster: 'assets/nephis_crown_shiny_poster.jpg',
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.50, heal: 0.22, desc: 'เพลิงสีขาวเผาผลาญศัตรูทั้งทีม 150% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'เผาตัวเอง (Self-Immolation)', selfBurn: 0.12, burnAtkBonus: 0.45, desc: 'เผาตัวเอง: เสีย HP 12% ทุกครั้งที่โจมตี เพื่อเพิ่มความแรงการโจมตี +45%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
     },
     {
       id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess of Fate', rarity: 'Astral', element: 'Solar',
-      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_priestess.png',
+      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_priestess.png', shinyImg: 'assets/cassie_priestess_shiny_poster.jpg', shinyVideo: 'assets/cassie_priestess_shiny.mp4', shinyPoster: 'assets/cassie_priestess_shiny_poster.jpg',
       skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.36, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 36% Max HP' },
       passive: { name: 'พยากรณ์ (Grand Prophecy)', foresightStart: true, evadeChance: 0.22, desc: 'พยากรณ์: เริ่มศึกพร้อมสถานะทำนาย FORESIGHT (หลบและสวนกลับ 100% ครั้งแรก) + โอกาสหลบหลีก 22%' },
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
     {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Astral', element: 'Void',
-      hp: 560, atk: 142, spd: 35, live: true, img: 'assets/shadow_bond.png',
+      hp: 560, atk: 142, spd: 35, live: true, img: 'assets/shadow_bond.png', shinyImg: 'assets/shadow_bond_shiny_poster.jpg', shinyVideo: 'assets/shadow_bond_shiny.mp4', shinyPoster: 'assets/shadow_bond_shiny_poster.jpg',
       skill: {
         name: 'True Name: Shadow Bond', kind: 'shadow_bond', nephisHpDrop: 0.80, sunnyAtkBuff: 0.80,
         desc: 'บัพพันธะเงา: เมื่อใช้คู่กับ Sunny ลด HP ของ Nephis 80% เพื่อเพิ่มพลังโจมตีให้ Sunny +80%'
@@ -56,42 +56,42 @@ window.GameData = (() => {
     // S — Legend (Transcendent / Saint Tier: HP 455-495, ATK 118-132, SPD 32-35)
     {
       id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Saint', rarity: 'Mythic', element: 'Void',
-      hp: 475, atk: 128, spd: 35, live: true, img: 'assets/sunny_assassin.png',
+      hp: 475, atk: 128, spd: 35, live: true, img: 'assets/sunny_assassin.png', shinyImg: 'assets/sunny_assassin_shiny_poster.jpg', shinyVideo: 'assets/sunny_assassin_shiny.mp4', shinyPoster: 'assets/sunny_assassin_shiny_poster.jpg',
       skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.38, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 138% ATK' },
       passive: { name: 'หลบหลีก (Phantom Step)', evadeChance: 0.25, drain: 0.16, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 25% และดูดเลือด 16%' },
       palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
     },
     {
       id: 'sunny_storm', shadow: true, name: 'Sunny, Devil of the Storm', rarity: 'Mythic', element: 'Void',
-      hp: 485, atk: 132, spd: 34, live: true, img: 'assets/sunny_storm.png',
+      hp: 485, atk: 132, spd: 34, live: true, img: 'assets/sunny_storm.png', shinyImg: 'assets/sunny_storm_shiny_poster.jpg', shinyVideo: 'assets/sunny_storm_shiny.mp4', shinyPoster: 'assets/sunny_storm_shiny_poster.jpg',
       skill: { name: 'Abyssal Tempest', kind: 'aoe', mult: 1.42, desc: 'พายุเงาทมิฬซัดกระหน่ำศัตรูทั้งทีม 142% ATK' },
       passive: { name: 'ซุ่มโจมตี (Shadow Ambush)', ambush: 0.35, crit: 0.24, desc: 'ซุ่มโจมตี: โจมตีครั้งแรกหรือหลังหลบเงาแรงขึ้น +35% และคริ +24%' },
       palette: ['#09090b', '#18181b', '#d4d4d8'], emblem: ''
     },
     {
       id: 'nephis_web', shadow: true, name: 'Nephis, Immortal Changing Star', rarity: 'Mythic', element: 'Solar',
-      hp: 485, atk: 122, spd: 32, live: true, img: 'assets/nephis_v2.png',
+      hp: 485, atk: 122, spd: 32, live: true, img: 'assets/nephis_v2.png', shinyImg: 'assets/nephis_web_shiny_poster.jpg', shinyVideo: 'assets/nephis_web_shiny.mp4', shinyPoster: 'assets/nephis_web_shiny_poster.jpg',
       skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.35, heal: 0.20, desc: 'เพลิงสีขาวโจมตีหมู่ 135% ATK + ฟื้นฟูทีม 20% HP' },
       passive: { name: 'ปัดป้อง (Flame Parry)', guard: 0.30, reflect: 0.18, desc: 'ปัดป้อง: ลดดาเมจที่ได้รับ 30% และสะท้อนดาเมจกลับ 18%' },
       palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
     },
     {
       id: 'nephis_ruin', shadow: true, name: 'Nephis, Star of Ruin', rarity: 'Mythic', element: 'Solar',
-      hp: 470, atk: 132, spd: 33, live: true, img: 'assets/nephis_ruin.png',
+      hp: 470, atk: 132, spd: 33, live: true, img: 'assets/nephis_ruin.png', shinyImg: 'assets/nephis_ruin_shiny_poster.jpg', shinyVideo: 'assets/nephis_ruin_shiny.mp4', shinyPoster: 'assets/nephis_ruin_shiny_poster.jpg',
       skill: { name: 'Crown of Dawn', kind: 'aoe', mult: 1.42, desc: 'เปลวไฟแห่งความพินาศโจมตีหมู่ 142% ATK' },
       passive: { name: 'จู่โจมรุนแรง (Fierce Assault)', fierceBonus: 0.25, crit: 0.28, desc: 'จู่โจมรุนแรง: เพิ่มความแรงการโจมตีตรง +25% และคริ +28%' },
       palette: ['#1e293b', '#475569', '#e2e8f0'], emblem: ''
     },
     {
       id: 'nephis_seraph', shadow: true, name: 'Nephis, Seraph of Dawn', rarity: 'Mythic', element: 'Solar',
-      hp: 495, atk: 126, spd: 33, live: true, img: 'assets/nephis_seraph.png',
+      hp: 495, atk: 126, spd: 33, live: true, img: 'assets/nephis_seraph.png', shinyImg: 'assets/nephis_seraph_shiny_poster.jpg', shinyVideo: 'assets/nephis_seraph_shiny.mp4', shinyPoster: 'assets/nephis_seraph_shiny_poster.jpg',
       skill: { name: 'Wings of Incandescent Dawn', kind: 'aoe', mult: 1.38, heal: 0.20, desc: 'ปีกเพลิงรุ่งอรุณโจมตีหมู่ 138% ATK + ฟื้นฟูทีม 20% HP' },
       passive: { name: 'ปัดป้องรุ่งอรุณ (Radiant Parry)', guard: 0.24, crit: 0.20, desc: 'ปัดป้อง: ลดดาเมจ 24% และคริ +20%' },
       palette: ['#18181b', '#94a3b8', '#ffffff'], emblem: ''
     },
     {
       id: 'cassie_foresight', shadow: true, name: 'Cassie, Seer of Precognition', rarity: 'Mythic', element: 'Solar',
-      hp: 460, atk: 118, spd: 34, live: true, img: 'assets/cassie_foresight.png',
+      hp: 460, atk: 118, spd: 34, live: true, img: 'assets/cassie_foresight.png', shinyImg: 'assets/cassie_foresight_shiny_poster.jpg', shinyVideo: 'assets/cassie_foresight_shiny.mp4', shinyPoster: 'assets/cassie_foresight_shiny_poster.jpg',
       skill: {
         name: 'Precognition (ทำนายการโจมตี)', kind: 'predict',
         desc: 'ทำนายการโจมตีล่วงหน้า: เปิดเผยท่าต่อไปของศัตรู และมอบสถานะ FORESIGHT ให้ทั้งทีม หลบการโจมตีครั้งถัดไปพ้น 100% พร้อมสวนกลับทันที!'
@@ -102,28 +102,28 @@ window.GameData = (() => {
     // A — Epic (Ascended / Master Tier: HP 380-420, ATK 98-114, SPD 30-34)
     {
       id: 'sunny_lord', shadow: true, name: 'Sunny, Lost from Light', rarity: 'Legendary', element: 'Void',
-      hp: 405, atk: 112, spd: 32, live: true, img: 'assets/sunny_lord.png',
+      hp: 405, atk: 112, spd: 32, live: true, img: 'assets/sunny_lord.png', shinyImg: 'assets/sunny_lord_shiny_poster.jpg', shinyVideo: 'assets/sunny_lord_shiny.mp4', shinyPoster: 'assets/sunny_lord_shiny_poster.jpg',
       skill: { name: 'Shadow Shell', kind: 'aoe', mult: 1.34, desc: 'ปลดปล่อยเงาดำโจมตีหมู่ 134% ATK' },
       passive: { name: 'ซุ่มโจมตี (Umbral Ambush)', ambush: 0.24, crit: 0.18, desc: 'ซุ่มโจมตี: โจมตีครั้งแรกหรือหลังหลบเงาแรงขึ้น +24% และคริ +18%' },
       palette: ['#09090b', '#27272a', '#d4d4d8'], emblem: ''
     },
     {
       id: 'cassie_fate', shadow: true, name: 'Cassie, Weaver of Fate', rarity: 'Legendary', element: 'Void',
-      hp: 385, atk: 102, spd: 31, live: true, img: 'assets/cassie_fate.png',
+      hp: 385, atk: 102, spd: 31, live: true, img: 'assets/cassie_fate.png', shinyImg: 'assets/cassie_fate_shiny_poster.jpg', shinyVideo: 'assets/cassie_fate_shiny.mp4', shinyPoster: 'assets/cassie_fate_shiny_poster.jpg',
       skill: { name: 'Threads of Torment', kind: 'aoe', mult: 1.30, desc: 'ชักใยแห่งชะตากรรมโจมตีหมู่ 130% ATK' },
       passive: { name: 'รับรู้อันตรายล่วงหน้า (Danger Sense)', dangerSense: 0.30, evadeChance: 0.18, desc: 'รับรู้อันตรายล่วงหน้า: ลดดาเมจจากท่าไม้ตายศัตรู 30% และโอกาสหลบหลีก 18%' },
       palette: ['#18181b', '#334155', '#cbd5e1'], emblem: ''
     },
     {
       id: 'cassie_dawn', shadow: true, name: 'Cassie, Seer of the Golden Light', rarity: 'Legendary', element: 'Solar',
-      hp: 395, atk: 104, spd: 31, live: true, img: 'assets/cassie_dawn.png',
+      hp: 395, atk: 104, spd: 31, live: true, img: 'assets/cassie_dawn.png', shinyImg: 'assets/cassie_dawn_shiny_poster.jpg', shinyVideo: 'assets/cassie_dawn_shiny.mp4', shinyPoster: 'assets/cassie_dawn_shiny_poster.jpg',
       skill: { name: 'Golden Revelation', kind: 'aoe', mult: 1.28, heal: 0.18, desc: 'แสงแห่งนิมิตทองคำโจมตีหมู่ 128% ATK + ฟื้นฟูทีม 18% HP' },
       passive: { name: 'บัพทีมแสงทอง (Golden Aura)', teamAtkAura: 0.12, guard: 0.12, desc: 'บัพทีม: เพิ่มพลังโจมตีให้เพื่อนร่วมทีมทุกคน +12% ATK และลดดาเมจ 12%' },
       palette: ['#18181b', '#a16207', '#fef08a'], emblem: ''
     },
     {
       id: 'forgotten_trio', shadow: true, name: 'Trio of the Forgotten Shore', rarity: 'Legendary', element: 'Void',
-      hp: 415, atk: 110, spd: 31, live: true, img: 'assets/forgotten_trio.png',
+      hp: 415, atk: 110, spd: 31, live: true, img: 'assets/forgotten_trio.png', shinyImg: 'assets/forgotten_trio_shiny_poster.jpg', shinyVideo: 'assets/forgotten_trio_shiny.mp4', shinyPoster: 'assets/forgotten_trio_shiny_poster.jpg',
       skill: {
         name: 'Oath of the Forgotten Shore', kind: 'buff_team', atkBuff: 0.30, heal: 0.15,
         desc: 'สกิลบัพทั้งทีม: เพิ่มพลังโจมตีเพื่อนร่วมทีมทุกคน +30% และฟื้นฟูทีม 15% HP'
@@ -133,7 +133,7 @@ window.GameData = (() => {
     },
     {
       id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Epic', element: 'Void',
-      hp: 345, atk: 84, spd: 32, live: true, img: 'assets/phantom_escape.png',
+      hp: 345, atk: 84, spd: 32, live: true, img: 'assets/phantom_escape.png', shinyImg: 'assets/phantom_escape_shiny_poster.jpg', shinyVideo: 'assets/phantom_escape_shiny.mp4', shinyPoster: 'assets/phantom_escape_shiny_poster.jpg',
       skill: {
         name: 'Ash Mirage (หลบหนี)', kind: 'evade_team', heal: 0.12,
         desc: 'การ์ดหลบหนี: มอบสถานะหลบหลีก (EVADE) ให้เพื่อนร่วมทีมทุกคน ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38% และฟื้นฟู 12% HP'
@@ -144,14 +144,14 @@ window.GameData = (() => {
     // B — Rare (Sleeper / Awakened Tier: HP 310-350, ATK 76-88, SPD 26-32)
     {
       id: 'cassie_web', shadow: true, name: 'Cassie, Song of the Fallen', rarity: 'Epic', element: 'Solar',
-      hp: 320, atk: 78, spd: 27, live: true, img: 'assets/cassie_v2.png',
+      hp: 320, atk: 78, spd: 27, live: true, img: 'assets/cassie_v2.png', shinyImg: 'assets/cassie_web_shiny_poster.jpg', shinyVideo: 'assets/cassie_web_shiny.mp4', shinyPoster: 'assets/cassie_web_shiny_poster.jpg',
       skill: { name: 'Prophecy of Fate', kind: 'heal', mult: 0.28, desc: 'ร้อยด้ายโชคชะตาฟื้นฟูพลังชีวิตทั้งทีม 28% Max HP' },
       passive: { name: 'รับรู้อันตรายล่วงหน้า (Oracle Warning)', dangerSense: 0.22, guard: 0.12, desc: 'รับรู้อันตรายล่วงหน้า: ลดดาเมจจากท่าไม้ตายศัตรู 22% และลดดาเมจทั่วไป 12%' },
       palette: ['#451a03', '#b45309', '#fde68a'], emblem: ''
     },
     {
       id: 'cohort_support', shadow: true, name: 'Cohort of the Crimson Labyrinth', rarity: 'Epic', element: 'Solar',
-      hp: 340, atk: 76, spd: 29, live: true, img: 'assets/cohort_support.png',
+      hp: 340, atk: 76, spd: 29, live: true, img: 'assets/cohort_support.png', shinyImg: 'assets/cohort_support_shiny_poster.jpg', shinyVideo: 'assets/cohort_support_shiny.mp4', shinyPoster: 'assets/cohort_support_shiny_poster.jpg',
       skill: {
         name: 'Labyrinth Sanctuary', kind: 'buff_team', atkBuff: 0.18, heal: 0.25,
         desc: 'การ์ดซัพพอร์ต: ฟื้นฟูพลังชีวิตทั้งทีม 25% HP และเพิ่มพลังโจมตี +18% ATK'
@@ -161,7 +161,7 @@ window.GameData = (() => {
     },
     {
       id: 'sunny_escape', shadow: true, name: 'Sunny, Outcast of Dark City', rarity: 'Epic', element: 'Void',
-      hp: 345, atk: 86, spd: 32, live: true, img: 'assets/sunny_escape.png',
+      hp: 345, atk: 86, spd: 32, live: true, img: 'assets/sunny_escape.png', shinyImg: 'assets/sunny_escape_shiny_poster.jpg', shinyVideo: 'assets/sunny_escape_shiny.mp4', shinyPoster: 'assets/sunny_escape_shiny_poster.jpg',
       skill: {
         name: 'Shadow Retreat (หลบหนี)', kind: 'evade_team', heal: 0.14,
         desc: 'การ์ดหลบหนี: พาทั้งทีมหลบเข้าสู่เงามืด (EVADE ลดดาเมจ 65% + โอกาสหลบสวนกลับ 38%) และฟื้นฟูทีม 14% HP'
