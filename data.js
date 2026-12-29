@@ -171,7 +171,7 @@ window.GameData = (() => {
     // ===== MADOKA MAGICA ROSTER (Grade SSS -> B) =====
     {
       id: 'madoka_homura_bond', madoka: true, name: 'Madoka & Homura, Bond of Light and Dark', rarity: 'Celestial', element: 'Solar',
-      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/madoka_homura_sss.jpg?v=2', backImg: 'assets/madoka_homura_sss_back.jpg', shinyImg: 'assets/madoka_homura_sss_shiny_poster.jpg', shinyVideo: 'assets/madoka_homura_sss_shiny.mp4', shinyPoster: 'assets/madoka_homura_sss_shiny_poster.jpg',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/madoka_homura_sss.jpg?v=3', backImg: 'assets/madoka_homura_sss_back.jpg', shinyImg: 'assets/madoka_homura_sss_shiny_poster.jpg', shinyVideo: 'assets/madoka_homura_sss_shiny.mp4', shinyPoster: 'assets/madoka_homura_sss_shiny_poster.jpg',
       shinyBackVideo: 'assets/madoka_homura_sss_shiny_back.mp4', shinyBackPoster: 'assets/madoka_homura_sss_shiny_back_poster.jpg',
       credit: '©Magica Quartet/Aniplex · Madoka Movie Project Rebellion',
       skill: { name: 'Light and Dark as One', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและความมืดโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
