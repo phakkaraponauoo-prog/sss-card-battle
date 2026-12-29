@@ -202,19 +202,19 @@ window.GameData = (() => {
       palette: ['#0f172a', '#6b21a8', '#c084fc'], emblem: ''
     },
     {
-      id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Mythic', element: 'Solar',
-      hp: 485, atk: 128, spd: 33, live: true, shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
+      id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Astral', element: 'Solar',
+      hp: 542, atk: 147, spd: 35, live: true, shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
       shinyBackVideo: 'assets/mami_finale_shiny_back.mp4', shinyBackPoster: 'assets/mami_finale_shiny_back_poster.jpg',
       credit: '©Magica Quartet/Aniplex · Magia Record Partners',
-      skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.44, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 144% ATK' },
-      passive: { name: 'Golden Ribbon', fierceBonus: 0.24, crit: 0.26, desc: 'โจมตีแรงขึ้น +24% และคริ +26%' },
+      skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.55, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 155% ATK' },
+      passive: { name: 'Golden Ribbon', fierceBonus: 0.27, crit: 0.28, desc: 'โจมตีแรงขึ้น +27% และคริ +28%' },
       palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
     },
     {
-      id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Legendary', element: 'Tide',
-      hp: 405, atk: 108, spd: 32, live: true, shinyImg: 'assets/sayaka_octavia_shiny.jpg', backImg: 'assets/sayaka_octavia_back.jpg',
-      skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.32, heal: 0.16, desc: 'ระบำดาบสีครามโจมตีหมู่ 132% ATK + ฟื้นฟูทีม 16% HP' },
-      passive: { name: 'Healing Soul Gem', guard: 0.22, drain: 0.16, desc: 'ลดดาเมจที่ได้รับ 22% และดูดเลือด 16%' },
+      id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Astral', element: 'Tide',
+      hp: 538, atk: 141, spd: 35, live: true, shinyImg: 'assets/sayaka_octavia_shiny.jpg', backImg: 'assets/sayaka_octavia_back.jpg',
+      skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.48, heal: 0.22, desc: 'ระบำดาบสีครามโจมตีหมู่ 148% ATK + ฟื้นฟูทีม 22% HP' },
+      passive: { name: 'Healing Soul Gem', guard: 0.24, drain: 0.20, desc: 'ลดดาเมจที่ได้รับ 24% และดูดเลือด 20%' },
       palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
     },
     {
@@ -244,6 +244,63 @@ window.GameData = (() => {
       skill: { name: 'Contract of Fate', kind: 'predict', desc: 'ทำนายการโจมตีล่วงหน้า มอบ FORESIGHT ให้ทั้งทีมหลบและสวนกลับ 100%' },
       passive: { name: 'Emotionless Vessel', dangerSense: 0.24, guard: 0.12, desc: 'ลดดาเมจสกิลศัตรู 24% และลดดาเมจทั่วไป 12%' },
       palette: ['#18181b', '#e4e4e7', '#f43f5e'], emblem: ''
+    },
+    // Waiting for artwork: add img (and backImg, shinyImg) when a picture arrives
+    {
+      id: 'walpurgis_night', madoka: true, name: 'Walpurgisnacht, Stage-Constructing Witch', rarity: 'Astral', element: 'Gale',
+      hp: 555, atk: 146, spd: 33, live: true,
+      skill: { name: 'Upside-Down Theatre', kind: 'aoe', mult: 1.54, desc: 'พายุโรงละครกลับหัวถล่มศัตรูทั้งทีม 154% ATK' },
+      passive: { name: 'Endless Stage', fierceBonus: 0.24, crit: 0.26, desc: 'โจมตีแรงขึ้น +24% และคริ +26%' },
+      palette: ['#0b1f2a', '#1d6f7a', '#f0c674'], emblem: ''
+    },
+    {
+      id: 'kriemhild_gretchen', madoka: true, name: 'Kriemhild Gretchen, Witch of Salvation', rarity: 'Mythic', element: 'Void',
+      hp: 495, atk: 126, spd: 32, live: true,
+      skill: { name: 'Heaven for Everyone', kind: 'heal', mult: 0.34, desc: 'โอบอุ้มทุกชีวิต ฟื้นฟูพลังชีวิตทั้งทีม 34% Max HP' },
+      passive: { name: 'Mountain of Mercy', guard: 0.26, desc: 'ลดดาเมจที่ได้รับ 26%' },
+      palette: ['#1a0b1e', '#7a2e5d', '#f7b2c4'], emblem: ''
+    },
+    {
+      id: 'homulilly_witch', madoka: true, name: 'Homulilly, Nutcracker Witch', rarity: 'Mythic', element: 'Void',
+      hp: 480, atk: 131, spd: 34, live: true,
+      skill: { name: 'March to the Guillotine', kind: 'aoe', mult: 1.42, desc: 'ขบวนทหารนัทแครกเกอร์บุกโจมตีหมู่ 142% ATK' },
+      passive: { name: 'Self-Condemnation', ambush: 0.30, crit: 0.18, desc: 'ซุ่มโจมตีแรงขึ้น +30% และคริ +18%' },
+      palette: ['#14081f', '#4c1d95', '#f87171'], emblem: ''
+    },
+    {
+      id: 'oktavia_mermaid', madoka: true, name: 'Oktavia von Seckendorff, Mermaid Witch', rarity: 'Mythic', element: 'Tide',
+      hp: 490, atk: 127, spd: 33, live: true,
+      skill: { name: 'Requiem of Wheels', kind: 'aoe', mult: 1.37, heal: 0.20, desc: 'วงล้อและบทเพลงอาลัยโจมตีหมู่ 137% ATK + ฟื้นฟูทีม 20% HP' },
+      passive: { name: 'Unheard Melody', evadeChance: 0.24, desc: 'โอกาสหลบหลีกการโจมตี 24%' },
+      palette: ['#04222f', '#0e7490', '#c4b5fd'], emblem: ''
+    },
+    {
+      id: 'mami_ribbon', madoka: true, name: 'Tomoe Mami, Golden Ribbon Waltz', rarity: 'Mythic', element: 'Solar',
+      hp: 478, atk: 127, spd: 35, live: true,
+      skill: { name: 'Legare Vasta Aria', kind: 'evade_team', heal: 0.16, desc: 'ริบบิ้นทองปกป้องทั้งทีม มอบสถานะหลบหนีและฟื้นฟู 16% HP' },
+      passive: { name: 'Teatime Leader', teamAtkAura: 0.16, guard: 0.12, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +16% และลดดาเมจ 12%' },
+      palette: ['#3b2206', '#d99a1c', '#fff1c2'], emblem: ''
+    },
+    {
+      id: 'charlotte_witch', madoka: true, name: 'Charlotte, Dessert Witch', rarity: 'Legendary', element: 'Flame',
+      hp: 412, atk: 111, spd: 32, live: true,
+      skill: { name: 'Sweet Devour', kind: 'aoe', mult: 1.35, desc: 'อ้าปากกลืนกินศัตรูทั้งทีม 135% ATK' },
+      passive: { name: 'Second Mouth', drain: 0.18, desc: 'ดูดเลือด 18% จากการโจมตี' },
+      palette: ['#3b0a24', '#db2777', '#a7f3d0'], emblem: ''
+    },
+    {
+      id: 'nagisa_bebe', madoka: true, name: 'Momoe Nagisa, Cheese Trumpeter', rarity: 'Legendary', element: 'Solar',
+      hp: 398, atk: 107, spd: 33, live: true,
+      skill: { name: 'Bubble Fanfare', kind: 'buff_team', atkBuff: 0.24, heal: 0.14, desc: 'เป่าแตรฟองสบู่ เพิ่มพลังโจมตีทั้งทีม +24% และฟื้นฟู 14% HP' },
+      passive: { name: 'Playful Step', evadeChance: 0.20, desc: 'โอกาสหลบหลีกการโจมตี 20%' },
+      palette: ['#2b1a4d', '#a78bfa', '#fde68a'], emblem: ''
+    },
+    {
+      id: 'gertrud_witch', madoka: true, name: 'Gertrud, Rose Garden Witch', rarity: 'Epic', element: 'Gale',
+      hp: 344, atk: 85, spd: 30, live: true,
+      skill: { name: 'Thorned Garden', kind: 'aoe', mult: 1.26, heal: 0.14, desc: 'เถาหนามกุหลาบโจมตีหมู่ 126% ATK + ฟื้นฟูทีม 14% HP' },
+      passive: { name: 'Rose Keeper', crit: 0.16, desc: 'คริ +16%' },
+      palette: ['#0f2a17', '#15803d', '#fda4af'], emblem: ''
     },
   ];
 
