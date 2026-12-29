@@ -1,6 +1,5 @@
 // ASTRAL DUEL — Game State, Pack RNG, Upgrade Logic & PVP Arena Engine
 window.GameEngine = (() => {
-  const SAVE_KEY = 'astral_duel_save_v1';
   const { RARITIES, ELEMENTS, CARDS, BY_ID, PACKS, getRank } = window.GameData;
 
   function defaultState() {
@@ -24,35 +23,10 @@ window.GameEngine = (() => {
     };
   }
 
-  let state = load();
-
-  function load() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return defaultState();
-      const parsed = Object.assign(defaultState(), JSON.parse(raw));
-      const cleanOwned = {};
-      for (const [id, entry] of Object.entries(parsed.owned || {})) {
-        if (BY_ID[id]) cleanOwned[id] = entry;
-      }
-      parsed.owned = cleanOwned;
-      parsed.deck = (parsed.deck || []).filter(id => BY_ID[id] && cleanOwned[id]);
-      parsed.clearedStages = parsed.clearedStages || {};
-      parsed.items = parsed.items || {};
-      parsed.myAuctions = parsed.myAuctions || [];
-      parsed.marketAuctions = parsed.marketAuctions || [];
-      if (parsed.clearedStages['1-1']) parsed.items.silverBell = true;
-      parsed.recentPulls = (parsed.recentPulls || []).filter(p => BY_ID[p.id]);
-      return parsed;
-    } catch {
-      return defaultState();
-    }
-  }
-
-  function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-  }
-
+  // The real state lives on the server. server.js fills this copy and replaces the functions below that
+  // change coins or cards. Old browser saves (astral_duel_save_v1) are left untouched and unused.
+  const state = defaultState();
+  function save() {}
   function getState() { return state; }
 
   const FATIGUE_PER_BATTLE = 25;

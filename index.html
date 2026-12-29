@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229m" />
+  <link rel="stylesheet" href="styles.css?v=20261229n" />
   <link rel="stylesheet" href="whiteroom.css?v=1" />
 </head>
 <body>
@@ -84,6 +84,8 @@
 
       <div class="sb-spacer"></div>
 
+      <div class="sb-user"><span id="sb-user-name"></span><button class="btn btn-sm" id="sb-logout">ออกจากระบบ</button></div>
+
       <!-- Light / Dark Theme Segmented Switch -->
       <div class="theme-switch" id="theme-switch">
         <button class="theme-opt active" data-theme-set="light">สว่าง</button>
@@ -130,8 +132,10 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="data.js?v=20261229p"></script>
   <script src="vfx.js?v=20261229d"></script>
-  <script src="engine.js?v=20261229d"></script>
-  <script src="ui.js?v=20261229q"></script>
-  <script src="whiteroom-launcher.js?v=2"></script>
+  <script src="engine.js?v=20261229q"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script src="server.js?v=1"></script>
+  <script src="ui.js?v=20261229r"></script>
+  <script src="whiteroom-launcher.js?v=3"></script>
 </body>
 </html>

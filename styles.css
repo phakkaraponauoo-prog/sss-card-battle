@@ -2137,3 +2137,33 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   display: flex;
   justify-content: center;
 }
+
+/* ---------- Account: sign-in screen and sidebar row ---------- */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 400; overflow-y: auto;
+  display: grid; place-items: center; padding: 20px 16px; background: var(--bg);
+}
+.auth-gate [hidden] { display: none !important; }
+.auth-box {
+  width: min(400px, 100%); display: grid; gap: 14px; padding: 26px 24px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-md);
+}
+.auth-brand { display: flex; align-items: center; gap: 10px; }
+.auth-brand .sb-logo-box { font-size: 14px; }
+.auth-brand .sb-wordmark { font-size: 17px; }
+.auth-box h1 { font-size: 22px; line-height: 1.35; }
+.auth-box label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+.auth-box input {
+  width: 100%; min-height: 46px; padding: 8px 13px; font: inherit; font-size: 16px; font-weight: 500;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px;
+}
+.auth-box input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.auth-box small, .auth-note { font-size: 12px; line-height: 1.6; font-weight: 500; color: var(--muted); }
+.auth-error { font-size: 13px; font-weight: 700; color: var(--danger); }
+.auth-error:empty { display: none; }
+.auth-box .buy-cta { justify-content: center; width: 100%; }
+.auth-box .buy-cta:disabled { opacity: 0.55; cursor: wait; }
+.auth-swap { min-height: 40px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sb-user { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+.sb-user span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-user .btn { flex-shrink: 0; }

@@ -3,7 +3,6 @@
 import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=2';
 import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=2';
 
-const NAME_KEY = 'sss_white_room_name_v1';
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
 const EMOTE_LABEL = { wave: 'โบกมือ', bow: 'โค้ง', clap: 'ปรบมือ', dance: 'เต้น', cheer: 'เย้!' };
@@ -19,7 +18,7 @@ const el = (tag, cls, text) => {
   return node;
 };
 
-export function openWhiteRoom({ onClose } = {}) {
+export function openWhiteRoom({ name, onClose } = {}) {
   const root = el('div', 'wr');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-label', 'WHITE ROOM');
@@ -174,7 +173,6 @@ export function openWhiteRoom({ onClose } = {}) {
     e.preventDefault();
     myName = cleanText($('.wr-gate input').value, NAME_MAX);
     if (!myName) return;
-    try { localStorage.setItem(NAME_KEY, myName); } catch {}
     entered = true;
     $('.wr-gate').remove();
     for (const sel of ['[data-act=list]', '.wr-bottom']) $(sel).hidden = false;
@@ -356,9 +354,8 @@ export function openWhiteRoom({ onClose } = {}) {
   }
 
   const nameInput = $('.wr-gate input');
-  try { nameInput.value = localStorage.getItem(NAME_KEY) || ''; } catch {}
-  if (!nameInput.value) nameInput.value = `Player${1000 + Math.floor(Math.random() * 9000)}`;
-  if (!touch) nameInput.select();
+  nameInput.value = name; // the account's name; it is changed on the account, not here
+  nameInput.readOnly = true;
   raf = requestAnimationFrame(frame);
   return { close, me, players, scene, get net() { return net; } };
 }

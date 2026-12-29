@@ -328,13 +328,7 @@
   }
 
   function updateHUD() {
-    const refunded = E.resolveExpiredAuctions();
-    if (refunded.length > 0) {
-      refunded.forEach(item => {
-        const c = BY_ID[item.cardId];
-        toast(`หมดเวลาประมูล 1 วัน (ไม่มีผู้ซื้อ): คืนการ์ด ${c ? c.name : ''} และคืนเงิน +${fmt(item.fee)} เหรียญแล้ว`);
-      });
-    }
+    E.resolveExpiredAuctions();
     warmOwnedShinyClips();
     const st = E.getState();
     $('hud-coins').textContent = `${fmt(st.coins)} เหรียญ`;
@@ -827,8 +821,9 @@
       $('sum-x5').addEventListener('click', () => { qty = 5; drawSheet(); });
       $('sum-minus').addEventListener('click', () => { if (qty > 1) { qty--; drawSheet(); } });
       $('sum-plus').addEventListener('click', () => { if (qty < 10) { qty++; drawSheet(); } });
-      $('sum-confirm').addEventListener('click', () => {
+      $('sum-confirm').addEventListener('click', (e) => {
         packQty = qty;
+        e.currentTarget.disabled = true;
         triggerPackOpen(packId, qty);
       });
     }
@@ -836,9 +831,18 @@
   }
 
   // ---------- CINEMATIC PACK-TEAR & SLIDE-REVEAL ANIMATION ----------
-  function triggerPackOpen(packId, qty = 1) {
-    const res = E.openPack(packId, qty);
-    if (!res.ok) { toast(res.message); return; }
+  let packOpening = false;
+  async function triggerPackOpen(packId, qty = 1) {
+    if (packOpening) return;
+    packOpening = true;
+    const res = await E.openPack(packId, qty);
+    packOpening = false;
+    if (!res.ok) {
+      toast(res.message);
+      const confirmBtn = $('sum-confirm');
+      if (confirmBtn) confirmBtn.disabled = false;
+      return;
+    }
     updateHUD();
 
     const overlay = $('reveal-overlay');
@@ -1158,8 +1162,8 @@
       wrap.addEventListener('pointercancel', endPackDrag);
       $('st-skip').addEventListener('click', showSummaryGrid);
       $('rev-next').addEventListener('click', () => showTearStage(idx + 1));
-      $('rev-sell').addEventListener('click', () => {
-        const sres = E.sellCard(pull.id, 'coins', false);
+      $('rev-sell').addEventListener('click', async () => {
+        const sres = await E.sellCard(pull.id, 'coins', false);
         playSfx(sres.ok ? 'sell' : 'locked');
         toast(sres.ok ? `ขายใบซ้ำสำเร็จ +${fmt(sres.gain)} เหรียญ` : sres.message);
         updateHUD();
@@ -1391,8 +1395,8 @@
         const slotBadge = isP ? 'PASSIVE 1x' : `PWR ${fmt(E.calcStats(cid).power)}`;
         const el = createCardEl(cid, {
           badge: slotBadge,
-          onClick: () => {
-            const res = E.toggleDeck(cid);
+          onClick: async () => {
+            const res = await E.toggleDeck(cid);
             if (!res.ok) toast(res.message);
             renderStage();
           },
@@ -1406,8 +1410,8 @@
       }
     }
 
-    $('btn-rest-all')?.addEventListener('click', () => {
-      const res = E.restAllCards();
+    $('btn-rest-all')?.addEventListener('click', async () => {
+      const res = await E.restAllCards();
       playSfx(res.ok ? 'heal' : 'locked');
       toast(res.ok ? `พักฟื้นการ์ด ${res.count} ใบเรียบร้อย (-${fmt(res.cost)} เหรียญ)` : res.message);
       updateHUD();
@@ -1422,8 +1426,8 @@
         item.className = `squad-pick-item${inDeck ? ' in-deck' : ''}`;
         item.appendChild(createCardEl(cid, {
           badge: inDeck ? 'IN TEAM' : null,
-          onClick: () => {
-            const res = E.toggleDeck(cid);
+          onClick: async () => {
+            const res = await E.toggleDeck(cid);
             if (!res.ok) toast(res.message);
             renderStage();
           },
@@ -1489,7 +1493,9 @@
     });
   }
 
-  function startNightmareBattle(stageId) {
+  let battleStarting = false;
+  async function startNightmareBattle(stageId) {
+    if (battleStarting) return;
     const st = E.getState();
     E.autoFillDeck();
     const stageData = STAGES.find(s => s.id === stageId);
@@ -1610,14 +1616,19 @@
       };
     });
 
+    battleStarting = true;
+    const started = await E.startStage(stageId, readyFighterIds);
+    battleStarting = false;
+    if (!started.ok) { playSfx('locked'); toast(started.message); return; }
+    if (currentTab !== 'stage') return;
+
     activeBattle = {
-      stage: stageData,
-      mode: stageData.mode || 'combat',
+      run: started.run,
+      stage: stageData,      mode: stageData.mode || 'combat',
       allies,
       enemies,
       passiveCards,
       fighterIds: readyFighterIds,
-      fatigueApplied: false,
       targetIdx: 0,
       turnOrder: [],
       turnPtr: 0,
@@ -1910,10 +1921,8 @@
       renderNightmareBattle();
     });
     $('bt-exit')?.addEventListener('click', () => {
-      if (b && !b.ended && !b.fatigueApplied && b.fighterIds && b.fighterIds.length > 0) {
-        b.fatigueApplied = true;
-        E.addFatigue(b.fighterIds, 10);
-      }
+      if (!b.ended) E.finishStage(b.run, false, b.stage.id);
+
       activeBattle = null;
       renderStage();
     });
@@ -2332,20 +2341,19 @@
     b.log = logMsg;
     b.turnPtr++;
 
-    setTimeout(() => {
+    setTimeout(async () => {
       if (!activeBattle || activeBattle !== b) return;
       const enemiesAlive = b.enemies.some(u => u.hp > 0);
       const alliesAlive = b.allies.some(u => u.hp > 0);
       if (!enemiesAlive || !alliesAlive) {
+        const won = !enemiesAlive;
+        b.rewardInfo = await E.finishStage(b.run, won, b.stage.id); // the server decides the reward
+        if (activeBattle !== b) return;
+        if (!b.rewardInfo.ok) toast(b.rewardInfo.message);
         b.ended = true;
         b.busy = false;
-        b.won = !enemiesAlive;
-        if (!b.fatigueApplied && b.fighterIds && b.fighterIds.length > 0) {
-          b.fatigueApplied = true;
-          E.addFatigue(b.fighterIds, b.won ? 25 : 10);
-        }
+        b.won = won;
         if (b.won) {
-          b.rewardInfo = E.recordStageClear(b.stage.id);
           playSfx('win');
           updateHUD();
         } else {
@@ -2712,8 +2720,8 @@
     });
 
     $('inspect-x').addEventListener('click', () => overlay.classList.add('hidden'));
-    $('ins-rest')?.addEventListener('click', () => {
-      const res = E.restCard(cardId);
+    $('ins-rest')?.addEventListener('click', async () => {
+      const res = await E.restCard(cardId);
       playSfx(res.ok ? 'heal' : 'locked');
       toast(res.ok ? `พักฟื้น ${card.name} กลับมาพร้อมรบเต็มร้อย (-${res.cost} เหรียญ)` : res.message);
       updateHUD();
@@ -2721,8 +2729,9 @@
       render();
     });
     if (own) {
-      $('ins-sell').addEventListener('click', () => {
-        const res = E.sellCard(cardId, 'coins', spare < 1);
+      $('ins-sell').addEventListener('click', async (e) => {
+        e.currentTarget.disabled = true;
+        const res = await E.sellCard(cardId, 'coins', spare < 1);
         playSfx(res.ok ? 'sell' : 'locked');
         toast(res.ok ? `ขายการ์ด ${res.count} ใบ รับ +${fmt(res.gain)} เหรียญ` : res.message);
         updateHUD();
@@ -2790,8 +2799,9 @@
 
   render();
       });
-      $('ins-lock').addEventListener('click', () => {
-        E.toggleLock(cardId);
+      $('ins-lock').addEventListener('click', async () => {
+        const res = await E.toggleLock(cardId);
+        if (!res.ok) toast(res.message);
         openInspectModal(cardId, true);
         // Dev/Preview hook to test S & SS reveal VFX directly without spending coins
   window.previewRevealVfx = (cardId) => {
@@ -2872,11 +2882,21 @@
     return `เหลือ ${mins} นาที`;
   }
 
-  function renderAuction() {
-    const st = E.getState();
+  let marketLoading = false;
+  async function loadMarket(force) {
+    if (marketLoading) return;
+    marketLoading = true;
+    const res = await E.ensureMarketAuctions(force);
+    if (!res.ok) toast(res.message);
+    if (res.ok && currentTab === 'auction') renderAuction();
+    marketLoading = false;
+  }
+
+  function renderAuction() {    const st = E.getState();
     const myList = st.myAuctions || [];
     const activeMine = myList.filter(a => a.status === 'active');
-    const market = E.ensureMarketAuctions(false);
+    const market = st.marketAuctions;
+    if (market.length === 0 && !marketLoading) loadMarket(false);
     const listableIds = Object.keys(st.owned).filter(id => BY_ID[id] && !st.owned[id].locked);
 
     const stage = $('stage');
@@ -2953,17 +2973,17 @@
       });
     });
 
-    $('btn-list-auction')?.addEventListener('click', () => {
+    $('btn-list-auction')?.addEventListener('click', async () => {
       const cardId = $('auc-card-select')?.value;
       const price = Number($('auc-price-input')?.value || 0);
-      const res = E.listCardForAuction(cardId, price);
+      const res = await E.listCardForAuction(cardId, price);
       if (!res.ok) {
         playSfx('locked');
         toast(res.message);
         return;
       }
       playSfx('sell');
-      toast(`ลงประมูล ${BY_ID[cardId].name} ราคา ${fmt(res.listing.price)} เหรียญแล้ว (หักค่าธรรมเนียม ${fmt(E.AUCTION_FEE)} เหรียญ • หมดเวลาใน 24 ชม.)`);
+      toast(`ลงประมูล ${BY_ID[cardId].name} ราคา ${fmt(price)} เหรียญแล้ว (หักค่าธรรมเนียม ${fmt(E.AUCTION_FEE)} เหรียญ • หมดเวลาใน 24 ชม.)`);
       updateHUD();
       renderAuction();
     });
@@ -3027,8 +3047,10 @@
     }
 
     mGrid.querySelectorAll('[data-buy-mkt]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const res = E.buyMarketAuction(btn.dataset.buyMkt);
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const res = await E.buyMarketAuction(btn.dataset.buyMkt);
+        btn.disabled = false;
         if (!res.ok) {
           playSfx('locked');
           toast(res.message);
@@ -3042,8 +3064,7 @@
     });
 
     $('btn-refresh-market')?.addEventListener('click', () => {
-      E.ensureMarketAuctions(true);
-      renderAuction();
+      loadMarket(true);
     });
   }
 
@@ -3170,8 +3191,8 @@
     } catch {}
   }, { once: true });
 
-  function doClaimBonus() {
-    const res = E.claimBonus();
+  async function doClaimBonus() {
+    const res = await E.claimBonus();
     playSfx(res.ok ? 'welcome' : 'locked');
     toast(res.ok ? `Welcome Pack: รับ +${fmt(res.coins)} เหรียญแล้ว (รับได้อีกครั้งใน 12 ชม.)` : res.message);
     updateHUD();
@@ -3260,6 +3281,11 @@
     attributes: true, attributeFilter: ['class'], childList: true, subtree: true,
   });
 
+  // Called by server.js after signing in and when it refreshes the account
+  E.onChange = ({ refunded }) => {
+    if (refunded > 0) toast(`หมดเวลาประมูล ${refunded} รายการ (ไม่มีผู้ซื้อ): คืนการ์ดและค่าธรรมเนียมแล้ว`);
+    if (activeBattle) updateHUD(); else render();
+  };
   render();
 
   const urlParams = new URLSearchParams(window.location.search);
