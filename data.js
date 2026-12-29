@@ -201,7 +201,9 @@ window.GameData = (() => {
     },
     {
       id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Mythic', element: 'Solar',
-      hp: 485, atk: 128, spd: 33, live: true,
+      hp: 485, atk: 128, spd: 33, live: true, shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
+      shinyBackVideo: 'assets/mami_finale_shiny_back.mp4', shinyBackPoster: 'assets/mami_finale_shiny_back_poster.jpg',
+      credit: '©Magica Quartet/Aniplex · Magia Record Partners',
       skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.44, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 144% ATK' },
       passive: { name: 'Golden Ribbon', fierceBonus: 0.24, crit: 0.26, desc: 'โจมตีแรงขึ้น +24% และคริ +26%' },
       palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''

@@ -2477,6 +2477,7 @@
             <button class="btn btn-sm" id="ins-lock">${own.locked ? 'ปลดล็อก' : 'ล็อกการ์ด'}</button>
           ` : ''}
         </div>
+        ${card.credit ? `<div class="card-credit" style="margin-top:10px;font-size:11px;color:var(--muted)">${card.credit}</div>` : ''}
       </div>
     `;
 
