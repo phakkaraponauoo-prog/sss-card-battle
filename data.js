@@ -170,7 +170,7 @@ window.GameData = (() => {
     // ===== MADOKA MAGICA ROSTER (Grade SS -> B) =====
     {
       id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
-      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess.png', shinyImg: 'assets/madoka_goddess_shiny.png?v=2', shinyPoster: 'assets/madoka_goddess_shiny_poster.jpg', shinyVideo: 'assets/madoka_goddess_shiny.mp4?v=2',
+      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess_front.jpg', shinyImg: 'assets/madoka_goddess_shiny.png?v=2', shinyPoster: 'assets/madoka_goddess_shiny_poster.jpg', shinyVideo: 'assets/madoka_goddess_shiny.mp4?v=2',
       shinyBackVideo: 'assets/madoka_goddess_shiny_back.mp4', shinyBackPoster: 'assets/madoka_goddess_shiny_back_poster.jpg',
       skill: { name: 'Arrow of Infinite Hope', kind: 'aoe', mult: 1.50, heal: 0.25, desc: 'ศรแห่งความหวังนิรันดร์โจมตีศัตรูทั้งทีม 150% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Law of Cycles', teamAtkAura: 0.20, guard: 0.22, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +20% ATK และลดดาเมจที่ได้รับ 22%' },
@@ -178,7 +178,7 @@ window.GameData = (() => {
     },
     {
       id: 'homura_devil', madoka: true, name: 'Akemi Homura, Devil of Rebellion', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg', shinyImg: 'assets/homura_devil_shiny.png?v=3', shinyVideo: 'assets/homura_devil_shiny.mp4?v=3',
+      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg?v=2', shinyImg: 'assets/homura_devil_shiny.png?v=3', shinyVideo: 'assets/homura_devil_shiny.mp4?v=3',
       shinyBackVideo: 'assets/homura_devil_shiny_back.mp4', shinyBackPoster: 'assets/homura_devil_shiny_back_poster.jpg',
       skill: { name: 'Labyrinth of Dark Love', kind: 'aoe', mult: 1.52, desc: 'เขาวงกตแห่งความมืดโจมตีศัตรูทั้งทีม 152% ATK + ดูดเลือด 20%' },
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
