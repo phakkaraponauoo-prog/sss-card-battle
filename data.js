@@ -52,8 +52,8 @@ window.GameData = (() => {
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
     {
-      id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Astral', element: 'Void',
-      hp: 560, atk: 142, spd: 35, live: true, img: 'assets/shadow_bond.png',
+      id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Secret', element: 'Void',
+      hp: 560, atk: 142, spd: 35, live: true, img: 'assets/shadow_bond_v2.jpg', artVideo: 'assets/shadow_bond_live.mp4',
       skill: {
         name: 'True Name: Shadow Bond', kind: 'shadow_bond', nephisHpDrop: 0.80, sunnyAtkBuff: 0.80,
         desc: 'บัพพันธะเงา: เมื่อใช้คู่กับ Sunny ลด HP ของ Nephis 80% เพื่อเพิ่มพลังโจมตีให้ Sunny +80%'
@@ -63,8 +63,8 @@ window.GameData = (() => {
     },
     {
       // The id keeps its first name: the server and players' copies already use it
-      id: 'effie_wolf', shadow: true, name: 'Kai, Nightingale', rarity: 'Astral', element: 'Gale',
-      hp: 528, atk: 142, spd: 37, live: true, img: 'assets/kai_nightingale.jpg', backImg: 'assets/kai_nightingale_back.jpg', shinyImg: 'assets/kai_nightingale_shiny_poster.jpg?v=2', shinyVideo: 'assets/kai_nightingale_shiny.mp4?v=2', shinyPoster: 'assets/kai_nightingale_shiny_poster.jpg?v=2',
+      id: 'effie_wolf', shadow: true, name: 'Kai, Nightingale', rarity: 'Secret', element: 'Gale',
+      hp: 528, atk: 142, spd: 37, live: true, img: 'assets/kai_nightingale_v2.jpg', backImg: 'assets/kai_nightingale_back.jpg',
       skill: { name: 'Song of the Nightingale', kind: 'buff_team', atkBuff: 0.36, heal: 0.24, desc: 'บทเพลงไนติงเกลปลุกใจทั้งทีม เพิ่มพลังโจมตี +36% และฟื้นฟู 24% HP' },
       passive: { name: 'ปีกแห่งสายลม (Winged Archer)', evadeChance: 0.26, crit: 0.24, desc: 'โบยบินยิงธนูจากฟากฟ้า: โอกาสหลบหลีก 26% และคริ +24%' },
       palette: ['#0f2a2e', '#0d9488', '#fde68a'], emblem: ''
@@ -79,7 +79,7 @@ window.GameData = (() => {
     },
     {
       id: 'sunny_storm', shadow: true, name: 'Sunny, Devil of the Storm', rarity: 'Mythic', element: 'Void',
-      hp: 485, atk: 132, spd: 34, live: true, img: 'assets/sunny_storm.png', backImg: 'assets/sunny_back.jpg',
+      hp: 485, atk: 132, spd: 34, live: true, img: 'assets/sunny_storm_v2.jpg', backImg: 'assets/sunny_back.jpg',
       skill: { name: 'Abyssal Tempest', kind: 'aoe', mult: 1.42, desc: 'พายุเงาทมิฬซัดกระหน่ำศัตรูทั้งทีม 142% ATK' },
       passive: { name: 'ซุ่มโจมตี (Shadow Ambush)', ambush: 0.35, crit: 0.24, desc: 'ซุ่มโจมตี: โจมตีครั้งแรกหรือหลังหลบเงาแรงขึ้น +35% และคริ +24%' },
       palette: ['#09090b', '#18181b', '#d4d4d8'], emblem: ''
@@ -211,7 +211,7 @@ window.GameData = (() => {
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
       palette: ['#09090b', '#581c87', '#e879f9'], emblem: ''
     },
-    // SECRET - between S and SS, Madoka pack only
+    // SECRET - between S and SS (the Shadow Slave pack has two as well: shadow_bond and effie_wolf)
     {
       id: 'homura_nocturne', madoka: true, keepShiny: true, name: 'Akemi Homura, Midnight Artillery', rarity: 'Secret', element: 'Void',
       hp: 510, atk: 139, spd: 35, live: true, img: 'assets/homura_nocturne.jpg', shinyImg: 'assets/homura_nocturne_shiny_poster.jpg?v=3', shinyVideo: 'assets/homura_nocturne_shiny.mp4?v=3', shinyPoster: 'assets/homura_nocturne_shiny_poster.jpg?v=3',
@@ -359,7 +359,7 @@ window.GameData = (() => {
       desc: 'ซองสุ่มการ์ด Shadow Slave (1 ใบ/ซอง)',
       price: 300, count: 1, minFloor: 'Grade B+',
       gradient: 'linear-gradient(145deg, #27272a, #18181b, #09090b)',
-      odds: { Common: 0, Rare: 0, Epic: 84, Legendary: 15, Mythic: 0.6, Astral: 0.3, Celestial: 0.1 },
+      odds: { Common: 0, Rare: 0, Epic: 83.55, Legendary: 15, Mythic: 0.6, Secret: 0.45, Astral: 0.3, Celestial: 0.1 },
     },
     {
       id: 'madoka', name: 'MADOKA MAGICA PACK', watermark: 'MADOKA', emblem: '', only: 'madoka', cover: 'assets/madoka_pack.png?v=2',
@@ -571,6 +571,41 @@ window.GameData = (() => {
         desc: 'หมอกโลหิตลดดาเมจ 24% • สะท้อน 18% • คริ +24%'
       }
     },
+    // Madoka chapters: witches and their familiars. witch names the drawing in vfx.js; strength is balanced to the player's team anyway
+    mw_gertrud: { id: 'mw_gertrud', name: 'Gertrud', title: 'แม่มดสวนกุหลาบ', rarity: 'Epic', hp: 1500, atk: 158, spd: 30, witch: 'rose', palette: ['#1a0b12', '#7f1d3a', '#f9a8d4'],
+      skill: { name: 'Thorn Garden', kind: 'aoe', mult: 1.32 }, passive: { name: 'กลีบกุหลาบ', guard: 0.20, regen: 0.04, desc: 'ลดดาเมจ 20% • ฟื้นฟู 4% HP ทุกเทิร์น' } },
+    mw_anthony: { id: 'mw_anthony', name: 'Anthony', title: 'ภูตรับใช้คนสวน', rarity: 'Epic', hp: 760, atk: 122, spd: 33, witch: 'moustache', palette: ['#0f172a', '#3f6212', '#ecfccb'],
+      skill: { name: 'Garden Shears', kind: 'single', mult: 1.36 }, passive: { name: 'กรรไกรตัดกิ่ง', crit: 0.22, desc: 'คริ +22%' } },
+    mw_charlotte: { id: 'mw_charlotte', name: 'Charlotte', title: 'แม่มดขนมหวาน', rarity: 'Legendary', hp: 1900, atk: 196, spd: 36, witch: 'candy', palette: ['#1e1033', '#be185d', '#fde68a'],
+      skill: { name: 'Sudden Bite', kind: 'single', mult: 1.62 }, passive: { name: 'ลอกคราบ', guard: 0.18, crit: 0.34, desc: 'ลดดาเมจ 18% • คริ +34% ระวังตัวจริงที่ซ่อนอยู่ข้างใน' } },
+    mw_pyotr: { id: 'mw_pyotr', name: 'Pyotr', title: 'ภูตรับใช้นักหาของ', rarity: 'Epic', hp: 700, atk: 118, spd: 31, witch: 'dots', palette: ['#111827', '#7c2d12', '#fdba74'],
+      skill: { name: 'Sweet Search', kind: 'single', mult: 1.30 }, passive: { name: 'เม็ดยาหวาน', regen: 0.05, desc: 'ฟื้นฟู 5% HP ทุกเทิร์น' } },
+    mw_kirsten: { id: 'mw_kirsten', name: 'H.N. Elly (Kirsten)', title: 'แม่มดกล่อง', rarity: 'Legendary', hp: 1750, atk: 176, spd: 33, witch: 'screen', palette: ['#020617', '#1e40af', '#93c5fd'],
+      skill: { name: 'Memory Broadcast', kind: 'aoe', mult: 1.34 }, passive: { name: 'ฉายความทรงจำ', guard: 0.22, chill: 0.40, desc: 'ลดดาเมจ 22% • โอกาส 40% ฉายความทรงจำเจ็บปวด ลดเกจ -20% EN' } },
+    mw_daniyyel: { id: 'mw_daniyyel', name: 'Daniyyel', title: 'ภูตรับใช้ผู้ขนส่ง', rarity: 'Epic', hp: 780, atk: 128, spd: 35, witch: 'doll', palette: ['#0b1120', '#475569', '#e2e8f0'],
+      skill: { name: 'Pull Apart', kind: 'single', mult: 1.38 }, passive: { name: 'ปีกไม้', crit: 0.24, desc: 'คริ +24%' } },
+    mw_elsamaria: { id: 'mw_elsamaria', name: 'Elsamaria', title: 'แม่มดเงา', rarity: 'Mythic', hp: 2300, atk: 198, spd: 32, witch: 'prayer', palette: ['#000000', '#27272a', '#f4f4f5'],
+      skill: { name: 'Shadow Branches', kind: 'aoe', mult: 1.40 }, passive: { name: 'คำอธิษฐานไม่สิ้นสุด', guard: 0.28, reflect: 0.16, desc: 'ลดดาเมจ 28% • สะท้อนดาเมจ 16%' } },
+    mw_oktavia: { id: 'mw_oktavia', name: 'Oktavia von Seckendorff', title: 'แม่มดเงือก', rarity: 'Astral', hp: 3100, atk: 236, spd: 35, witch: 'wheel', palette: ['#030712', '#1e3a8a', '#67e8f9'],
+      skill: { name: 'Symphony of Wheels', kind: 'aoe', mult: 1.48 }, passive: { name: 'วงออร์เคสตราสุดท้าย', guard: 0.30, regen: 0.05, crit: 0.30, desc: 'ลดดาเมจ 30% • ฟื้นฟู 5% HP ทุกเทิร์น • คริ +30%' } },
+    mw_holger: { id: 'mw_holger', name: 'Holger', title: 'ภูตรับใช้นักไวโอลิน', rarity: 'Legendary', hp: 1100, atk: 152, spd: 33, witch: 'violin', palette: ['#0c0a09', '#713f12', '#fde68a'],
+      skill: { name: 'Endless Solo', kind: 'single', mult: 1.40 }, passive: { name: 'บทเพลงของเขา', enBonus: 15, crit: 0.20, desc: 'ชาร์จเกจสกิลเร็วขึ้น +15% EN • คริ +20%' } },
+    mw_izabel: { id: 'mw_izabel', name: 'Izabel', title: 'แม่มดศิลปิน', rarity: 'Legendary', hp: 1950, atk: 188, spd: 31, witch: 'gate', palette: ['#1c1917', '#78350f', '#fcd34d'],
+      skill: { name: 'Stolen Masterpiece', kind: 'aoe', mult: 1.36 }, passive: { name: 'ประตูชัย', guard: 0.30, desc: 'ซุ้มหินลดดาเมจ 30%' } },
+    mw_michaela: { id: 'mw_michaela', name: 'Mikaela', title: 'ภูตรับใช้ผลงานศิลปะ', rarity: 'Epic', hp: 860, atk: 136, spd: 34, witch: 'brush', palette: ['#0f172a', '#0f766e', '#fda4af'],
+      skill: { name: 'Wet Paint', kind: 'single', mult: 1.36 }, passive: { name: 'สีไม่แห้ง', reflect: 0.14, desc: 'สะท้อนดาเมจ 14%' } },
+    mw_candeloro: { id: 'mw_candeloro', name: 'Candeloro', title: 'แม่มดแต่งตัว', rarity: 'Mythic', hp: 2200, atk: 206, spd: 34, witch: 'ribbon', palette: ['#1f1300', '#b45309', '#fef08a'],
+      skill: { name: 'Golden Ribbon Bind', kind: 'aoe', mult: 1.40 }, passive: { name: 'ริบบิ้นไม่ยอมปล่อย', guard: 0.22, chill: 0.44, desc: 'ลดดาเมจ 22% • โอกาส 44% มัดไว้ ลดเกจ -20% EN' } },
+    mw_ophelia: { id: 'mw_ophelia', name: 'Ophelia', title: 'แม่มดนักรบ', rarity: 'Mythic', hp: 2350, atk: 222, spd: 36, witch: 'candle', palette: ['#1c0505', '#991b1b', '#fca5a5'],
+      skill: { name: 'Phantom Halberd', kind: 'single', mult: 1.56 }, passive: { name: 'เปลวเทียนที่ไม่ดับ', guard: 0.24, crit: 0.32, desc: 'ลดดาเมจ 24% • คริ +32%' } },
+    mw_homulilly: { id: 'mw_homulilly', name: 'Homulilly', title: 'แม่มดนัตแครกเกอร์', rarity: 'Astral', hp: 2900, atk: 238, spd: 35, witch: 'lily', palette: ['#09090b', '#4c1d95', '#c4b5fd'],
+      skill: { name: 'March to the Guillotine', kind: 'aoe', mult: 1.46 }, passive: { name: 'โทษที่ตัดสินเอง', guard: 0.30, regen: 0.05, chill: 0.40, desc: 'ลดดาเมจ 30% • ฟื้นฟู 5% HP ทุกเทิร์น • โอกาส 40% ลดเกจ -20% EN' } },
+    mw_lotte: { id: 'mw_lotte', name: 'Lotte', title: 'กองทหารของเล่น', rarity: 'Legendary', hp: 1150, atk: 160, spd: 32, witch: 'soldier', palette: ['#0b0b12', '#6d28d9', '#f5d0fe'],
+      skill: { name: 'Toy Volley', kind: 'single', mult: 1.38 }, passive: { name: 'เดินแถว', guard: 0.22, desc: 'ลดดาเมจ 22%' } },
+    mw_walpurgis: { id: 'mw_walpurgis', name: 'Walpurgisnacht', title: 'แม่มดผู้กำกับเวที', rarity: 'Celestial', hp: 3800, atk: 268, spd: 37, witch: 'gear', palette: ['#020617', '#1e3a5f', '#e0f2fe'],
+      skill: { name: 'The Stage Turns Over', kind: 'aoe', mult: 1.55 }, passive: { name: 'ละครที่ไม่มีวันจบ', guard: 0.36, regen: 0.05, crit: 0.34, desc: 'ลดดาเมจ 36% • ฟื้นฟู 5% HP ทุกเทิร์น • คริ +34%' } },
+    mw_clown: { id: 'mw_clown', name: 'Shadow Performer', title: 'นักแสดงเงา', rarity: 'Mythic', hp: 1500, atk: 188, spd: 35, witch: 'mask', palette: ['#030712', '#312e81', '#f0abfc'],
+      skill: { name: 'Encore', kind: 'single', mult: 1.46 }, passive: { name: 'เงาของสาวน้อยเวทมนตร์', crit: 0.28, enBonus: 15, desc: 'คริ +28% • ชาร์จเกจสกิลเร็วขึ้น +15% EN' } },
   };
 
   const CHAPTERS = [
@@ -710,6 +745,56 @@ window.GameData = (() => {
     { id: 3, code: 'บทที่ 3', name: 'Second Nightmare', sub: 'อาณาจักรแห่งความหวัง • เร็วๆ นี้', unlocked: false, stages: [] },
     { id: 4, code: 'บทที่ 4', name: 'Antarctica Campaign', sub: 'สมรภูมิ Falcon Scott • เร็วๆ นี้', unlocked: false, stages: [] },
     { id: 5, code: 'บทที่ 5', name: 'Tomb of Ariel', sub: 'ฝันร้ายที่สามแห่งสายน้ำกาลเวลา • เร็วๆ นี้', unlocked: false, stages: [] },
+    {
+      id: 101, pack: 'madoka', code: 'บทที่ 1', name: "Witch's Labyrinth", sub: 'เขาวงกตแม่มดแห่งเมืองมิตาคิฮาระ • จัดทีม 4 ใบได้อิสระ', unlocked: true,
+      stages: [
+        { id: 'M1-1', code: 'STAGE M1-1', arc: "Madoka บทที่ 1 • Witch's Labyrinth", name: 'สวนกุหลาบของ Gertrud', rank: 'แม่มดสวนกุหลาบ',
+          desc: 'ทางเดินในตึกร้างบิดเบี้ยวกลายเป็นสวนกุหลาบ ภูตหนวดงามกำลังตัดแต่งกิ่ง และแม่มดไม่ชอบให้ใครเหยียบดอกไม้ของเธอ',
+          spellIntro: '[Kyubey]: "นี่คือเขาวงกตของแม่มด — ถ้าเธอสู้ไม่ไหว ก็ทำสัญญากับฉันได้เสมอนะ"', spellClear: '[Kyubey]: "Grief Seed เม็ดแรก! เก็บไว้ให้ดี มันช่วยชำระ Soul Gem ที่ขุ่นมัวได้"',
+          enemies: ['mw_gertrud', 'mw_anthony'], reward: 240, firstBonus: 200 },
+        { id: 'M1-2', code: 'STAGE M1-2', arc: "Madoka บทที่ 1 • Witch's Labyrinth", name: 'โรงพยาบาลขนมหวาน', rank: 'แม่มดขนมหวาน',
+          desc: 'Grief Seed ฟักตัวที่โรงพยาบาล ตุ๊กตาตัวจิ๋วบนเก้าอี้สูงดูไม่มีพิษภัย แต่อย่าเพิ่งวางใจจนกว่าการแสดงจะจบ',
+          spellIntro: '[Kyubey]: "Charlotte กำลังตื่น ระวังให้ดี ร่างเล็กๆ นั่นไม่ใช่ตัวจริงของเธอ"', spellClear: '[Kyubey]: "รอดมาได้ทั้งหัว... เก่งกว่าที่ฉันคำนวณไว้"',
+          enemies: ['mw_charlotte', 'mw_pyotr'], reward: 320, firstBonus: 260 },
+        { id: 'M1-3', code: 'STAGE M1-3', arc: "Madoka บทที่ 1 • Witch's Labyrinth", name: 'กล่องแห่งความทรงจำ', rank: 'แม่มดกล่อง',
+          desc: 'ห้วงน้ำสีฟ้าไร้ก้นกับจอภาพนับร้อยที่ฉายความผิดของเธอซ้ำไปมา ต้องปิดจอให้ได้ก่อนใจจะแตกสลาย',
+          spellIntro: '[Kyubey]: "เธอจะเห็นสิ่งที่ไม่อยากเห็นที่สุด นั่นคือวิธีล่าของแม่มดตนนี้"', spellClear: '[Kyubey]: "จอภาพดับลงแล้ว มนุษย์นี่แปลกดีนะ เจ็บปวดกับสิ่งที่ผ่านไปแล้วได้ด้วย"',
+          enemies: ['mw_kirsten', 'mw_daniyyel', 'mw_daniyyel'], reward: 420, firstBonus: 340 },
+        { id: 'M1-4', code: 'STAGE M1-4', arc: "Madoka บทที่ 1 • Witch's Labyrinth", name: 'คำอธิษฐานในเงา', rank: 'แม่มดเงา',
+          desc: 'โลกขาวดำที่ทุกอย่างเป็นเพียงเงา หญิงสาวคุกเข่าอธิษฐานหันหลังให้ และกิ่งก้านจากเงาของเธอจะแทงทุกคนที่เข้าใกล้',
+          spellIntro: '[Kyubey]: "เธออธิษฐานเพื่อทุกคน แม้แต่คนที่เธอกำลังจะฆ่า"', spellClear: '[Kyubey]: "ถ้าลืมความเจ็บปวดได้ ก็สู้ได้ไม่มีวันแพ้ — แต่เธอแน่ใจหรือว่านั่นยังเรียกว่าตัวเธอ?"',
+          enemies: ['mw_elsamaria'], reward: 560, firstBonus: 460 },
+        { id: 'M1-5', code: 'STAGE M1-5 (BOSS)', arc: "Madoka บทที่ 1 • Witch's Labyrinth", name: 'คอนเสิร์ตของนางเงือก', rank: 'แม่มดเงือก',
+          desc: 'โรงคอนเสิร์ตใต้น้ำเปิดม่าน อัศวินเงือกกวัดแกว่งดาบตามบทเพลงที่ไม่มีใครฟังอีกแล้ว ล้อรถไฟนับไม่ถ้วนกำลังหมุนเข้ามา',
+          spellIntro: '[Kyubey]: "Soul Gem ที่ขุ่นจนสุดจะกลายเป็น Grief Seed... ฉันไม่ได้บอกเหรอ? ก็ไม่มีใครถามนี่"', spellClear: '[Kyubey]: "บทเพลงจบลงแล้ว — แต่คืนที่ใหญ่กว่านี้กำลังใกล้เข้ามา คืนแห่ง Walpurgis"',
+          enemies: ['mw_oktavia', 'mw_holger'], reward: 950, firstBonus: 800 },
+      ],
+    },
+    {
+      id: 102, pack: 'madoka', code: 'บทที่ 2', name: 'Walpurgis Night', sub: 'คืนที่ละครพลิกกลับหัว • จัดทีม 4 ใบได้อิสระ', unlocked: true,
+      stages: [
+        { id: 'M2-1', code: 'STAGE M2-1', arc: 'Madoka บทที่ 2 • Walpurgis Night', name: 'แกลเลอรีของ Izabel', rank: 'แม่มดศิลปิน',
+          desc: 'ซุ้มประตูหินยักษ์ท่ามกลางภาพวาดที่ลอกเลียนมาทั้งหมด แม่มดเชื่อว่าตัวเองคือศิลปินที่โลกมองข้าม อย่าเผลอวิจารณ์ผลงานเธอ',
+          spellIntro: '[Kyubey]: "เธอหลงตัวเองมาก แต่คำวิจารณ์แรงๆ ทำให้เธออ่อนแอลงได้"', spellClear: '[Kyubey]: "แกลเลอรีปิดแล้ว ลมข้างนอกเริ่มแรงขึ้น เธอรู้สึกไหม?"',
+          enemies: ['mw_izabel', 'mw_michaela'], reward: 320, firstBonus: 260 },
+        { id: 'M2-2', code: 'STAGE M2-2', arc: 'Madoka บทที่ 2 • Walpurgis Night', name: 'งานเลี้ยงน้ำชาของ Candeloro', rank: 'แม่มดแต่งตัว',
+          desc: 'โต๊ะน้ำชาจัดไว้อย่างสวยงาม แม่มดตัวเล็กอยากมีเพื่อนอยู่ด้วยตลอดไป และริบบิ้นสีทองของเธอจะไม่ปล่อยแขกคนไหนกลับบ้าน',
+          spellIntro: '[Kyubey]: "เธอแค่เหงา แต่ถ้านั่งลงดื่มชาด้วย เธอจะไม่ได้ลุกขึ้นอีก"', spellClear: '[Kyubey]: "ถ้วยชาเย็นลงแล้ว... ริบบิ้นนี้ฉันเหมือนเคยเห็นที่ไหนมาก่อน"',
+          enemies: ['mw_candeloro'], reward: 420, firstBonus: 340 },
+        { id: 'M2-3', code: 'STAGE M2-3', arc: 'Madoka บทที่ 2 • Walpurgis Night', name: 'เปลวเทียนของ Ophelia', rank: 'แม่มดนักรบ',
+          desc: 'หมอกหนาในวัดร้าง นักรบบนหลังม้าศีรษะเป็นเปลวเทียนควงง้าวเข้ามา เธอลืมไปแล้วว่าไฟนั้นเคยเป็นของใคร',
+          spellIntro: '[Kyubey]: "ระวังร่างลวงในหมอก เธอสู้เก่งที่สุดเท่าที่เมืองนี้เคยมี"', spellClear: '[Kyubey]: "เทียนดับลงแล้ว เหลืออีกไม่นานก่อนพายุจะมาถึง"',
+          enemies: ['mw_ophelia', 'mw_clown'], reward: 560, firstBonus: 460 },
+        { id: 'M2-4', code: 'STAGE M2-4', arc: 'Madoka บทที่ 2 • Walpurgis Night', name: 'ขบวนแห่สู่ลานประหาร', rank: 'แม่มดนัตแครกเกอร์',
+          desc: 'กองทหารของเล่นเดินแถวนำแม่มดไปสู่การลงโทษที่เธอตัดสินให้ตัวเอง ทุกก้าวคือเวลาที่ถูกย้อนกลับมาอีกครั้ง',
+          spellIntro: '[Kyubey]: "เธอย้อนเวลามากี่รอบแล้ว? ยิ่งวนซ้ำ โชคชะตาก็ยิ่งพันแน่น"', spellClear: '[Kyubey]: "ขบวนแห่หยุดลง — แต่ท้องฟ้าเหนือเมืองกลับหัวแล้ว"',
+          enemies: ['mw_homulilly', 'mw_lotte', 'mw_lotte'], reward: 700, firstBonus: 600 },
+        { id: 'M2-5', code: 'STAGE M2-5 (BOSS)', arc: 'Madoka บทที่ 2 • Walpurgis Night', name: 'คืน Walpurgis', rank: 'แม่มดผู้กำกับเวที',
+          desc: 'ตึกทั้งเมืองลอยขึ้นฟ้า เสียงหัวเราะดังจากแม่มดที่แขวนอยู่ใต้เฟืองยักษ์ ถ้าเธอพลิกตัวกลับขึ้นมาเมื่อไหร่ ทุกอย่างจะจบลงในคืนเดียว',
+          spellIntro: '[Kyubey]: "Walpurgisnacht มาถึงแล้ว ไม่เคยมีใครเอาชนะเธอได้ตามลำพัง"', spellClear: '[Kyubey]: "เฟืองหยุดหมุน... รุ่งเช้ามาถึงมิตาคิฮาระ เธอเปลี่ยนสิ่งที่ควรเปลี่ยนไม่ได้แล้ว!"',
+          enemies: ['mw_walpurgis', 'mw_clown', 'mw_clown'], reward: 1200, firstBonus: 1000 },
+      ],
+    },
   ];
 
   const STAGES = CHAPTERS.flatMap(ch => ch.stages);

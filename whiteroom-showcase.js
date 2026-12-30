@@ -35,7 +35,7 @@ export function cardArt(cardId, shiny) {
       : (PACKS.find(p => p.only && c[p.only]) || PACKS[0]).cover);
   return {
     front: (shiny && (c.shinyPoster || c.shinyImg)) || c.img || VFX.fallbackArt(c),
-    video: shiny ? c.shinyVideo || null : null,
+    video: shiny ? c.shinyVideo || null : c.artVideo || null,
     back: (shiny && c.shinyBackPoster) || back,
   };
 }

@@ -1,6 +1,7 @@
 // SHADOW CARD — Pure Collectible Pack Opening + 90s CARD Cinematic Reveal (No Stats/Combat)
 (() => {
   const { RARITIES, CARDS, BY_ID, DUO_SYNERGIES, PACKS, NIGHTMARE_CARDS, CHAPTERS, STAGES } = window.GameData;
+  const T = window.StageTactics; // rules of the tactical stage battles
   const E = window.GameEngine;
   const VFX = window.GameVFX;
   const $ = (id) => document.getElementById(id);
@@ -8,6 +9,8 @@
   let currentTab = 'packs';
   let activePackIdx = 0;
   let activeChapterId = 1;
+  const chapterPack = ch => (ch && ch.pack) || 'shadow'; // which world a chapter belongs to
+  const stagePack = () => chapterPack(CHAPTERS.find(c => c.id === activeChapterId));
   let packQty = 1;
   let filterRarity = 'All';
   let filterPack = 'shadow';
@@ -34,7 +37,7 @@
 
   function wantedBgm() {
     if (!bgmEnabled || document.hidden) return null;
-    if (currentTab === 'stage') return BGM_TRACKS.stage;
+    if (currentTab === 'stage') return stagePack() === 'madoka' ? BGM_TRACKS.madoka : BGM_TRACKS.stage;
     if (currentTab === 'packs' && PACKS[activePackIdx]?.id === 'madoka') return BGM_TRACKS.madoka;
     return null;
   }
@@ -447,7 +450,7 @@
   // Animated Shiny art: download each clip once and keep it in memory, so opening a card starts it at once
   const shinyClips = {};
   function warmShinyClip(card) {
-    const src = card.shinyVideo;
+    const src = card.shinyVideo || card.artVideo;
     if (!src || shinyClips[src]) return;
     const clip = shinyClips[src] = { url: null };
     if (card.shinyPoster) new Image().src = card.shinyPoster;
@@ -459,7 +462,7 @@
 
   function warmOwnedShinyClips() {
     const owned = E.getState().owned;
-    CARDS.forEach(c => { if (c.shinyVideo && owned[c.id] && owned[c.id].shiny) warmShinyClip(c); });
+    CARDS.forEach(c => { if (owned[c.id] && (c.artVideo || (c.shinyVideo && owned[c.id].shiny))) warmShinyClip(c); });
   }
 
   // Only the top layer plays its clips; the ones hidden behind an open card would make it stutter
@@ -582,14 +585,14 @@
     const activeBorder = opts.packBorder || (PACKS[activePackIdx] && PACKS[activePackIdx].gradient);
     if (activeBorder) div.style.setProperty('--pack-border', activeBorder);
 
-    const shinyVid = isShinyCard && card.shinyVideo ? card.shinyVideo : null;
-    const imgSrc = getCardImg(cardId, isShinyCard);
     const customArt = (E.getState().customArt || {})[cardId];
+    const clipSrc = isShinyCard && card.shinyVideo ? card.shinyVideo : !locked && !customArt && card.artVideo ? card.artVideo : null; // artVideo: a card whose normal art moves too
+    const imgSrc = getCardImg(cardId, isShinyCard);
     const fallbackSrc = VFX.fallbackArt(card);
     const isPassive = E.isPassiveCard(cardId);
     const fatInfo = (!locked && own && !isPassive) ? E.getFatigueInfo(cardId) : null;
-    const artMediaHtml = shinyVid
-      ? `<video class="tcg-art-img" src="${(shinyClips[shinyVid] && shinyClips[shinyVid].url) || shinyVid}" poster="${customArt ? imgSrc : (card.shinyPoster || imgSrc)}" autoplay loop muted playsinline preload="auto"></video>`
+    const artMediaHtml = clipSrc
+      ? `<video class="tcg-art-img" src="${(shinyClips[clipSrc] && shinyClips[clipSrc].url) || clipSrc}" poster="${isShinyCard && !customArt ? (card.shinyPoster || imgSrc) : imgSrc}" autoplay loop muted playsinline preload="auto"></video>`
       : `<img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />`;
 
     div.innerHTML = `
@@ -1437,7 +1440,7 @@
           <div class="tcg-vignette"></div>
           <span class="tcg-corner-grade tier-${r.grade}">${r.grade}</span>
           <div class="tcg-badges">
-            <span class="tcg-badge" style="color:#fda4af;border-color:rgba(244,63,94,0.45)">NIGHTMARE</span>
+            <span class="tcg-badge" style="color:#fda4af;border-color:rgba(244,63,94,0.45)">${nm.witch ? 'WITCH' : 'NIGHTMARE'}</span>
           </div>
           <div class="tcg-bottom">
             <div class="tcg-name">${nm.name}</div>
@@ -1484,6 +1487,7 @@
         </div>
       </div>
 
+      <div class="world-tabs" id="world-tabs" role="tablist" aria-label="เลือกโลก"></div>
       <div class="chapter-tabs" id="chapter-tabs"></div>
 
       <section class="squad-bar">
@@ -1505,7 +1509,7 @@
         <div class="squad-slots" id="squad-slots"></div>
         ${(() => {
           const duo = DUO_SYNERGIES && DUO_SYNERGIES[0];
-          if (!duo) return '';
+          if (!duo || (stagePack() === 'madoka' && !hasSunphisDuo(st.deck))) return '';
           const active = hasSunphisDuo(st.deck);
           return `
             <div class="duo-banner${active ? '' : ' inactive'}">
@@ -1527,7 +1531,17 @@
     `;
 
     const chTabs = $('chapter-tabs');
-    CHAPTERS.forEach(ch => {
+    [['shadow', 'SHADOW SLAVE'], ['madoka', 'MADOKA MAGICA']].forEach(([pack, name]) => {
+      const list = CHAPTERS.filter(c => chapterPack(c) === pack), all = list.flatMap(c => c.stages), on = pack === chapterPack(chapter);
+      const btn = document.createElement('button');
+      btn.className = `world-tab ${pack}${on ? ' active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(on));
+      btn.innerHTML = `<b>${name}</b><span>ผ่านแล้ว ${all.filter(s => cleared[s.id]).length} / ${all.length} ด่าน</span>`;
+      btn.addEventListener('click', () => { if (on) return; activeChapterId = list[0].id; syncBgm(); renderStage(); });
+      $('world-tabs').appendChild(btn);
+    });
+    CHAPTERS.filter(ch => chapterPack(ch) === chapterPack(chapter)).forEach(ch => {
       const btn = document.createElement('button');
       btn.className = `chapter-tab${ch.id === chapter.id ? ' active' : ''}`;
       btn.disabled = !ch.unlocked;
@@ -1650,6 +1664,13 @@
   // power scales the enemies: 1 is the strength written in data.js
   function createBattle(setup, power) {
     const { stage, allies, passiveCards } = setup;
+    if (!stage.mode) { // an ordinary fight is played by the rules of the WHITE ROOM table
+      const t = T.create(allies, stage.enemies.map(id => NIGHTMARE_CARDS[id]), power);
+      return {
+        run: null, stage, mode: 'tactic', power, t, allies: t.sides[0].team, enemies: t.sides[1].team, passiveCards: passiveCards.map(p => ({ ...p })), fighterIds: setup.fighterIds,
+        view: null, swapping: false, duoActive: setup.duoActive, duoObj: setup.duoObj, busy: false, ended: false, won: false, rewardInfo: null, log: stage.spellIntro || `เข้าสู่ ${stage.code}: ${stage.name}`,
+      };
+    }
     const enemies = stage.enemies.map((nmId, idx) => {
       const nm = NIGHTMARE_CARDS[nmId];
       const hp = Math.max(1, Math.round(nm.hp * power));
@@ -1725,6 +1746,7 @@
   }
 
   function testBattle(setup, power, style) {
+    if (!setup.stage.mode) return T.simulate(setup.allies, setup.stage.enemies.map(id => NIGHTMARE_CARDS[id]), power, style);
     const b = activeBattle = createBattle(setup, power);
     rebuildTurnOrder();
     for (let turn = 0; turn < 600; turn++) {
@@ -1771,7 +1793,7 @@
       return (low + high) / 2;
     };
 
-    const styles = setup.stage.mode === 'poison' ? POISON_STYLES : FIGHT_STYLES;
+    const styles = !setup.stage.mode ? T.STYLES : setup.stage.mode === 'poison' ? POISON_STYLES : FIGHT_STYLES;
     let best = { at: -Infinity, style: null };
     for (const style of styles) {
       const at = await search(style, -6, 6, 7, 120);
@@ -1926,7 +1948,9 @@
     if (currentTab !== 'stage') return;
 
     activeBattle = createBattle(setup, power);
-    activeBattle.run = started.run;    rebuildTurnOrder();
+    activeBattle.run = started.run;
+    if (activeBattle.mode === 'tactic') { renderNightmareBattle(); return; }
+    rebuildTurnOrder();
     renderNightmareBattle();
     advanceIfEnemyOrAuto();
   }
@@ -1977,9 +2001,85 @@
     setTimeout(() => span.remove(), 800);
   }
 
+  // ---------- Parts shared by both battle screens ----------
+  const battleResultHtml = (b) => `
+          <div class="nm-result-box">
+            <div style="font-size:22px;font-weight:900;color:${b.won ? '#22c55e' : '#f43f5e'}">
+              ${b.won ? `พิชิต ${b.stage.code} สำเร็จ` : `พ่ายแพ้ใน ${b.stage.code}`}
+            </div>
+            ${b.won && b.stage.spellClear ? `<div style="font-size:12px;color:var(--muted);max-width:560px;line-height:1.5">${b.stage.spellClear}</div>` : ''}
+            ${b.won && b.rewardInfo && b.rewardInfo.droppedItem ? `<div style="font-size:13px;font-weight:900;color:#fde047">ได้รับไอเทมสำคัญ: ${b.rewardInfo.droppedItem}</div>` : ''}
+            <div style="font-size:14px;font-weight:800;color:${b.won && b.rewardInfo.coins > 0 ? 'var(--gold)' : 'var(--muted)'}">
+              ${b.won
+                ? (b.rewardInfo.coins > 0
+                    ? `ได้รับรางวัล +${fmt(b.rewardInfo.coins)} เหรียญ${b.rewardInfo.isFirst ? ' (รวมโบนัสผ่านครั้งแรก)' : ' (ดรอปเหรียญสำเร็จ!)'}`
+                    : 'ผ่านด่านซ้ำสำเร็จ — รอบนี้ไม่ได้รับเหรียญ (โอกาสดรอปเหรียญด่านซ้ำ 10%)')
+                : 'ลองวางแผนจังหวะใหม่แล้วกลับมาท้าทายอีกครั้ง'}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+              ${(() => {
+                const curIdx = STAGES.findIndex(s => s.id === b.stage.id);
+                const packOf = s => chapterPack(CHAPTERS.find(c => c.stages.includes(s)));
+                const after = curIdx >= 0 ? STAGES[curIdx + 1] : null;
+                const nextS = after && packOf(after) === packOf(b.stage) ? after : null;
+                return (b.won && nextS) ? `<button class="btn btn-primary" id="bt-next-stage" data-next-id="${nextS.id}">ลุย ${nextS.code} ต่อ</button>` : '';
+              })()}
+              <button class="btn" id="bt-retry">สู้ด่านนี้อีกครั้ง</button>
+              <button class="btn" id="bt-back">กลับหน้าเลือกด่าน</button>
+            </div>
+          </div>`;
+  const passiveBarHtml = (b) => `
+        ${b.passiveCards && b.passiveCards.length > 0 ? `
+          <div class="nm-passive-bar">
+            <div class="nm-passive-head">
+              <span>การ์ดพาสซีพในทีม (ไม่มีค่าพลัง • กดใช้ได้ 1 ครั้งต่อศึก ไม่เสียเทิร์น)</span>
+              <span>คงเหลือ ${b.passiveCards.filter(p => !p.used).length} / ${b.passiveCards.length} ใบ</span>
+            </div>
+            <div class="nm-passive-list" id="nm-passive-list"></div>
+          </div>
+        ` : ''}`;
+  function bindBattleChrome(b, isPlayerTurn) {
+    const pList = $('nm-passive-list');
+    if (pList && b.passiveCards) {
+      b.passiveCards.forEach((pc, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `nm-passive-btn${pc.used ? ' used' : ''}`;
+        btn.disabled = pc.used || !isPlayerTurn;
+        const sk = pc.card.skill || {};
+        btn.innerHTML = `
+          <img class="nm-passive-thumb" src="${getCardImg(pc.id)}" alt="${pc.card.name}" />
+          <div>
+            <div class="nm-passive-name">${pc.card.name}</div>
+            <div class="nm-passive-desc">${sk.desc || ''}</div>
+            <span class="nm-passive-tag">${pc.used ? 'ใช้แล้ว (0/1)' : 'กดใช้งานได้ 1 ครั้ง (1/1)'}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => activateOneTimePassive(idx));
+        pList.appendChild(btn);
+      });
+    }
+
+    $('bt-bgm')?.addEventListener('click', () => {
+      toggleBgm();
+      renderNightmareBattle();
+    });
+    $('bt-exit')?.addEventListener('click', () => {
+      if (!b.ended) E.finishStage(b.run, false, b.stage.id);
+
+      activeBattle = null;
+      renderStage();
+    });
+    $('bt-retry')?.addEventListener('click', () => startNightmareBattle(b.stage.id));
+    $('bt-back')?.addEventListener('click', () => { activeBattle = null; renderStage(); });
+    $('bt-next-stage')?.addEventListener('click', (e) => {
+      const nextId = e.currentTarget.dataset.nextId;
+      if (nextId) startNightmareBattle(nextId);
+    });
+  }
   function renderNightmareBattle() {
     const b = activeBattle;
     if (!b) return;
+    if (b.mode === 'tactic') { renderTactics(b); return; }
     const actor = getCurrentActor();
     ensureValidTarget();
     const isPlayerTurn = !b.ended && !b.busy && actor && actor.side === 'ally';
@@ -2085,40 +2185,10 @@
         </div>
         <div class="nm-battle-row" id="nm-ally-row"></div>
 
-        ${b.passiveCards && b.passiveCards.length > 0 ? `
-          <div class="nm-passive-bar">
-            <div class="nm-passive-head">
-              <span>การ์ดพาสซีพในทีม (ไม่มีค่าพลัง • กดใช้ได้ 1 ครั้งต่อศึก ไม่เสียเทิร์น)</span>
-              <span>คงเหลือ ${b.passiveCards.filter(p => !p.used).length} / ${b.passiveCards.length} ใบ</span>
-            </div>
-            <div class="nm-passive-list" id="nm-passive-list"></div>
-          </div>
-        ` : ''}
+        ${passiveBarHtml(b)}
 
         ${b.ended ? `
-          <div class="nm-result-box">
-            <div style="font-size:22px;font-weight:900;color:${b.won ? '#22c55e' : '#f43f5e'}">
-              ${b.won ? `พิชิต ${b.stage.code} สำเร็จ` : `พ่ายแพ้ใน ${b.stage.code}`}
-            </div>
-            ${b.won && b.stage.spellClear ? `<div style="font-size:12px;color:var(--muted);max-width:560px;line-height:1.5">${b.stage.spellClear}</div>` : ''}
-            ${b.won && b.rewardInfo && b.rewardInfo.droppedItem ? `<div style="font-size:13px;font-weight:900;color:#fde047">ได้รับไอเทมสำคัญ: ${b.rewardInfo.droppedItem}</div>` : ''}
-            <div style="font-size:14px;font-weight:800;color:${b.won && b.rewardInfo.coins > 0 ? 'var(--gold)' : 'var(--muted)'}">
-              ${b.won
-                ? (b.rewardInfo.coins > 0
-                    ? `ได้รับรางวัล +${fmt(b.rewardInfo.coins)} เหรียญ${b.rewardInfo.isFirst ? ' (รวมโบนัสผ่านครั้งแรก)' : ' (ดรอปเหรียญสำเร็จ!)'}`
-                    : 'ผ่านด่านซ้ำสำเร็จ — รอบนี้ไม่ได้รับเหรียญ (โอกาสดรอปเหรียญด่านซ้ำ 10%)')
-                : 'ลองวางแผนจังหวะใหม่แล้วกลับมาท้าทายอีกครั้ง'}
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
-              ${(() => {
-                const curIdx = STAGES.findIndex(s => s.id === b.stage.id);
-                const nextS = curIdx >= 0 ? STAGES[curIdx + 1] : null;
-                return (b.won && nextS) ? `<button class="btn btn-primary" id="bt-next-stage" data-next-id="${nextS.id}">ลุย ${nextS.code} ต่อ</button>` : '';
-              })()}
-              <button class="btn" id="bt-retry">สู้ด่านนี้อีกครั้ง</button>
-              <button class="btn" id="bt-back">กลับหน้าเลือกด่าน</button>
-            </div>
-          </div>
+          ${battleResultHtml(b)}
         ` : `
           <div class="nm-controls">
             <div style="font-size:13px;font-weight:800">
@@ -2179,36 +2249,7 @@
       allyRow.appendChild(wrap);
     });
 
-    const pList = $('nm-passive-list');
-    if (pList && b.passiveCards) {
-      b.passiveCards.forEach((pc, idx) => {
-        const btn = document.createElement('button');
-        btn.className = `nm-passive-btn${pc.used ? ' used' : ''}`;
-        btn.disabled = pc.used || !isPlayerTurn;
-        const sk = pc.card.skill || {};
-        btn.innerHTML = `
-          <img class="nm-passive-thumb" src="${getCardImg(pc.id)}" alt="${pc.card.name}" />
-          <div>
-            <div class="nm-passive-name">${pc.card.name}</div>
-            <div class="nm-passive-desc">${sk.desc || ''}</div>
-            <span class="nm-passive-tag">${pc.used ? 'ใช้แล้ว (0/1)' : 'กดใช้งานได้ 1 ครั้ง (1/1)'}</span>
-          </div>
-        `;
-        btn.addEventListener('click', () => activateOneTimePassive(idx));
-        pList.appendChild(btn);
-      });
-    }
-
-    $('bt-bgm')?.addEventListener('click', () => {
-      toggleBgm();
-      renderNightmareBattle();
-    });
-    $('bt-exit')?.addEventListener('click', () => {
-      if (!b.ended) E.finishStage(b.run, false, b.stage.id);
-
-      activeBattle = null;
-      renderStage();
-    });
+    bindBattleChrome(b, isPlayerTurn);
     // One click, one turn: extra clicks before the redraw used to play the enemy's turn too
     const playerTurn = (action) => { if (!b.busy && !b.ended) executeTurnAction(action); };
     $('bt-attack')?.addEventListener('click', () => playerTurn('attack'));
@@ -2218,13 +2259,134 @@
     $('bt-poison')?.addEventListener('click', () => playerTurn('poison'));
     $('bt-distract')?.addEventListener('click', () => playerTurn('distract'));
     $('bt-bell')?.addEventListener('click', () => playerTurn('bell'));
-    $('bt-retry')?.addEventListener('click', () => startNightmareBattle(b.stage.id));
-    $('bt-back')?.addEventListener('click', () => { activeBattle = null; renderStage(); });
-    $('bt-next-stage')?.addEventListener('click', (e) => {
-      const nextId = e.currentTarget.dataset.nextId;
-      if (nextId) startNightmareBattle(nextId);
-    });
   }
+
+  // ---------- Tactical battle screen: one card each in front, both moves are shown at the same moment ----------
+  function renderTactics(b) {
+    const t = b.t, view = b.view, madoka = chapterPack(CHAPTERS.find(c => c.stages.includes(b.stage))) === 'madoka';
+    const hpOf = u => (view ? view.hp[u.uid] : u.hp);
+    const curOf = i => (view ? view.cur[i] : t.sides[i].cur);
+    const enOf = i => (view ? view.en[i] : t.sides[i].en);
+    const canAct = !b.ended && !b.busy;
+    const me = t.sides[0].team[curOf(0)], spare = T.bench(t, 0);
+
+    const sideHtml = (i) => {
+      const s = t.sides[i], u = s.team[curOf(i)], hp = hpOf(u), act = view && view.act[i], sk = T.SKILLS[act];
+      return `
+        <div class="td-side ${i ? 'foe' : 'mine'}">
+          <div class="td-top"><b>${i ? (madoka ? 'แม่มด' : 'ศัตรู') : 'คุณ'}</b>
+            <span class="td-en" aria-label="พลังงาน ${enOf(i)} จาก 3">${[0, 1, 2].map(k => `<i class="${k < enOf(i) ? 'on' : ''}"></i>`).join('')}</span></div>
+          <div class="nm-unit td-unit${act ? ` act-${sk ? 'skill' : act}` : ''}" data-uid="${u.uid}"><div class="td-card" data-front="${i}"></div>
+            ${act ? `<div class="td-chip ${sk ? 'skill' : act}">${sk ? u.skillInfo.name : T.MOVES[act].name}</div>` : ''}</div>
+          <div class="td-name">${u.name}</div>
+          <div class="hp-track"><div class="hp-fill${i ? ' enemy' : ''}" data-hp="${i}" style="width:${Math.max(0, hp / u.maxHp * 100)}%"></div></div>
+          <div class="td-nums"><span data-hpnum="${i}">HP ${fmt(hp)}/${fmt(u.maxHp)}</span><span title="${T.TRAITS[u.trait][1]}">${T.TRAITS[u.trait][0]}</span></div>
+          <div class="td-bench">${s.team.map((c, n) => (n === curOf(i) ? '' : `<button type="button" class="td-mini${hpOf(c) <= 0 ? ' out' : ''}${!i && b.swapping && hpOf(c) > 0 ? ' pick' : ''}" ${!i && canAct && hpOf(c) > 0 ? `data-swap="${n}"` : 'disabled'} title="${c.name}" aria-label="${c.name} HP ${hpOf(c)}"><img alt="" data-mini="${i}-${n}"><i style="width:${Math.max(0, hpOf(c) / c.maxHp * 100)}%"></i></button>`)).join('')}</div>
+        </div>`;
+    };
+    const skill = T.SKILLS[me.skill];
+    const moves = [
+      ['attack', T.MOVES.attack.name, T.MOVES.attack.hint, false],
+      ['defend', T.MOVES.defend.name, t.sides[0].tired ? 'เพิ่งป้องกันไป รอบนี้กันได้น้อย' : T.MOVES.defend.hint, false],
+      ['dodge', T.MOVES.dodge.name, T.MOVES.dodge.hint, false],
+      ['skill', me.skillInfo.name, `${skill.hint} • ใช้ ${skill.cost} พลัง`, enOf(0) < skill.cost],
+      ['swap', T.MOVES.swap.name, b.swapping ? 'แตะการ์ดสำรองด้านบน' : T.MOVES.swap.hint, !spare.length],
+    ];
+    $('stage').innerHTML = `
+      <div class="nm-arena td${madoka ? ' td-madoka' : ''}">
+        <div class="nm-arena-head">
+          <div>
+            <div class="stage-code">${b.stage.code} • ${b.stage.arc || b.stage.rank}</div>
+            <div class="section-title" style="font-size:20px">${b.stage.name}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm ${bgmEnabled ? 'btn-primary' : ''}" id="bt-bgm">BGM: ${bgmEnabled ? 'เปิด' : 'ปิด'}</button>
+            <button class="btn btn-sm" id="bt-exit">ออกจากด่าน</button>
+          </div>
+        </div>
+        <div class="td-field">${sideHtml(0)}<div class="td-round"><small>ตาที่</small><b>${view ? view.round : t.round}</b></div>${sideHtml(1)}</div>
+        ${b.ended ? battleResultHtml(b) : `
+          <div class="td-line">${view ? 'ผลของตานี้' : b.swapping ? 'เลือกการ์ดที่จะลงแทน' : `เลือกท่า • พลังงาน ${enOf(0)}/3`}</div>
+          <div class="td-moves">${moves.map(([id, name, hint, off]) => `<button type="button" class="td-act ${id}" data-move="${id}" aria-pressed="${id === 'swap' && b.swapping}" ${canAct && !off ? '' : 'disabled'}>${name}<small>${hint}</small></button>`).join('')}</div>`}
+        ${passiveBarHtml(b)}
+        <div class="nm-log" id="nm-log">${b.log}</div>
+        <div class="td-rule">ต่อสู้ ชนะ หลบหลีก • หลบหลีก ชนะ สกิล • สกิล ชนะ ป้องกัน • ป้องกัน ชนะ ต่อสู้</div>
+      </div>`;
+
+    [0, 1].forEach(i => {
+      const u = t.sides[i].team[curOf(i)], host = $('stage').querySelector(`[data-front="${i}"]`);
+      host.appendChild(i ? createNightmareCardEl(u.id, { atk: u.atk }) : createCardEl(u.id, { badge: u.foresight ? 'FORESIGHT' : u.evading ? 'EVADE' : `ATK ${fmt(u.atk)}` }));
+      t.sides[i].team.forEach((c, n) => {
+        const img = $('stage').querySelector(`[data-mini="${i}-${n}"]`);
+        if (img) img.src = i ? (NIGHTMARE_CARDS[c.id].img || VFX.nightmareArt(NIGHTMARE_CARDS[c.id])) : getCardImg(c.id);
+      });
+    });
+    bindBattleChrome(b, canAct);
+    $('stage').querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => tacticMove(b, btn.dataset.move)));
+    $('stage').querySelectorAll('[data-swap]').forEach(btn => btn.addEventListener('click', () => { if (b.swapping || confirmSwap(b)) tacticMove(b, `swap${btn.dataset.swap}`); }));
+  }
+  // The first tap on a spare card only opens the choice, so a slip does not cost a round
+  function confirmSwap(b) { b.swapping = true; playSfx('click'); renderTactics(b); return false; }
+
+  const NOTE_SIDE = { counter: 0, riposte: 0, foresee: 0, evade: 0, tired: 0, crit: 1, ambush: 1 }; // 1: the note belongs to the one who struck
+  function tacticMove(b, move) {
+    if (activeBattle !== b || b.busy || b.ended) return;
+    if (move === 'swap') { b.swapping = !b.swapping; playSfx('click'); renderTactics(b); return; }
+    const t = b.t, me = T.front(t, 0);
+    if (move === 'skill' && t.sides[0].en < T.cost(me)) return;
+    if (move.startsWith('swap') && !T.bench(t, 0).includes(Number(move.slice(4)))) return;
+    b.busy = true;
+    b.swapping = false;
+    const units = [...b.allies, ...b.enemies], before = Object.fromEntries(units.map(u => [u.uid, u.hp])), en = t.sides.map(s => s.en);
+    const last = T.resolve(t, [move, T.enemyMove(t)]); // the enemy chooses without knowing the player's move
+    b.view = { cur: last.played, hp: before, en, act: last.act, round: last.round };
+    const say = i => (T.SKILLS[last.act[i]] ? `ใช้ ${last.cards[i].skillInfo.name}` : T.MOVES[last.act[i]].name);
+    b.log = `ตาที่ ${last.round}: คุณ ${say(0)} — ${last.cards[1].name} ${say(1)}`;
+    renderTactics(b);
+    playSfx(last.act.some(a => T.SKILLS[a]) ? 'skill' : 'click');
+
+    const still = () => activeBattle === b;
+    setTimeout(() => {
+      if (!still()) return;
+      b.view.hp = Object.fromEntries(units.map(u => [u.uid, u.hp]));
+      const parts = [];
+      [0, 1].forEach(i => {
+        const u = last.cards[i], bar = document.querySelector(`[data-hp="${i}"]`), num = document.querySelector(`[data-hpnum="${i}"]`);
+        if (bar) bar.style.width = `${Math.max(0, u.hp / u.maxHp * 100)}%`;
+        if (num) num.textContent = `HP ${fmt(u.hp)}/${fmt(u.maxHp)}`;
+        const note = T.NOTES[last.note[i]];
+        if (last.dmg[i]) { spawnFloatText(u.uid, `-${fmt(last.dmg[i])}`, last.note[1 - i] === 'crit' ? 'crit' : ''); unitEl(u.uid)?.classList.add('hit-shake'); parts.push(`${i ? u.name : 'คุณ'} เสีย ${fmt(last.dmg[i])} HP`); }
+        if (note) setTimeout(() => still() && spawnFloatText(u.uid, note, NOTE_SIDE[last.note[i]] ? 'crit' : 'heal'), last.dmg[i] ? 260 : 0);
+        else if (last.dodged[i]) spawnFloatText(u.uid, 'หลบได้!', 'heal');
+        if (last.heal[i]) setTimeout(() => still() && spawnFloatText(u.uid, `+${fmt(last.heal[i])}`, 'heal'), 420);
+      });
+      if (parts.length) { b.log += ` • ${parts.join(' • ')}`; const log = $('nm-log'); if (log) log.textContent = b.log; }
+      if (last.dmg[0] || last.dmg[1]) playSfx('hit'); else playSfx('heal');
+    }, 480);
+    setTimeout(async () => {
+      if (!still()) return;
+      if (t.over) {
+        const won = t.winner === 0;
+        b.rewardInfo = await E.finishStage(b.run, won, b.stage.id); // the server decides the reward
+        if (!still()) return;
+        if (!b.rewardInfo.ok) toast(b.rewardInfo.message);
+        b.ended = true; b.won = won;
+        playSfx(won ? 'win' : 'lose');
+        if (won) updateHUD();
+      } else {
+        const down = [0, 1].filter(i => last.ko[i]).map(i => `${last.cards[i].name} ล้มลง`);
+        if (down.length) b.log += ` • ${down.join(' • ')}`;
+      }
+      b.busy = false;
+      b.view = null;
+      renderTactics(b);
+    }, 1700);
+  }
+  document.addEventListener('keydown', (e) => { // 1 to 5, as at the WHITE ROOM table
+    const b = activeBattle, move = { Digit1: 'attack', Digit2: 'defend', Digit3: 'dodge', Digit4: 'skill', Digit5: 'swap' }[e.code];
+    if (!move || !b || b.mode !== 'tactic' || simulating || currentTab !== 'stage' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.wr') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    document.querySelector(`[data-move="${move}"]`)?.click();
+  });
 
   function activateOneTimePassive(idx) {
     const b = activeBattle;
@@ -2269,7 +2431,7 @@
         f.foresight = true;
         spawnFloatText(f.uid, 'FORESIGHT', 'heal');
       });
-      const intentTxt = foes.map(e => `${e.name}: ${e.energy >= 100 ? `เตรียมใช้สกิล ${e.skill ? e.skill.name : ''}` : 'เตรียมโจมตีปกติ'}`).join(' | ');
+      const intentTxt = b.mode === 'tactic' ? 'การ์ดที่ยืนอยู่จะอ่านท่าศัตรูออก' : foes.map(e => `${e.name}: ${e.energy >= 100 ? `เตรียมใช้สกิล ${e.skill ? e.skill.name : ''}` : 'เตรียมโจมตีปกติ'}`).join(' | ');
       logMsg = `[พาสซีพใช้ครั้งเดียว] ${pc.card.name}: เปิดเนตรทำนาย! ทั้งทีมหลบและสวนกลับ 100% ครั้งถัดไป (${intentTxt})`;
     } else if (sk.kind === 'shadow_bond') {
       playSfx('skill');

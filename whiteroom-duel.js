@@ -1,7 +1,7 @@
 // WHITE ROOM — the card duel table: two seats, four cards each, five moves.
 // The server owns the whole duel (supabase/05_duel.sql and 13_duel_tactics.sql). This file draws it and sends the player's choice.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
-import { FloatingCard, cardArt } from './whiteroom-showcase.js?v=3';
+import { FloatingCard, cardArt } from './whiteroom-showcase.js?v=4';
 
 const { RARITIES, BY_ID } = window.GameData;
 const TABLE = { w: 1.9, d: 1.5, h: 0.74, clear: 1.75 }; // clear: how close a standing player can walk
