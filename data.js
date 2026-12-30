@@ -24,7 +24,7 @@ window.GameData = (() => {
     // SSS - Ultimate
     {
       id: 'light_shadow', shadow: true, name: 'Sunny & Nephis, Light and Shadow', rarity: 'Celestial', element: 'Void',
-      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_shadow_shiny_poster.jpg', shinyVideo: 'assets/light_shadow_shiny.mp4', shinyPoster: 'assets/light_shadow_shiny_poster.jpg',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_shadow_shiny_poster.jpg?v=2', shinyVideo: 'assets/light_shadow_shiny.mp4?v=2', shinyPoster: 'assets/light_shadow_shiny_poster.jpg?v=2',
       skill: { name: 'Light and Shadow', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและเงาโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Two Sides of One Fate', teamAtkAura: 0.22, guard: 0.22, crit: 0.20, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +22% ATK • ลดดาเมจที่ได้รับ 22% • คริ +20%' },
       palette: ['#09090b', '#3f3f46', '#e4e4e7'], emblem: ''
