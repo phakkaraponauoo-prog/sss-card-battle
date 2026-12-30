@@ -1,13 +1,22 @@
-// WHITE ROOM — things to do between duels: a fishing pond, a piano floor and a tower to jump up.
+// WHITE ROOM — things to do between duels: a fishing pond and a free drinks machine.
 // The server picks every fish and pays for it (supabase/42_fishing.sql); this file draws the pond and plays the pulling game.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
 
 const POND = { x: -7.4, z: -7.4, r: 2.1, edge: 2.45, reach: 4.1 };
-const PIANO = { x: 8.6, w: 2.5, step: 0.96, notes: [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880] };
-const TOWER = { x: 7.2, z: -8.2, r: 2, size: 0.62, rise: 0.6, count: 9 };
+const SHOP = { x: -11.5, z: 5, w: 1.1, d: 0.98, reach: 2.6 }; // stands against the left wall, facing the room
 const BITE_MS = 1700; // how long the float stays under
-const BEST_KEY = 'sss_tower_best';
+const DRINK_MS = 30000;
 
+// name, where its label is on assets/drinks_goods.jpg (left, top, width, height as parts of the picture), what it does for a while, the help itself, how much it fizzes (1 unless given)
+export const DRINKS = {
+  water: ['天然水', [0.003, 0.685, 0.158, 0.295], 'น้ำแร่เย็นชื่นใจ', undefined, 0.15],
+  ocean: ['ラムネ', [0.005, 0.022, 0.19, 0.296], 'รามูเนะ • กระโดดสูงขึ้น 30 วิ', { jump: 1.4 }],
+  citrus: ['みかん', [0.205, 0.022, 0.19, 0.296], 'ส้ม • เดินเร็วขึ้น 30 วิ', { speed: 1.5 }],
+  berry: ['ベリー', [0.405, 0.022, 0.19, 0.296], 'เบอร์รี • หวานอมเปรี้ยว'],
+  acai: ['ぶどう', [0.605, 0.022, 0.19, 0.296], 'องุ่น • ลอยตัวเบา 30 วิ', { jump: 1.2, speed: 1.2 }],
+  green: ['メロン', [0.805, 0.022, 0.19, 0.296], 'เมลอน • เดินเร็วขึ้น 30 วิ', { speed: 1.5 }],
+};
+const canPicture = id => { const [x, y, w, h] = DRINKS[id][1]; return `background:url(assets/drinks_goods.jpg?v=3) ${x / (1 - w) * 100}% ${y / (1 - h) * 100}% / ${100 / w}% ${100 / h}%`; };
 export const FISH = {
   mote: ['ปลาละอองขาว', '#eaf6f8', '#9fcbd5'], glass: ['ปลาแก้วใส', '#c9f4fb', '#5cc3d6'], ripple: ['ปลาวงคลื่น', '#8bdcf0', '#1f93b5'],
   ember: ['ปลาสะเก็ดไฟ', '#ffb27a', '#d9552b'], shade: ['ปลาเงา', '#4a4d63', '#17192a'], ribbon: ['ปลาริบบิ้นแดง', '#f7dfe6', '#c81e3a'],
@@ -42,9 +51,44 @@ const el = (tag, cls, text) => {
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// ---------- Sound: made on the spot, so nothing is downloaded ----------
+const hiss = (ctx, seconds, shape) => {
+  const n = Math.floor(ctx.sampleRate * seconds), buffer = ctx.createBuffer(1, n, ctx.sampleRate), data = buffer.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * shape(i / n, i);
+  const src = ctx.createBufferSource(); src.buffer = buffer; return src;
+};
+const filter = (ctx, type, frequency, q = 0.7) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = frequency; f.Q.value = q; return f; };
+// Gas rushing out, then bubbles that pop less and less often
+export function fizz(ctx, at, amount) {
+  let pop = 0;
+  const src = hiss(ctx, 1.5, k => { if (Math.random() < 0.004 * (1 - k)) pop = 1; pop *= 0.985; return 0.85 * Math.exp(-k * 16) + (0.1 + 0.5 * pop) * (1 - k) ** 2; });
+  const gain = ctx.createGain(); gain.gain.value = 0.2 * amount;
+  src.connect(filter(ctx, 'highpass', 3800)).connect(gain).connect(ctx.destination); src.start(at);
+}
+// Each gulp is a short rising "glug" with a wet click; a content breath follows the last one
+export function gulps(ctx, at, count) {
+  for (let i = 0; i < count; i++) {
+    const t = at + i * 0.31 + Math.random() * 0.03, low = 205 + Math.random() * 40 - i * 6;
+    for (const [delay, from, to, long, level] of [[0, low, low * 2.5, 0.085, 0.3], [0.1, low * 1.35, low * 0.8, 0.1, 0.2]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), s = t + delay;
+      o.type = 'triangle'; o.frequency.setValueAtTime(from, s); o.frequency.exponentialRampToValueAtTime(to, s + long);
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(level, s + long * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, s + long * 1.5);
+      o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + long * 1.6);
+    }
+    const wet = hiss(ctx, 0.05, k => (1 - k) ** 3), g = ctx.createGain(); g.gain.value = 0.22;
+    wet.connect(filter(ctx, 'bandpass', 950 + Math.random() * 300, 3)).connect(g).connect(ctx.destination); wet.start(t + 0.07);
+  }
+  const s = at + count * 0.31 + 0.22, out = ctx.createGain(); out.gain.value = 0.85;
+  for (const [f, q, v] of [[760, 5, 1], [1250, 6, 0.7], [2700, 4, 0.25]]) {
+    const air = hiss(ctx, 0.6, k => Math.min(1, k * 9) * (1 - k) ** 1.6), g = ctx.createGain(); g.gain.value = v;
+    air.connect(filter(ctx, 'bandpass', f, q)).connect(g).connect(out); air.start(s);
+  }
+  out.connect(ctx.destination);
+}
+
+// ---------- Sound: made on the spot, so almost nothing is downloaded ----------
 function createSound() {
   let ctx = null;
+  const samples = {};
   const ready = () => { try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx.state !== 'closed'; } catch { return false; } };
   return {
     note(freq, volume) {
@@ -60,6 +104,17 @@ function createSound() {
         o.connect(a).connect(out); o.start(t); o.stop(t + 1.35);
       }
     },
+    // ---------- A drink: the can lands, opens, fizzes, goes down in gulps ----------
+    load(...names) { if (ready()) for (const n of names) samples[n] ||= fetch(`assets/drinks_${n}.wav?v=1`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(n)))).then(b => ctx.decodeAudioData(b)).catch(() => null); },
+    async play(name, volume, rate = 1) {
+      const buffer = await samples[name];
+      if (!buffer || !ready()) return;
+      const src = ctx.createBufferSource(), gain = ctx.createGain();
+      src.buffer = buffer; src.playbackRate.value = rate; gain.gain.value = volume;
+      src.connect(gain).connect(ctx.destination); src.start();
+    },
+    fizz(amount) { if (ready()) fizz(ctx, ctx.currentTime, amount); },
+    gulps(count) { if (ready()) gulps(ctx, ctx.currentTime, count); },
     splash(volume = 0.16, seconds = 0.35) {
       if (!ready()) return;
       const n = Math.floor(ctx.sampleRate * seconds), buffer = ctx.createBuffer(1, n, ctx.sampleRate), data = buffer.getChannelData(0);
@@ -126,24 +181,51 @@ function buildWorld(scene) {
   const line = new THREE.Line(lineGeo, lineMat); line.frustumCulled = false; line.visible = false; group.add(line);
   geos.push(lineGeo); mats.push(lineMat);
 
-  // ---------- Piano floor ----------
-  const tileGeo = new THREE.BoxGeometry(PIANO.w, 0.03, PIANO.step - 0.07);
-  const tiles = PIANO.notes.map((_, i) => {
-    const hue = 188 + i * 15, on = new THREE.Color().setHSL((hue % 360) / 360, 0.95, 0.62, THREE.LinearSRGBColorSpace);
-    const m = keep(tileGeo, solid(), PIANO.x, 0.012, (i - (PIANO.notes.length - 1) / 2) * PIANO.step);
-    return { mesh: m, on, rest: new THREE.Color(1, 1, 1).lerp(on, 0.24), glow: 0 };
-  });
+  // ---------- Drinks machine: a packed 3D model (assets/drinks_machine.bin), loaded after the room is already open ----------
+  const vm = new THREE.Group(); vm.position.set(SHOP.x, 0, SHOP.z); vm.rotation.y = Math.PI / 2; group.add(vm);
+  const under = new THREE.Mesh(scene.shared.shadowGeo, scene.shared.shadowMat); under.rotation.x = -Math.PI / 2; under.scale.set(2.3, 1.9, 1); under.position.set(0, 0.01, 0.12); vm.add(under);
+  let gone = false;
+  const picture = name => { const t = new THREE.TextureLoader().load(`assets/drinks_${name}.jpg?v=3`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mats.push(t); return t; };
+  const goods = picture('goods');
+  // The model needs light and something to mirror; nothing else in the room reacts to either
+  const studio = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(scene.renderer), box = new THREE.BoxGeometry(1, 1, 1);
+  const wall = (c, x, y, z, w, h, d) => { const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(c, c, c), side: THREE.DoubleSide })); m.position.set(x, y, z); m.scale.set(w, h, d); studio.add(m); };
+  wall(0.55, 0, 0, 0, 20, 12, 20); wall(1.5, 0, 5.8, 0, 9, 0.1, 5); wall(2.2, 9.8, 1, 4, 0.1, 5, 2); wall(0.12, 0, -5.8, 0, 20, 0.1, 20);
+  const mirror = pmrem.fromScene(studio, 0.08); pmrem.dispose(); studio.children.forEach(m => m.material.dispose()); box.dispose(); mats.push(mirror);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.25); sun.position.set(4, 7, 6); sun.target = vm; group.add(sun);
+  const shiny = (map, roughness, metalness, more) => { const m = new THREE.MeshStandardMaterial({ map, roughness, metalness, envMap: mirror.texture, envMapIntensity: 0.9, side: THREE.DoubleSide, ...more }); mats.push(m); return m; };
+  const screen = picture('screen');
+  const look = {
+    Shell_Charcoal: shiny(picture('dark'), 0.4, 0.05), Shell_Cream: shiny(picture('cream'), 0.45, 0), Metal_Hardware: shiny(picture('metal'), 0.38, 0.45),
+    Console_UI: shiny(screen, 0.3, 0, { emissive: 0xffffff, emissiveMap: screen, emissiveIntensity: 0.42 }), LED_Cyan: new THREE.MeshBasicMaterial({ color: 0x16cfe6, toneMapped: false, side: THREE.DoubleSide }),
+    Products_Atlas: shiny(goods, 0.4, 0.1, { emissive: 0xffffff, emissiveMap: goods, emissiveIntensity: 0.4 }),
+    Showcase_Glass: shiny(null, 0.03, 0, { color: 0xdff6ff, transparent: true, opacity: 0.12, depthWrite: false }),
+  };
+  mats.push(look.LED_Cyan);
+  fetch('assets/drinks_machine.bin?v=2').then(r => { if (!r.ok) throw new Error(`machine ${r.status}`); return r.arrayBuffer(); }).then(data => {
+    if (gone) return;
+    const size = new DataView(data).getInt32(0, true), parts = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)));
+    let at = 4 + size;
+    const take = (Type, n) => { const a = new Type(data, at, n); at = Math.ceil((at + a.byteLength) / 4) * 4; return a; };
+    for (const { name, v, i } of parts) {
+      const geo = new THREE.BufferGeometry(), pos = take(Int16Array, v * 3);
+      geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos, n => n / 32767 * 2.5), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, v * 3), 3, true));
+      geo.setAttribute('uv', new THREE.BufferAttribute(take(Uint16Array, v * 2), 2, true));
+      geo.setIndex(new THREE.BufferAttribute(take(Uint16Array, i), 1));
+      const m = new THREE.Mesh(geo, look[name]); if (name === 'Showcase_Glass') m.renderOrder = 2;
+      vm.add(m); geos.push(geo);
+    }
+  }).catch(err => console.warn('[white-room]', err.message)); // the button still works without the model
 
-  // ---------- Tower ----------
-  const padGeo = new THREE.CylinderGeometry(TOWER.size, TOWER.size * 0.86, 0.12, 40), padMat = solid('#e9fbfe'), topMat = solid('#ffe08a');
-  const pads = Array.from({ length: TOWER.count }, (_, i) => {
-    const a = i * 62 * Math.PI / 180 + 2.2, top = (i + 1) * TOWER.rise, x = TOWER.x + Math.sin(a) * TOWER.r, z = TOWER.z + Math.cos(a) * TOWER.r;
-    keep(padGeo, i === TOWER.count - 1 ? topMat : padMat, x, top - 0.06, z);
-    const ground = new THREE.Mesh(scene.shared.shadowGeo, scene.shared.shadowMat); ground.rotation.x = -Math.PI / 2; ground.position.set(x, 0.01, z); group.add(ground);
-    return { x, z, top };
-  });
-  const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.11 : 0.25, a = i * Math.PI / 5 + Math.PI / 2; starShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } starShape.closePath();
-  const last = pads[pads.length - 1], star = keep(new THREE.ExtrudeGeometry(starShape, { depth: 0.07, bevelEnabled: false }), solid('#ffc93d'), last.x, last.top + 0.9, last.z);
+  // The can in the player's hand carries the same label as the one behind the glass
+  const can = { group: new THREE.Group() }, skin = shiny(goods, 0.3, 0.15, { emissive: 0xffffff, emissiveMap: goods, emissiveIntensity: 0.25 }), tin = shiny(null, 0.25, 0.9, { color: 0xd5dde2 });
+  const wrap = new THREE.CylinderGeometry(0.033, 0.033, 0.11, 10, 1, true, -Math.PI / 3, Math.PI * 2 / 3), cap = new THREE.CylinderGeometry(0.027, 0.033, 0.008, 30), plain = wrap.attributes.uv.clone(); geos.push(wrap, cap);
+  for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(wrap, skin); m.rotation.y = k * Math.PI * 2 / 3; can.group.add(m); }
+  for (const s of [1, -1]) { const m = new THREE.Mesh(cap, tin); m.position.y = s * 0.059; if (s < 0) m.rotation.x = Math.PI; can.group.add(m); }
+  can.label = ([x, y, w, h]) => { const uv = wrap.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setXY(n, x + plain.getX(n) * w, y + (1 - plain.getY(n)) * h); uv.needsUpdate = true; };
+  can.group.visible = false; group.add(can.group);
+
 
   // ---------- Signs ----------
   const sign = (text, x, y, z) => {
@@ -154,9 +236,9 @@ function buildWorld(scene) {
     const mat = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }), s = new THREE.Sprite(mat);
     s.position.set(x, y, z); s.scale.set(2, 0.5, 1); group.add(s); mats.push(mat, map);
   };
-  sign('บ่อตกปลา', POND.x, 1.75, POND.z); sign('พื้นเปียโน', PIANO.x + 1.4, 2.1, 0); sign('หอกระโดด', TOWER.x, 2.6, TOWER.z);
+  sign('บ่อตกปลา', POND.x, 1.75, POND.z);
   scene.scene.add(group);
-  return { group, water, bob, rod, line, tiles, pads, star, dispose() { group.removeFromParent(); geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
+  return { group, water, bob, rod, line, can, dispose() { gone = true; group.removeFromParent(); geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); } };
 }
 
 // me: the player's own pose. players: id -> { holo }.
@@ -168,8 +250,11 @@ export function createPlay({ root, scene, engine, me, players, log, touch, onFis
   castBtn.type = bookBtn.type = 'button'; go.append(castBtn, bookBtn);
   const box = el('section', 'wr-fish'); box.hidden = true; box.setAttribute('aria-label', 'ตกปลา');
   const book = el('section', 'wr-panel wr-book'); book.hidden = true; book.setAttribute('aria-label', 'สมุดปลา');
-  const climb = el('div', 'wr-climb'); climb.hidden = true; climb.setAttribute('role', 'status');
-  root.append(go, box, book, climb);
+  const shopBtn = el('button', 'wr-sit-like', `${touch ? '' : '[F] '}กดน้ำ`); shopBtn.type = 'button';
+  const shop = el('div', 'wr-pond'); shop.append(shopBtn);
+  const menu = el('section', 'wr-fish'); menu.hidden = true; menu.setAttribute('aria-label', 'ตู้กดน้ำ');
+  const boostLine = el('div', 'wr-boost'); boostLine.hidden = true;
+  root.append(go, shop, box, menu, book, boostLine);
 
   // ---------- Fishing ----------
   let phase = 'idle', cast = null, biteAt = 0, info = null, closed = false, earned = 0, dip = 0, holding = false, fight = null, bobAt = new THREE.Vector2(), turnId = 0;
@@ -278,46 +363,65 @@ export function createPlay({ root, scene, engine, me, players, log, touch, onFis
   }
   bookBtn.onclick = openBook;
 
-  // ---------- Piano: every player's steps are heard, because every browser knows where everyone stands ----------
-  const onTile = new Map();
-  function walkPiano(id, x, y, z) {
-    const i = Math.round(z / PIANO.step + (PIANO.notes.length - 1) / 2);
-    const now = y < 0.12 && Math.abs(x - PIANO.x) < PIANO.w / 2 && i >= 0 && i < PIANO.notes.length ? i : -1;
-    if (now >= 0 && onTile.get(id) !== now) {
-      world.tiles[now].glow = 1;
-      sound.note(PIANO.notes[now], 0.2 * clamp(1.15 - Math.hypot(me.x - x, me.z - z) / 16, 0, 1));
-    }
-    onTile.set(id, now);
+  // ---------- Drinks machine: free, nothing is saved ----------
+  let sip = null, until = 0; // sip: the can being drunk now. until: when the help from the last drink ends
+  const boost = { jump: 1, speed: 1 };
+  const atShop = () => (phase === 'idle' || phase === 'result') && Math.hypot(me.x - SHOP.x - SHOP.d / 2, me.z - SHOP.z) < SHOP.reach;
+  function openMenu() {
+    if (!menu.hidden) { menu.hidden = true; return; }
+    if (sip || !atShop()) return;
+    document.exitPointerLock?.();
+    sound.load('drop', 'open');
+    const grid = el('div', 'wr-drinks');
+    Object.entries(DRINKS).forEach(([id, [name, , what]], i) => {
+      const b = button('', () => drink(id), 'wr-drink'), art = el('div', 'wr-can'); art.style.cssText = canPicture(id);
+      b.append(art, el('b', '', `${touch ? '' : `${i + 1}. `}${name}`), el('small', '', what));
+      grid.append(b);
+    });
+    menu.replaceChildren(el('p', 'wr-vm-head', '自動販売機 • ตู้กดน้ำฟรี'), grid, row(button('ปิด', () => { menu.hidden = true; })));
+    menu.hidden = false;
   }
+  function drink(id) {
+    if (sip || !atShop()) return;
+    menu.hidden = true;
+    sip = { id, start: performance.now(), step: 0 };
+    world.can.label(DRINKS[id][1]);
+    sound.note(880, 0.08); setTimeout(() => !closed && sound.note(1174.7, 0.08), 90);
+  }
+  const hand = new THREE.Vector3(), tilt = new THREE.Quaternion(), smooth = v => { const q = clamp(v, 0, 1); return q * q * (3 - 2 * q); };
+  function drawDrink(now) {
+    const can = world.can.group;
+    can.visible = !!sip;
+    if (sip) {
+      const t = (now - sip.start) / 1000, cam = scene.camera;
+      if (t < 1.1) { // drops into the tray
+        const fall = clamp((t - 0.35) / 0.3, 0, 1);
+        can.visible = t > 0.35;
+        can.position.set(SHOP.x + SHOP.d / 2 + 0.06, 0.52 - 0.2 * fall * fall, SHOP.z + 0.2); can.quaternion.setFromAxisAngle(hand.set(0, 1, 0), Math.PI / 2); can.scale.setScalar(1.5);
+        if (fall === 1 && sip.step === 0) { sip.step = 1; sound.play('drop', 0.75); }
+      } else { // in the hand, then up to the mouth
+        const up = smooth((t - 1.6) / 0.5) * (1 - smooth((t - 3) / 0.4)), away = smooth((t - 3.3) / 0.4);
+        hand.set((0.2 - 0.17 * up) * Math.min(1, cam.aspect * 1.2), -0.24 + 0.1 * up - 0.4 * away, -0.52 + 0.14 * up).applyQuaternion(cam.quaternion);
+        can.position.copy(cam.position).add(hand);
+        can.quaternion.copy(cam.quaternion).multiply(tilt.setFromAxisAngle(hand.set(1, 0, 0), 0.25 + 0.4 * up)); can.scale.setScalar(1);
+        if (t > 1.2 && sip.step === 1) { sip.step = 2; sound.play('open', 0.4); sound.fizz(DRINKS[sip.id][4] ?? 1); }
+        if (t > 1.95 && sip.step === 2) { sip.step = 3; sound.gulps(3); }
+        if (t > 3.7) {
+          const [name, , what, help] = DRINKS[sip.id];
+          log(`คุณดื่ม ${name} (${what})`);
+          Object.assign(boost, { jump: 1, speed: 1 }, help); until = help ? now + DRINK_MS : 0;
+          boostLine.dataset.what = what.split(' • ').pop().replace(' 30 วิ', '');
+          sip = null; can.visible = false;
+        }
+      }
+    }
+    const left = until - now;
+    if (until && left <= 0) { until = 0; Object.assign(boost, { jump: 1, speed: 1 }); }
+    boostLine.hidden = !until;
+    if (until) { const text = `${boostLine.dataset.what} • ${Math.ceil(left / 1000)} วิ`; if (boostLine.textContent !== text) boostLine.textContent = text; }
+  }
+  shopBtn.onclick = openMenu;
 
-  // ---------- Tower ----------
-  let run = null, best = 0;
-  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
-  const secs = ms => (ms / 1000).toFixed(1);
-  function floor(x, z, y) {
-    let top = 0;
-    for (const p of world.pads) if (p.top <= y + 0.02 && p.top > top && Math.hypot(x - p.x, z - p.z) < TOWER.size + 0.12) top = p.top;
-    return top;
-  }
-  function watchClimb(now) {
-    const level = me.grounded ? world.pads.findIndex(p => Math.abs(p.top - me.y) < 0.01) : -2;
-    if (level === 0 && !run) run = { start: now, done: false };
-    if (!run) return;
-    if (level === -1) { // back on the floor
-      if (!run.done && now - run.start > 700) log('ตกจากหอ ลองใหม่ได้เลย');
-      run = null; climb.hidden = true; return;
-    }
-    if (run.done) return;
-    climb.hidden = false;
-    climb.textContent = `หอกระโดด ${secs(now - run.start)} วิ${best ? ` • ดีสุด ${secs(best)}` : ''}`;
-    if (level !== world.pads.length - 1) return;
-    const time = now - run.start, better = !best || time < best;
-    run.done = true;
-    if (better) { best = time; try { localStorage.setItem(BEST_KEY, String(Math.round(time))); } catch {} }
-    climb.textContent = `ถึงยอดแล้ว! ${secs(time)} วิ${better ? ' • สถิติใหม่' : ` • ดีสุด ${secs(best)}`}`;
-    log(climb.textContent);
-    [392, 523.3, 659.3, 784].forEach((f, i) => setTimeout(() => !closed && sound.note(f, 0.11), i * 120));
-  }
 
   // ---------- Every frame ----------
   const tipAt = new THREE.Vector3(), bobPos = new THREE.Vector3(), lean = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -351,28 +455,30 @@ export function createPlay({ root, scene, engine, me, players, log, touch, onFis
     drawLine(now);
     go.hidden = phase !== 'idle' || !near() || root.classList.contains('wr-seated');
     if (go.hidden && phase === 'idle' && !near() && !book.hidden) closeBook();
-    walkPiano('me', me.x, me.y, me.z);
-    for (const [id, p] of players) if (p.holo.group.visible) { const g = p.holo.group.position; walkPiano(id, g.x, g.y, g.z); }
-    for (const id of onTile.keys()) if (id !== 'me' && !players.has(id)) onTile.delete(id);
-    for (const t of world.tiles) { t.glow = Math.max(0, t.glow - dt * 1.4); t.mesh.material.uniforms.uColor.value.copy(t.rest).lerp(t.on, t.glow); t.mesh.position.y = 0.012 - t.glow * 0.008; }
-    world.star.visible = !run?.done; // taken by whoever stands on top = now / 900;
-    watchClimb(now);
+    drawDrink(now);
+    shopBtn.hidden = !atShop() || !menu.hidden || !!sip;
+    if (!menu.hidden && !atShop()) menu.hidden = true;
   }
 
   return {
-    update, floor, stop,
+    update, stop, boost,
     get fishing() { return phase !== 'idle' && phase !== 'result'; },
     get phase() { return phase; }, get fight() { return fight; }, world,
-    // The pond is not for walking on
+    // The pond and the machine are not for walking on
     block() {
       const dx = me.x - POND.x, dz = me.z - POND.z, d = Math.hypot(dx, dz);
       if (d < POND.edge) { const k = POND.edge / Math.max(d, 0.001); me.x = POND.x + dx * k; me.z = POND.z + dz * k; }
+      const front = SHOP.x + SHOP.d / 2 + 0.35, side = SHOP.w / 2 + 0.35, off = me.z - SHOP.z;
+      if (me.x < front && Math.abs(off) < side) { if (front - me.x < side - Math.abs(off)) me.x = front; else me.z = SHOP.z + Math.sign(off || 1) * side; }
     },
     // Space, F and the mouse. Returns true when the key was used here
     key(code, down) {
       if (code === 'Space') { if (phase === 'fight') { holding = down; return true; } if (down && (phase === 'bite' || phase === 'wait')) { hook(); return true; } return phase === 'casting' || phase === 'hooking' || phase === 'landing'; }
       if (!down) return false;
       if (code === 'KeyF' && (phase === 'result' || phase === 'idle') && near()) { start(); return true; }
+      if (code === 'KeyF' && (atShop() || !menu.hidden)) { openMenu(); return true; }
+      const pick = !menu.hidden && /^Digit([1-6])$/.exec(code);
+      if (pick) { drink(Object.keys(DRINKS)[pick[1] - 1]); return true; }
       if (/^(Key[WASD]|Arrow)/.test(code)) { if (phase === 'result') stop(); else if (phase === 'wait') { stop(); log('เก็บเบ็ดแล้ว'); } }
       return false;
     },
@@ -381,7 +487,7 @@ export function createPlay({ root, scene, engine, me, players, log, touch, onFis
       if (down && phase === 'bite') { hook(); return true; }
       return false;
     },
-    escape() { if (closeBook()) return true; if (phase === 'wait' || phase === 'result') { stop(); return true; } return false; },
+    escape() { if (closeBook()) return true; if (!menu.hidden) { menu.hidden = true; return true; } if (phase === 'wait' || phase === 'result') { stop(); return true; } return false; },
     release() { holding = false; },
     close() { closed = true; turnId++; sound.close(); world.dispose(); if (earned) engine.onChange?.({}); },
   };

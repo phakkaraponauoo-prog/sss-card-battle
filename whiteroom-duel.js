@@ -1,4 +1,4 @@
-// WHITE ROOM — the card duel table: two seats, four cards each, five moves.
+// WHITE ROOM — the card duel tables: two seats, four cards each, five moves.
 // The server owns the whole duel (supabase/05_duel.sql and 13_duel_tactics.sql). This file draws it and sends the player's choice.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
 import { FloatingCard, cardArt } from './whiteroom-showcase.js?v=4';
@@ -36,6 +36,9 @@ export function duelCard(id, stats) {
 }
 const REASON = { ko: '', left: 'อีกฝ่ายออกจากโต๊ะ', idle: 'ไม่เลือกท่าครบ 3 ตา', limit: 'ครบ 40 ตา ตัดสินจากเลือดที่เหลือ' };
 const side = i => (i === 0 ? 1 : -1); // seat 1 is on the +z side
+// Where the tables stand. On the server table n of room r is number r + 10 n (supabase/44_more_tables.sql)
+const TABLES = [{ x: 0, z: 0 }, { x: 7, z: -6 }, { x: 7, z: 6 }];
+const NEAR = 9, WATCH = 4.5; // NEAR: worth asking the server often. WATCH: close enough to see the score
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -88,11 +91,16 @@ function buildWin(scene) {
   };
 }
 // me: the player's own pose. getNet(): the room connection. players: id -> { holo }.
-export function createDuel({ root, scene, showcase, engine, me, players, getNet, log, onSeat }) {
+// at: where this table stands. elsewhere(): whether the player sits at another table.
+function createTable({ root, scene, showcase, engine, me, players, getNet, log, onSeat, at, number, elsewhere }) {
   const call = window.GameServer.call;
+  const space = new THREE.Group(); // everything on this table is placed relative to its middle
+  space.position.set(at.x, 0, at.z);
+  scene.scene.add(space);
+  const away = () => Math.hypot(me.x - at.x, me.z - at.z);
   const table = buildTable(scene.shared.shadowMat);
-  scene.scene.add(table.group);
-  const glow = buildWin(scene.scene);
+  space.add(table.group);
+  const glow = buildWin(space);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const hud = el('div', 'wr-score'); hud.hidden = true;
@@ -121,10 +129,10 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     clearTimeout(timer);
     if (closed || !room) return;
     await send('duel_get', { p_room_id: seat >= 0 ? getNet().id : null });
-    if (!closed) timer = setTimeout(refresh, seat >= 0 ? 2000 : 5000);
+    if (!closed) timer = setTimeout(refresh, seat >= 0 ? 2000 : away() < NEAR && !elsewhere() ? 5000 : 15000);
   }
   // Another player says something changed at the table: look now instead of waiting for the next check
-  function poke() { if (!soon) soon = setTimeout(() => { soon = 0; refresh(); }, 120); }
+  function poke() { if (!soon && (seat >= 0 || (away() < NEAR && !elsewhere()))) soon = setTimeout(() => { soon = 0; refresh(); }, 120); }
   async function act(fn, args) {
     if (busy) return { ok: false };
     busy = true; draw();
@@ -183,7 +191,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
   // ---------- The winner's moment: their card steps to the middle, rings spread over the floor, one line of text ----------
   function celebrate() {
     const r = state?.result;
-    if (!r) return;
+    if (!r || (seat < 0 && (elsewhere() || away() > NEAR))) return;
     log(resultText(r));
     const i = r.winner - 1;
     const head = !r.winner ? 'เสมอกัน' : i === seat ? 'ชนะ' : seat >= 0 ? 'แพ้' : 'ผู้ชนะ';
@@ -212,13 +220,13 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     Object.assign(me, { vx: 0, vz: 0, vy: 0, y: 0 });
     if (seat >= 0) {
       const yaw = seat === 0 ? 0 : Math.PI;
-      Object.assign(me, { x: 0, z: side(seat) * SEAT_Z, yaw, camYaw: yaw, pitch: -0.12 });
+      Object.assign(me, { x: at.x, z: at.z + side(seat) * SEAT_Z, yaw, camYaw: yaw, pitch: -0.12 });
       onSeat();
-    } else if (Math.hypot(me.x, me.z) < TABLE.clear) me.z = Math.sign(me.z || 1) * (TABLE.clear + 0.3);
+    } else if (away() < TABLE.clear) me.z = at.z + Math.sign(me.z - at.z || 1) * (TABLE.clear + 0.3);
   }
   function freeSeat() {
-    if (!state || seat >= 0 || Math.hypot(me.x, me.z) > REACH) return -1;
-    const near = me.z >= 0 ? 0 : 1;
+    if (!state || seat >= 0 || away() > REACH) return -1;
+    const near = me.z >= at.z ? 0 : 1;
     if (state.phase === 'fight') return -1;
     return [near, 1 - near].find(i => !state.seats[i]?.rid) ?? -1;
   }
@@ -316,7 +324,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
 
   // Names, health and time left; also for anyone watching nearby
   function drawScore() {
-    const live = state && state.phase !== 'wait' && state.seats.every(s => s?.team?.length) && (seat >= 0 ? !(picking && state.phase === 'done') : Math.hypot(me.x, me.z) < 7); // choosing cards for the next duel hides the old score
+    const live = state && state.phase !== 'wait' && state.seats.every(s => s?.team?.length) && (seat >= 0 ? !(picking && state.phase === 'done') : away() < WATCH && !elsewhere()); // choosing cards for the next duel hides the old score
     hud.hidden = !live;
     if (!live) return;
     const order = seat === 1 ? [1, 0] : [0, 1]; // the player's own side is always on the left
@@ -358,7 +366,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
           const card = new FloatingCard(showcase.lib, team[n], 0.6, false);
           card.key = want;
           card.lay = n !== shown.cur[i] ? 1 : 0; // 1 = lying on the table, 0 = standing in play
-          scene.scene.add(card.outer);
+          space.add(card.outer);
           cards[i][n] = card;
         }
       }
@@ -382,6 +390,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
   }
   function frameCards(dt) {
     const { camera, width: w, height: h } = scene;
+    if (seat < 0 && elsewhere()) return false; // the view belongs to the table the player sits at
     if (seat < 0 || !phone.matches) { if (camera.view?.enabled) camera.clearViewOffset(); gap.shift = 0; return false; }
     measure(performance.now());
     const f = h / 2 / Math.tan(camera.fov * Math.PI / 360), room = Math.max(90, gap.bottom - gap.top - 14); // f: pixels per metre at 1 m
@@ -412,8 +421,12 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     setTimeout(() => node.remove(), REVEAL_MS);
   }
 
+  const cam = new THREE.Vector3();
+  let close = false;
   function update(now, dt) {
-    const t = (Date.now() / 1000) % 3600, cam = scene.camera.position;
+    const t = (Date.now() / 1000) % 3600;
+    cam.copy(scene.camera.position).sub(space.position);
+    if (close !== away() < NEAR) { close = !close; if (close && !elsewhere()) refresh(); } // walked up to it: see what is going on now
     aim(cam, dt);
     const age = reveal ? (now - reveal.start) / 1000 : 9;
     const since = win ? (now - win.start) / 1000 : 99, ease = v => { const q = Math.min(1, Math.max(0, v)); return q * q * (3 - 2 * q); };
@@ -453,14 +466,9 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       if (c.grow <= 0) { c.dispose(); leaving.splice(i, 1); }
     }
     for (const node of pops.children) {
-      point.set(...node.at).project(scene.camera);
+      point.set(...node.at).add(space.position).project(scene.camera);
       node.style.transform = `translate(${((point.x + 1) / 2 * scene.width).toFixed(1)}px, ${((1 - point.y) / 2 * scene.height).toFixed(1)}px) translate(-50%, -100%)`;
       node.hidden = point.z > 1;
-    }
-    // Seated players are drawn sitting, as long as they really are at their stool
-    for (const [id, p] of players) {
-      const i = state ? state.seats.findIndex(s => s?.rid === id) : -1;
-      p.holo.sitting = i >= 0 && Math.hypot(p.holo.group.position.x, p.holo.group.position.z - side(i) * SEAT_Z) < 0.4;
     }
     const free = freeSeat();
     if (sit.hidden !== free < 0) sit.hidden = free < 0;
@@ -469,13 +477,19 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
   }
 
   return {
+    at,
     get seated() { return seat >= 0; },
     get home() { return seat === 1 ? Math.PI : 0; }, // the way a seated player faces
-    sitDrop: SIT_DROP,
+    get free() { return freeSeat() >= 0; },
+    // Seated players are drawn sitting, as long as they really are at their stool
+    holds(id, pos) {
+      const i = state ? state.seats.findIndex(s => s?.rid === id) : -1;
+      return i >= 0 && Math.hypot(pos.x - at.x, pos.z - at.z - side(i) * SEAT_Z) < 0.4;
+    },
     // Keeps standing players out of the table
     block() {
-      const d = Math.hypot(me.x, me.z);
-      if (d < TABLE.clear) { const k = TABLE.clear / (d || 1); me.x = d ? me.x * k : 0; me.z = d ? me.z * k : TABLE.clear; }
+      const x = me.x - at.x, z = me.z - at.z, d = Math.hypot(x, z);
+      if (d < TABLE.clear) { const k = TABLE.clear / (d || 1); me.x = at.x + x * k; me.z = at.z + (d ? z * k : TABLE.clear); }
     },
     key(code) {
       if (code === 'KeyF') { sitDown(); return true; }
@@ -484,7 +498,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       if (move) { if (swapping) { swapping = false; draw(true); } else box.querySelector(`.wr-act.${move}`)?.click(); } // a disabled button ignores this
       return true;
     },
-    setRoom(n) { if (n !== room) { stopWin(); room = n; state = null; seat = -1; settle(); takeSeat(); } refresh(); },
+    setRoom(r) { const n = r + 10 * number; if (n !== room) { stopWin(); room = n; state = null; seat = -1; settle(); takeSeat(); } refresh(); },
     poke, update,
     close() {
       closed = true;
@@ -492,7 +506,29 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       if (seat >= 0) { call('duel_leave', { p_room: room }).then(() => {}); getNet()?.pokeDuel(); }
       for (const c of [...cards.flat(), ...leaving]) c?.dispose();
       scene.camera.clearViewOffset();
-      table.dispose(); glow.dispose();
+      table.dispose(); glow.dispose(); space.removeFromParent();
     },
+  };
+}
+
+// All the tables in the room, used by the room as if they were one
+export function createDuel(options) {
+  const { players } = options;
+  const tables = TABLES.map((at, number) => createTable({ ...options, at, number, elsewhere: () => tables.some((t, n) => n !== number && t.seated) }));
+  const mine = () => tables.find(t => t.seated);
+  return {
+    tables,
+    get seated() { return !!mine(); },
+    get home() { return mine()?.home ?? 0; },
+    sitDrop: SIT_DROP,
+    block() { tables.forEach(t => t.block()); },
+    key(code) { return (mine() || tables.find(t => t.free) || tables[0]).key(code); },
+    setRoom(n) { tables.forEach(t => t.setRoom(n)); },
+    poke() { tables.forEach(t => t.poke()); },
+    update(now, dt) {
+      tables.forEach(t => t.update(now, dt));
+      for (const [id, p] of players) p.holo.sitting = tables.some(t => t.holds(id, p.holo.group.position));
+    },
+    close() { tables.forEach(t => t.close()); },
   };
 }

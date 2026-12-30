@@ -287,7 +287,16 @@
 .wr-topfish { display: grid; gap: 4px; padding-left: 20px; font-size: 13px; }
 .wr-topfish li span { margin-left: 8px; color: #45707b; }
 .wr-topfish .you b { color: #0089a8; }
-.wr-climb { position: absolute; left: 50%; top: calc(60px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); border: 1px solid #ffd976; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.wr-drinks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wr-drink { display: grid; gap: 3px; justify-items: center; align-content: start; min-height: 44px; padding: 8px 4px; border: 1px solid #dbeef2; border-radius: 10px; background: #fff; color: #0b3a44; text-align: center; }
+.wr-drink:hover, .wr-drink:focus-visible { border-color: #00c4dc; background: #f0fbfd; }
+.wr-can { width: 42px; height: 62px; border-radius: 7px 7px 8px 8px; box-shadow: inset 7px 0 8px -5px rgba(255, 255, 255, 0.7), inset -8px 0 9px -5px rgba(0, 0, 0, 0.45); }
+.wr-drink b { font-size: 13px; line-height: 1.35; }
+.wr-drink small { font-size: 11px; line-height: 1.35; color: #45707b; }
+.wr-vm-head { margin: -14px -16px 0; padding: 10px 16px; border-radius: 15px 15px 0 0; background: #00c4dc; color: #052a32; font-size: 16px; font-weight: 800; }
+.wr-boost { position: absolute; left: 50%; top: calc(60px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); border: 1px solid #a5e6f2; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.wr-seated .wr-boost { display: none; }
+@media (max-width: 720px) { .wr-boost { top: calc(88px + env(safe-area-inset-top)); } }
 .wr-fishing .wr-stick, .wr-fishing .wr-jump, .wr-fishing .wr-bottom, .wr-fishing .wr-greet, .wr-fishing .wr-hint, .wr-fishing .wr-log { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .wr-catch svg { animation: none; } }
 @media (max-width: 720px), (pointer: coarse) { .wr-pond { bottom: calc(260px + env(safe-area-inset-bottom)); } }

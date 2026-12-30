@@ -4,8 +4,8 @@ import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=3';
 import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=5';
 import { Showcase } from './whiteroom-showcase.js?v=4';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=4';
-import { createDuel } from './whiteroom-duel.js?v=5';
-import { createPlay } from './whiteroom-play.js?v=1';
+import { createDuel } from './whiteroom-duel.js?v=6';
+import { createPlay } from './whiteroom-play.js?v=2';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
@@ -68,7 +68,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
   const on = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { signal: ac.signal, ...opts });
   const players = new Map(); // id -> { name, holo, tag, bubble, bubbleUntil, muted, greetedAt }
   const keys = new Set();
-  const me = { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, camYaw: 0, camPitch: 0, bob: 0, grounded: true };
+  const me = { x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, yaw: 0, pitch: 0, camYaw: 0, camPitch: 0, bob: 0 };
   const stick = { x: 0, y: 0 };
   let net = null, netState = '', myName = '', entered = false, closed = false, focusId = null, jumpQueued = false, raf = 0, last = performance.now();
 
@@ -204,7 +204,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     const locked = document.pointerLockElement === canvas;
     $('.wr-cross').hidden = !entered || touch;
     $('.wr-hint').hidden = !entered || touch || locked;
-    $('.wr-hint').textContent = 'คลิกในห้องเพื่อหันกล้อง • WASD เดิน • Space กระโดด • Enter แชต • 1–5 ท่าทาง • E ทักทาย • F นั่งโต๊ะหรือตกปลา • คลิกการ์ดที่ลอยอยู่เพื่อดูรายละเอียด';
+    $('.wr-hint').textContent = 'คลิกในห้องเพื่อหันกล้อง • WASD เดิน • Space กระโดด • Enter แชต • 1–5 ท่าทาง • E ทักทาย • F นั่งโต๊ะ ตกปลา หรือกดน้ำ • คลิกการ์ดที่ลอยอยู่เพื่อดูรายละเอียด';
   }
 
   on($('.wr-gate'), 'submit', e => {
@@ -345,7 +345,8 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     if (keys.has('KeyD') || keys.has('ArrowRight')) fx += 1;
     const len = Math.max(1, Math.hypot(fx, fz));
     const sin = Math.sin(me.yaw), cos = Math.cos(me.yaw);
-    const tx = (fx * cos + fz * sin) / len * SPEED, tz = (fz * cos - fx * sin) / len * SPEED;
+    const speed = SPEED * play.boost.speed; // some drinks help for a while
+    const tx = (fx * cos + fz * sin) / len * speed, tz = (fz * cos - fx * sin) / len * speed;
     const ease = 1 - Math.exp(-dt * 12);
     me.vx += (tx - me.vx) * ease;
     me.vz += (tz - me.vz) * ease;
@@ -353,14 +354,11 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     me.z = clampToRoom(me.z + me.vz * dt);
     duel.block();
     play.block();
-    if (jumpQueued && me.grounded) me.vy = JUMP;
+    if (jumpQueued && me.y === 0) me.vy = JUMP * play.boost.jump;
     jumpQueued = false;
-    const from = me.y;
     me.vy -= GRAVITY * dt;
     me.y += me.vy * dt;
-    const floor = play.floor(me.x, me.z, from); // the ground, or a tower step under the feet
-    me.grounded = me.vy <= 0 && me.y <= floor;
-    if (me.grounded) { me.y = floor; me.vy = 0; }
+    if (me.y <= 0) { me.y = 0; me.vy = 0; }
   }
 
   function updateTags(now) {
