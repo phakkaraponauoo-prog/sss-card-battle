@@ -62,6 +62,14 @@ window.GameEngine = (() => {
       return { fatigue: 0, label: 'การ์ดพาสซีพ (ใช้ครั้งเดียว)', mult: 1, exhausted: false, color: '#818cf8' };
     }
     const f = getFatigue(cardId);
+    // Madoka cards lose sanity instead of getting tired: same number and same effect, shown as what is left of 100
+    if (BY_ID[cardId] && BY_ID[cardId].madoka) {
+      const mind = { sanity: true, name: 'ค่าสติ', text: `${100 - f}%`, fatigue: f, exhausted: false };
+      if (f >= 100) return { ...mind, label: 'สติแตก (ฟื้นสติก่อน)', mult: 0, exhausted: true, color: '#7f1d1d' };
+      if (f >= 70) return { ...mind, label: 'ใกล้เสียสติ (-35%)', mult: 0.65, color: '#6d28d9' };
+      if (f >= 40) return { ...mind, label: 'สติสั่นคลอน (-15%)', mult: 0.85, color: '#9333ea' };
+      return { ...mind, label: 'สติมั่นคง', mult: 1.0, color: '#db2777' };
+    }
     if (f >= 100) return { fatigue: 100, label: 'หมดแรง (พักฟื้นก่อน)', mult: 0, exhausted: true, color: '#ef4444' };
     if (f >= 70)  return { fatigue: f, label: 'อ่อนล้าหนัก (-35%)', mult: 0.65, exhausted: false, color: '#f97316' };
     if (f >= 40)  return { fatigue: f, label: 'เริ่มเหนื่อยล้า (-15%)', mult: 0.85, exhausted: false, color: '#f59e0b' };

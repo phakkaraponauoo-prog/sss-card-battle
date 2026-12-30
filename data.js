@@ -140,6 +140,14 @@ window.GameData = (() => {
       palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
     },
     {
+      // Waiting for artwork: add img when a picture arrives
+      id: 'effie_wolf', shadow: true, name: 'Effie, Raised by Wolves', rarity: 'Legendary', element: 'Gale',
+      hp: 420, atk: 111, spd: 31, live: true,
+      skill: { name: 'Huntress of the Shore', kind: 'aoe', mult: 1.33, desc: 'นักล่าแห่งชายฝั่งที่ถูกลืมกวาดศัตรูทั้งทีม 133% ATK' },
+      passive: { name: 'ร่างเหล็กกล้า (Steel Body)', guard: 0.22, crit: 0.12, desc: 'ลดดาเมจที่ได้รับ 22% และคริ +12%' },
+      palette: ['#1c1917', '#78350f', '#fcd34d'], emblem: ''
+    },
+    {
       id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Epic', element: 'Void',
       hp: 345, atk: 84, spd: 32, live: true, img: 'assets/phantom_escape.png',
       skill: {

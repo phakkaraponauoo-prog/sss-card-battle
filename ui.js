@@ -489,7 +489,7 @@
     const offset = circ * (1 - rem / 100);
     const cls = `fatigue-ring${inline ? ' inline' : ''}${fatInfo.exhausted ? ' is-exhausted' : ''}`;
     return `
-      <span class="${cls}" style="width:${size}px;height:${size}px" title="${fatInfo.fatigue}%">
+      <span class="${cls}" style="width:${size}px;height:${size}px" title="${fatInfo.sanity ? `ค่าสติ ${fatInfo.text} • ${fatInfo.label}` : `ความเหนื่อยล้า ${fatInfo.fatigue}% • ${fatInfo.label}`}">
         <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">
           <circle class="fr-bg" cx="12" cy="12" r="11" />
           <circle class="fr-track" cx="12" cy="12" r="${r}" />
@@ -1423,7 +1423,7 @@
         <div class="bento-head" style="margin-bottom:0;flex-wrap:wrap;gap:10px">
           <div>
             <div class="bento-title">ทีมต่อสู้ของคุณ (${st.deck.length} / 4 ใบ)</div>
-            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอด • ชนะ +25% ล้า / แพ้ +10% ล้า • พักฟื้นอัตโนมัติ -1% ทุก 15 วินาที' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
+            <div class="bento-sub">${ownedIds.length > 0 ? 'คลิกการ์ดด้านล่างเพื่อใส่/ถอด • ชนะ +25% ล้า / แพ้ +10% ล้า (การ์ด Madoka เสียค่าสติเท่ากันแทน) • ฟื้นเอง 1% ทุก 15 วินาที' : 'ยังไม่มีการ์ดในคลัง — ไปเปิดซอง Shadow Slave ก่อนเลย'}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             ${(() => {
@@ -1776,7 +1776,7 @@
     const readyFighterIds = allFighterIds.filter(id => !E.getFatigueInfo(id).exhausted);
     if (readyFighterIds.length === 0) {
       playSfx('locked');
-      toast('การ์ดสายต่อสู้ในทีมหมดแรง (ความเหนื่อยล้า 100%)! กดพักฟื้นหรือรอพักฟื้นอัตโนมัติก่อนครับ');
+      toast('การ์ดสายต่อสู้ในทีมหมดแรงหรือสติแตกหมดแล้ว! กดพักฟื้นหรือรอให้ฟื้นเองก่อนครับ');
       return;
     }
     if (readyFighterIds.length < allFighterIds.length) {
@@ -2717,7 +2717,7 @@
           <div class="stat-row"><span>ประเภทการ์ด</span><strong>${E.isPassiveCard(cardId) ? 'การ์ดพาสซีพ (ไม่มีค่าพลัง • ใช้ได้ 1 ครั้ง)' : 'ตัวละครสายต่อสู้'}</strong></div>
           ${!E.isPassiveCard(cardId) && own ? (() => {
             const fi = E.getFatigueInfo(cardId);
-            return `<div class="stat-row"><span>ความเหนื่อยล้า</span><span style="display:inline-flex;align-items:center">${buildFatigueRing(fi, 22, true)}</span></div>`;
+            return `<div class="stat-row"><span>${fi.sanity ? 'ค่าสติ' : 'ความเหนื่อยล้า'}</span><span style="display:inline-flex;align-items:center;gap:8px">${fi.sanity ? `<strong style="color:${fi.color}">${fi.text} • ${fi.label}</strong>` : ''}${buildFatigueRing(fi, 22, true)}</span></div>`;
           })() : ''}
           <div class="stat-row"><span>Passive</span><strong>${card.passive ? card.passive.name : '-'}</strong></div>
           <div class="stat-row"><span>มูลค่าขายคืน (ต่อใบ)</span><strong style="color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</strong></div>
@@ -2726,7 +2726,7 @@
         <div class="inspect-buttons">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
           ${showShiny && (card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
-          ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
+          ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">${card.madoka ? 'ฟื้นสติทันที' : 'พักฟื้นทันที'} (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
             <button class="btn btn-sm btn-primary" id="ins-sell">
               ${spare > 0 ? `ขายใบซ้ำ ${spare} ใบ (+${fmt(r.sellCoins * spare)})` : `ขายใบนี้ (+${fmt(r.sellCoins)})`}
@@ -2947,7 +2947,7 @@
     $('ins-rest')?.addEventListener('click', async () => {
       const res = await E.restCard(cardId);
       playSfx(res.ok ? 'heal' : 'locked');
-      toast(res.ok ? `พักฟื้น ${card.name} กลับมาพร้อมรบเต็มร้อย (-${res.cost} เหรียญ)` : res.message);
+      toast(res.ok ? `${card.madoka ? 'ฟื้นสติ' : 'พักฟื้น'} ${card.name} กลับมา${card.madoka ? 'มีสติ' : 'พร้อมรบ'}เต็มร้อย (-${res.cost} เหรียญ)` : res.message);
       updateHUD();
       openInspectModal(cardId, true);
       render();
