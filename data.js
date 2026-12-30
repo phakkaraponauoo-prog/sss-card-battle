@@ -60,7 +60,7 @@ window.GameData = (() => {
     },
     {
       id: 'sunny_assassin', shadow: true, name: 'Sunny, Madprince', rarity: 'Astral', element: 'Void',
-      hp: 532, atk: 147, spd: 37, live: true, img: 'assets/sunny_madprince.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/saint_depth_shiny_poster.jpg', shinyVideo: 'assets/saint_depth_shiny.mp4', shinyPoster: 'assets/saint_depth_shiny_poster.jpg', shinyClearFoot: true,
+      hp: 532, atk: 147, spd: 37, live: true, img: 'assets/sunny_madprince_v2.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/saint_depth_shiny_poster.jpg', shinyVideo: 'assets/saint_depth_shiny.mp4', shinyPoster: 'assets/saint_depth_shiny_poster.jpg', shinyClearFoot: true,
       skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.48, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 148% ATK' },
       passive: { name: 'หลบหลีก (Phantom Step)', evadeChance: 0.25, drain: 0.16, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 25% และดูดเลือด 16%' },
       palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
