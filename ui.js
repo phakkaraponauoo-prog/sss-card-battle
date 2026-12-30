@@ -1809,6 +1809,7 @@
         spd,
         fatigue: fatInfo.fatigue,
         fatigueLabel: fatInfo.label,
+        sanity: fatInfo.sanity ? { text: fatInfo.text, label: fatInfo.label, color: fatInfo.color } : null,
         energy: 40,
         evading: false,
         foresight: !!basePassive.foresightStart,
@@ -2108,6 +2109,7 @@
         <div class="hp-track"><div class="hp-fill" style="width:${pct}%"></div></div>
         <div class="en-track"><div class="en-fill" style="width:${enPct}%"></div></div>
         <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${enPct}%</span></div>
+        ${u.sanity ? `<div class="unit-sanity" title="${u.sanity.label}" style="--mind:${u.sanity.color}">สติ ${u.sanity.text}</div>` : ''}
       `);
       allyRow.appendChild(wrap);
     });
