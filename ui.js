@@ -447,17 +447,55 @@
     return card.img || VFX.fallbackArt(card);
   }
 
-  // Animated Shiny art: download each clip once and keep it in memory, so opening a card starts it at once
+  // Animated Shiny art. An open card streams its clip straight away; the clips of the other owned cards are
+  // fetched one at a time and kept in memory, and they wait while an open card is still loading.
   const shinyClips = {};
-  function warmShinyClip(card, src = card.shinyVideo) {
-    if (!src || shinyClips[src]) return;
-    const clip = shinyClips[src] = { url: null };
-    if (card.shinyPoster) new Image().src = card.shinyPoster;
-    fetch(src)
-      .then(res => { if (!res.ok) throw new Error(res.status); return res.blob(); })
-      .then(blob => { clip.url = URL.createObjectURL(blob); })
-      .catch(() => { delete shinyClips[src]; });
+  const clipQueue = [];
+  let clipBusy = null, clipWait = 0;
+  function warmShinyClip(card, src = card.shinyVideo, urgent = false) {
+    if (!src) return;
+    if (urgent && card.shinyPoster) new Image().src = card.shinyPoster;
+    const known = shinyClips[src];
+    if (known && !(urgent && known.queued)) return;
+    if (known) clipQueue.splice(clipQueue.indexOf(src), 1);
+    shinyClips[src] = { url: null, queued: true };
+    if (urgent) clipQueue.unshift(src); else clipQueue.push(src);
+    pumpClips();
   }
+
+  const openCardLoading = () => [...document.querySelectorAll('video[data-streaming]')]
+    .some(v => v.isConnected && v.readyState < 4 && !v.error && Date.now() - Number(v.dataset.streaming) < 8000);
+
+  function pumpClips() {
+    if (clipBusy || clipWait || !clipQueue.length) return;
+    if (openCardLoading()) {
+      clipWait = setTimeout(() => { clipWait = 0; pumpClips(); }, 400);
+      return;
+    }
+    const src = clipQueue.shift(), clip = shinyClips[src], job = clipBusy = { src, ctl: new AbortController() };
+    clip.queued = false;
+    fetch(src, { signal: job.ctl.signal })
+      .then(res => { if (!res.ok) throw new Error(res.status); return res.blob(); })
+      .then(blob => { clip.url = URL.createObjectURL(blob); syncShinyClips(); })
+      .catch(() => { if (shinyClips[src] === clip) delete shinyClips[src]; })
+      .then(() => { if (clipBusy === job) clipBusy = null; pumpClips(); });
+  }
+
+  // The open card plays while it downloads, so the same clip is not fetched a second time beside it
+  function streamClip(video) {
+    const src = video.dataset.clip;
+    video.dataset.streaming = Date.now();
+    video.src = src;
+    if (clipBusy && clipBusy.src === src) {
+      const job = clipBusy;
+      clipBusy = null;
+      shinyClips[src] = { url: null, queued: true };
+      clipQueue.push(src);
+      job.ctl.abort();
+    }
+  }
+
+  const clipAttr = src => shinyClips[src] && shinyClips[src].url ? `src="${shinyClips[src].url}"` : `data-clip="${src}"`;
 
   function warmOwnedShinyClips() {
     const owned = E.getState().owned;
@@ -476,8 +514,21 @@
         || (inspect.classList.contains('hidden') ? null : inspect);
       document.querySelectorAll('video.tcg-art-img, video.card-back-art').forEach(v => {
         const visible = top ? top.contains(v) : !inspect.contains(v);
-        if (!visible) v.pause();
-        else if (v.paused) v.play().catch(() => {});
+        if (!visible) { v.pause(); return; }
+        if (!v.getAttribute('src')) {
+          const ready = shinyClips[v.dataset.clip];
+          if (ready && ready.url) v.src = ready.url;
+          else if (!top) return; // a card in a list shows its still picture until its turn comes
+          else {
+            const front = v.classList.contains('card-back-art') && top.querySelector('video.tcg-art-img');
+            if (front && front.readyState < 3 && !front.error) { // the side facing the player comes first
+              front.addEventListener('canplay', syncShinyClips, { once: true });
+              return;
+            }
+            streamClip(v);
+          }
+        }
+        if (v.paused) v.play().catch(() => {});
       });
     });
   }
@@ -586,12 +637,13 @@
 
     const customArt = (E.getState().customArt || {})[cardId];
     const clipSrc = isShinyCard && card.shinyVideo ? card.shinyVideo : !locked && !customArt && card.artVideo ? card.artVideo : null; // artVideo: a card whose normal art moves too
+    if (clipSrc) { warmShinyClip(card, clipSrc, true); syncShinyClips(); }
     const imgSrc = getCardImg(cardId, isShinyCard);
     const fallbackSrc = VFX.fallbackArt(card);
     const isPassive = E.isPassiveCard(cardId);
     const fatInfo = (!locked && own && !isPassive) ? E.getFatigueInfo(cardId) : null;
     const artMediaHtml = clipSrc
-      ? `<video class="tcg-art-img" src="${(shinyClips[clipSrc] && shinyClips[clipSrc].url) || clipSrc}" poster="${isShinyCard && !customArt ? (card.shinyPoster || imgSrc) : imgSrc}" autoplay loop muted playsinline preload="auto"></video>`
+      ? `<video class="tcg-art-img" ${clipAttr(clipSrc)} poster="${isShinyCard && !customArt ? (card.shinyPoster || imgSrc) : imgSrc}" autoplay loop muted playsinline preload="auto"></video>`
       : `<img class="tcg-art-img" src="${imgSrc}" alt="${card.name}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />`;
 
     div.innerHTML = `
@@ -2915,7 +2967,7 @@
     const modal = $('inspect-modal');
     overlay.classList.remove('hidden');
     const showShiny = E.canShiny(cardId) || !!(own && own.shiny);
-    if (showShiny) warmShinyClip(card);
+    if (showShiny) warmShinyClip(card, card.shinyVideo, true);
 
     modal.innerHTML = `
       <div class="tilt-stage" id="inspect-stage">
@@ -2978,7 +3030,7 @@
         : 'assets/shadow_back.png';
     // The Shiny version of a card can have its own back, moving or still; the normal version keeps the still one
     const backArtHtml = (shiny) => shiny && card.shinyBackVideo
-      ? `<video class="card-back-art" src="${card.shinyBackVideo}" poster="${card.shinyBackPoster || backArtImg}" autoplay loop muted playsinline preload="auto"></video>`
+      ? `<video class="card-back-art" ${clipAttr(card.shinyBackVideo)} poster="${card.shinyBackPoster || backArtImg}" autoplay loop muted playsinline preload="auto"></video>`
       : `<img class="card-back-art" src="${(shiny && card.shinyBackPoster) || backArtImg}" alt="${cardPack.name} Back" />`;
     const p = card.passive || { name: 'None', desc: 'ไม่มีความสามารถติดตัว' };
     const sk = card.skill || null;

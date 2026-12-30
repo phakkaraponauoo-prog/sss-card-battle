@@ -24,7 +24,7 @@ window.GameData = (() => {
     // SSS - Ultimate
     {
       id: 'light_shadow', shadow: true, name: 'Sunny & Nephis, Light and Shadow', rarity: 'Celestial', element: 'Void',
-      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_shadow_shiny_poster.jpg?v=2', shinyVideo: 'assets/light_shadow_shiny.mp4?v=2', shinyPoster: 'assets/light_shadow_shiny_poster.jpg?v=2',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_shadow_shiny_poster.jpg?v=s1', shinyVideo: 'assets/light_shadow_shiny.mp4?v=s1', shinyPoster: 'assets/light_shadow_shiny_poster.jpg?v=s1',
       skill: { name: 'Light and Shadow', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและเงาโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Two Sides of One Fate', teamAtkAura: 0.22, guard: 0.22, crit: 0.20, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +22% ATK • ลดดาเมจที่ได้รับ 22% • คริ +20%' },
       palette: ['#09090b', '#3f3f46', '#e4e4e7'], emblem: ''
@@ -32,28 +32,28 @@ window.GameData = (() => {
     // SS — Mythic (Supreme / Sovereign Tier: HP 525-560, ATK 138-148, SPD 34-36)
     {
       id: 'sunny_web', shadow: true, name: 'Sunny, Sovereign of Shadows', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign_v2.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/fated_shiny_poster.jpg', shinyVideo: 'assets/fated_shiny.mp4', shinyPoster: 'assets/fated_shiny_poster.jpg', shinyClearFoot: true,
+      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign_v2.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/fated_shiny_poster.jpg', shinyVideo: 'assets/fated_shiny.mp4?v=s1', shinyPoster: 'assets/fated_shiny_poster.jpg', shinyClearFoot: true,
       skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 20%' },
       passive: { name: 'หลบหลีกเงา (Shadow Evasion)', evadeChance: 0.30, drain: 0.20, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 30% และดูดเลือด 20% ทุกการโจมตี' },
       palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
     },
     {
       id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
-      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg?v=4', shinyVideo: 'assets/nephis_fire_shiny.mp4?v=4', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg?v=4', shinyClearFoot: true,
+      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg?v=s1', shinyVideo: 'assets/nephis_fire_shiny.mp4?v=s1', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg?v=s1', shinyClearFoot: true,
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.50, heal: 0.22, desc: 'เพลิงสีขาวเผาผลาญศัตรูทั้งทีม 150% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'เผาตัวเอง (Self-Immolation)', selfBurn: 0.12, burnAtkBonus: 0.45, desc: 'เผาตัวเอง: เสีย HP 12% ทุกครั้งที่โจมตี เพื่อเพิ่มความแรงการโจมตี +45%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
     },
     {
       id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess of Fate', rarity: 'Astral', element: 'Solar',
-      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg', shinyImg: 'assets/priestess_curls_shiny_poster.jpg', shinyVideo: 'assets/priestess_curls_shiny.mp4', shinyPoster: 'assets/priestess_curls_shiny_poster.jpg',
+      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg', shinyImg: 'assets/priestess_curls_shiny_poster.jpg?v=s1', shinyVideo: 'assets/priestess_curls_shiny.mp4?v=s1', shinyPoster: 'assets/priestess_curls_shiny_poster.jpg?v=s1',
       skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.36, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 36% Max HP' },
       passive: { name: 'พยากรณ์ (Grand Prophecy)', foresightStart: true, evadeChance: 0.22, desc: 'พยากรณ์: เริ่มศึกพร้อมสถานะทำนาย FORESIGHT (หลบและสวนกลับ 100% ครั้งแรก) + โอกาสหลบหลีก 22%' },
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
     {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Secret', element: 'Void',
-      hp: 560, atk: 142, spd: 35, keepShiny: true, live: true, img: 'assets/shadow_bond_v2.jpg', shinyImg: 'assets/shadow_bond_v2.jpg', shinyVideo: 'assets/shadow_bond_live.mp4', shinyPoster: 'assets/shadow_bond_v2.jpg',
+      hp: 560, atk: 142, spd: 35, keepShiny: true, live: true, img: 'assets/shadow_bond_v2.jpg', shinyImg: 'assets/shadow_bond_v2.jpg', shinyVideo: 'assets/shadow_bond_live.mp4?v=s1', shinyPoster: 'assets/shadow_bond_v2.jpg',
       skill: {
         name: 'True Name: Shadow Bond', kind: 'shadow_bond', nephisHpDrop: 0.80, sunnyAtkBuff: 0.80,
         desc: 'บัพพันธะเงา: เมื่อใช้คู่กับ Sunny ลด HP ของ Nephis 80% เพื่อเพิ่มพลังโจมตีให้ Sunny +80%'
@@ -64,7 +64,7 @@ window.GameData = (() => {
     {
       // The id keeps its first name: the server and players' copies already use it
       id: 'effie_wolf', shadow: true, name: 'Kai, Nightingale', rarity: 'Secret', element: 'Gale',
-      hp: 528, atk: 142, spd: 37, keepShiny: true, live: true, img: 'assets/kai_nightingale_v2.jpg', backImg: 'assets/kai_nightingale_back.jpg', shinyImg: 'assets/kai_nightingale_shiny_poster.jpg?v=2', shinyVideo: 'assets/kai_nightingale_shiny.mp4?v=2', shinyPoster: 'assets/kai_nightingale_shiny_poster.jpg?v=2',
+      hp: 528, atk: 142, spd: 37, keepShiny: true, live: true, img: 'assets/kai_nightingale_v2.jpg', backImg: 'assets/kai_nightingale_back.jpg', shinyImg: 'assets/kai_nightingale_shiny_poster.jpg?v=s1', shinyVideo: 'assets/kai_nightingale_shiny.mp4?v=s1', shinyPoster: 'assets/kai_nightingale_shiny_poster.jpg?v=s1',
       skill: { name: 'Song of the Nightingale', kind: 'buff_team', atkBuff: 0.36, heal: 0.24, desc: 'บทเพลงไนติงเกลปลุกใจทั้งทีม เพิ่มพลังโจมตี +36% และฟื้นฟู 24% HP' },
       passive: { name: 'ปีกแห่งสายลม (Winged Archer)', evadeChance: 0.26, crit: 0.24, desc: 'โบยบินยิงธนูจากฟากฟ้า: โอกาสหลบหลีก 26% และคริ +24%' },
       palette: ['#0f2a2e', '#0d9488', '#fde68a'], emblem: ''
@@ -214,14 +214,14 @@ window.GameData = (() => {
     // SECRET - between S and SS (the Shadow Slave pack has two as well: shadow_bond and effie_wolf)
     {
       id: 'homura_nocturne', madoka: true, keepShiny: true, name: 'Akemi Homura, Midnight Artillery', rarity: 'Secret', element: 'Void',
-      hp: 510, atk: 139, spd: 35, live: true, img: 'assets/homura_nocturne.jpg', shinyImg: 'assets/homura_nocturne_shiny_poster.jpg?v=3', shinyVideo: 'assets/homura_nocturne_shiny.mp4?v=3', shinyPoster: 'assets/homura_nocturne_shiny_poster.jpg?v=3',
+      hp: 510, atk: 139, spd: 35, live: true, img: 'assets/homura_nocturne.jpg', shinyImg: 'assets/homura_nocturne_shiny_poster.jpg?v=s1', shinyVideo: 'assets/homura_nocturne_shiny.mp4?v=s1', shinyPoster: 'assets/homura_nocturne_shiny_poster.jpg?v=s1',
       skill: { name: 'Midnight Barrage', kind: 'aoe', mult: 1.46, desc: 'ยิงบาซูก้าถล่มศัตรูทั้งทีมยามเที่ยงคืน 146% ATK' },
       passive: { name: 'Silent Trigger', ambush: 0.30, crit: 0.22, desc: 'ซุ่มโจมตีแรงขึ้น +30% และคริ +22%' },
       palette: ['#0b1026', '#4338ca', '#c4b5fd'], emblem: ''
     },
     {
       id: 'madoka_dawn', madoka: true, keepShiny: true, name: 'Ultimate Madoka, Wings of Dawn', rarity: 'Secret', element: 'Solar',
-      hp: 522, atk: 133, spd: 34, live: true, img: 'assets/madoka_dawn.jpg', shinyImg: 'assets/madoka_dawn_shiny_poster.jpg?v=3', shinyVideo: 'assets/madoka_dawn_shiny.mp4?v=3', shinyPoster: 'assets/madoka_dawn_shiny_poster.jpg?v=3',
+      hp: 522, atk: 133, spd: 34, live: true, img: 'assets/madoka_dawn.jpg', shinyImg: 'assets/madoka_dawn_shiny_poster.jpg?v=s1', shinyVideo: 'assets/madoka_dawn_shiny.mp4?v=s1', shinyPoster: 'assets/madoka_dawn_shiny_poster.jpg?v=s1',
       skill: { name: 'Dawn of Every Wish', kind: 'buff_team', atkBuff: 0.28, heal: 0.24, desc: 'แสงรุ่งอรุณเพิ่มพลังโจมตีทั้งทีม +28% และฟื้นฟู 24% HP' },
       passive: { name: 'Embrace of Hope', teamAtkAura: 0.18, guard: 0.16, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +18% และลดดาเมจที่ได้รับ 16%' },
       palette: ['#3b1a5a', '#f472b6', '#fff3c4'], emblem: ''
@@ -244,16 +244,16 @@ window.GameData = (() => {
     },
     {
       id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Astral', element: 'Tide',
-      hp: 538, atk: 141, spd: 35, live: true, img: 'assets/sayaka_octavia.jpg', backImg: 'assets/sayaka_octavia_back.jpg', shinyImg: 'assets/sayaka_octavia_shiny_poster.jpg?v=3', shinyVideo: 'assets/sayaka_octavia_shiny.mp4?v=3', shinyPoster: 'assets/sayaka_octavia_shiny_poster.jpg?v=3',
-      shinyBackVideo: 'assets/sayaka_octavia_shiny_back.mp4?v=2', shinyBackPoster: 'assets/sayaka_octavia_shiny_back_poster.jpg?v=2',
+      hp: 538, atk: 141, spd: 35, live: true, img: 'assets/sayaka_octavia.jpg', backImg: 'assets/sayaka_octavia_back.jpg', shinyImg: 'assets/sayaka_octavia_shiny_poster.jpg?v=s1', shinyVideo: 'assets/sayaka_octavia_shiny.mp4?v=s1', shinyPoster: 'assets/sayaka_octavia_shiny_poster.jpg?v=s1',
+      shinyBackVideo: 'assets/sayaka_octavia_shiny_back.mp4?v=s1', shinyBackPoster: 'assets/sayaka_octavia_shiny_back_poster.jpg?v=s1',
       skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.48, heal: 0.22, desc: 'ระบำดาบสีครามโจมตีหมู่ 148% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'Healing Soul Gem', guard: 0.24, drain: 0.20, desc: 'ลดดาเมจที่ได้รับ 24% และดูดเลือด 20%' },
       palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
     },
     {
       id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Astral', element: 'Flame',
-      hp: 535, atk: 148, spd: 36, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg?v=4', shinyVideo: 'assets/kyoko_rosso_shiny.mp4?v=4', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg?v=4',
-      shinyBackVideo: 'assets/kyoko_rosso_shiny_back.mp4?v=2', shinyBackPoster: 'assets/kyoko_rosso_shiny_back_poster.jpg?v=2',
+      hp: 535, atk: 148, spd: 36, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg?v=s1', shinyVideo: 'assets/kyoko_rosso_shiny.mp4?v=s1', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg?v=s1',
+      shinyBackVideo: 'assets/kyoko_rosso_shiny_back.mp4?v=s1', shinyBackPoster: 'assets/kyoko_rosso_shiny_back_poster.jpg?v=s1',
       skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.52, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 152% ATK' },
       passive: { name: 'Crimson Spear', fierceBonus: 0.26, crit: 0.27, desc: 'โจมตีตรงแรงขึ้น +26% และคริ +27%' },
       palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
