@@ -481,15 +481,82 @@
   }
 
   // Pure Collectible PSA-Style Graded Slab Card (NO HP/ATK/SPD/Power!)
-  function buildFatigueRing(fatInfo, size = 18, inline = false) {
+  // Sanity of a Madoka card: a Soul Gem whose light drains from the top as sanity falls
+  let soulGemId = 0;
+  function buildSoulGem(info, size, inline) {
+    const left = Math.max(0, Math.min(100, 100 - info.fatigue));
+    const id = 'soulgem-' + (++soulGemId);
+    const w = Math.round(size * (inline ? 0.9 : 1.4)), h = Math.round(size * (inline ? 1.35 : 2.1));
+    const shape = 'M12 4.2C16.4 4.2 19 9.4 19 14.2C19 19 16 21.6 12 21.6C8 21.6 5 19 5 14.2C5 9.4 7.6 4.2 12 4.2Z';
+    const top = 4.2 + 17.4 * (1 - left / 100);
+    return `
+      <span class="fatigue-ring soul-gem${inline ? ' inline' : ''}${info.exhausted ? ' is-exhausted' : ''}" style="width:${w}px;height:${h}px;--mind:${info.gem};--murk:${(1 - left / 100).toFixed(2)}" role="img" aria-label="ค่าสติ ${info.text}" title="ค่าสติ ${info.text} • ${info.label}">
+        <svg viewBox="3 0 18 27" width="${w}" height="${h}" aria-hidden="true">
+          <clipPath id="${id}"><rect x="4" y="${top.toFixed(2)}" width="16" height="18" /></clipPath>
+          <path class="sg-dark" d="${shape}" />
+          ${info.gem2 ? `<linearGradient id="${id}-duo"><stop offset="50%" stop-color="${info.gem}" /><stop offset="50%" stop-color="${info.gem2}" /></linearGradient>` : ''}
+          <path class="sg-light" d="${shape}" clip-path="url(#${id})"${info.gem2 ? ` style="fill:url(#${id}-duo)"` : ''} />
+          <path class="sg-murk" d="${shape}" />
+          <path class="sg-facet" d="M12 4.2L8.6 12.6L12 21.6L15.4 12.6ZM5 14L8.6 12.6H15.4L19 14" />
+          <path class="sg-shine" d="M8.4 9.6C9.3 7.6 10.4 6.6 11.6 6.3" />
+          <path class="sg-rim" d="${shape}" />
+          <path class="sg-gold" d="M12 0.8L13.6 3.6H10.4ZM7.2 22.4H16.8L15.2 25.6H8.8Z" />
+        </svg>
+      </span>
+    `;
+  }
+
+  // Energy of a Shadow Slave card: a sign for every character. Sunny's eclipse grows dim, Nephis' flame goes out from the top.
+  const FLAME = 'M18.8 5.8C19.8 11 27 14 27 21A9 9 0 0 1 9 21C9 17 11.4 14.6 13 12.4C13.6 14.8 14.6 15.8 16 16.2C15.6 12 16.4 8.6 18.8 5.8Z';
+  const FLAME_CORE = 'M18.2 17.6C18.8 20.4 21.9 21.6 21.9 25A3.9 3.9 0 0 1 14.1 25C14.1 22 17 21 18.2 17.6Z';
+  const dimming = (shape, off, on, extra = '') => () => `<path class="en-edge" d="${shape}" /><path fill="${off}" d="${shape}" /><g class="en-dim"><path fill="${on}" d="${shape}" />${extra}</g>`;
+  const drain = (id, left, top, height) => `<clipPath id="${id}"><rect x="0" width="40" y="${(top + height * (1 - left / 100)).toFixed(2)}" height="${height + 2}" /></clipPath>`;
+  // A total eclipse: the light around the black disc fades as Sunny tires
+  const eclipse = id => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="18" cy="18" r="13.4"><stop offset=".56" stop-color="#fff" /><stop offset=".68" stop-color="#d8c9ff" /><stop offset=".84" stop-color="#8b5cf6" stop-opacity=".75" /><stop offset="1" stop-color="#5b21b6" stop-opacity="0" /></radialGradient>
+    <circle class="en-edge" fill="#120d1f" cx="18" cy="18" r="12.6" /><circle fill="#120d1f" cx="18" cy="18" r="12.6" /><g class="en-dim"><circle fill="url(#${id})" cx="18" cy="18" r="13.4" /></g><circle fill="#050308" cx="18.7" cy="18.5" r="8" />`;
+  // The two of them: his shadow and her light share one disc, the ring is the energy left
+  const twoHalves = (id, left) => { const c = 2 * Math.PI * 11.6; return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#8b5cf6" /><stop offset=".7" stop-color="#fffdf5" /></linearGradient>
+    <circle class="en-edge" cx="18" cy="18" r="12.4" /><circle fill="#120d1f" cx="18" cy="18" r="12.8" /><circle fill="none" stroke="url(#${id})" stroke-width="2.4" stroke-linecap="round" cx="18" cy="18" r="11.6" transform="rotate(-90 18 18)" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - left / 100)).toFixed(2)}"${left ? '' : ' opacity="0"'} />
+    <circle fill="#0c0914" cx="18" cy="18" r="9" /><g class="en-dim"><path fill="#fff8e6" d="M18 9A9 9 0 0 1 18 27Z" /><path fill="#8b5cf6" d="M15.8 10.8A7.6 7.6 0 0 0 15.8 25.2A9.8 9.8 0 0 1 15.8 10.8Z" /><path fill="#f0b93a" d="M22.4 13.4L23.6 16.8L26.2 18L23.6 19.2L22.4 22.6L21.2 19.2L18.6 18L21.2 16.8Z" /></g>`; };
+  const flame = (id, left) => `${drain(id, left, 5.8, 24.2)}<path class="en-edge" d="${FLAME}" /><path fill="#2e2723" d="${FLAME}" /><g clip-path="url(#${id})"><g class="en-burn"><path fill="#fffaf0" d="${FLAME}" /><path fill="#ffc65c" d="${FLAME_CORE}" /></g></g>`;
+  // The seer's eye: the upper lid comes down as energy runs out, and it is shut when nothing is left
+  const eye = (id, left) => {
+    const lid = (29.5 - 25 * left / 100).toFixed(2), open = `M5.8 18Q18 ${lid} 30.2 18Q18 29.5 5.8 18Z`;
+    const lashes = left > 12 ? '' : '<path class="en-lash" d="M10.2 21.6L8.2 24.6M15 23.4L14 26.9M21 23.4L22 26.9M25.8 21.6L27.8 24.6" />';
+    return `<clipPath id="${id}"><path d="${open}" /></clipPath><path class="en-edge" d="${open}" />${lashes ? lashes.replace('en-lash', 'en-lash back') : ''}
+      <g clip-path="url(#${id})"><path fill="#e6f8ff" d="M4 4H32V32H4Z" /><circle fill="#0ea5e9" cx="18" cy="17.6" r="5.8" /><circle fill="#04121f" cx="18" cy="17.6" r="2.5" /><circle fill="#fff" cx="20.1" cy="15.4" r="1.3" /></g>
+      <path class="en-lid" d="M5.8 18Q18 ${lid} 30.2 18" />${lashes}`;
+  };
+  const ENERGY_SIGNS = {
+    sunny: eclipse,
+    nephis: flame,
+    duo: twoHalves,
+    cassie: eye,
+    effie: dimming('M8 7.4L13.8 11.6H22.2L28 7.4L28.8 17L23.4 22.2L18 29.4L12.6 22.2L7.2 17Z', '#33230f', '#fcc64a', '<path fill="#2a1505" d="M11.4 15.8L15.8 17.6L13 18.9ZM24.6 15.8L20.2 17.6L23 18.9ZM16 23.8H20L18 26.4Z" />'),
+    group: dimming('M18 5.8L28.4 9.6V17.4C28.4 23.6 24.2 28 18 30.2C11.8 28 7.6 23.6 7.6 17.4V9.6Z', '#3a1f27', '#fb7185', '<path fill="none" stroke="#fff1f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12.6 16L18 12.4L23.4 16M12.6 22L18 18.4L23.4 22" />'),
+  };
+  const ENERGY_OF = { light_shadow: 'duo', shadow_bond: 'duo', phantom_escape: 'nephis', forgotten_trio: 'group', cohort_support: 'group' };
+  const energySign = id => ENERGY_OF[id] || (ENERGY_SIGNS[id.split('_')[0]] ? id.split('_')[0] : 'group');
+
+  function buildEnergy(info, size, inline, cardId) {
+    const left = Math.max(0, Math.min(100, 100 - info.fatigue)), s = Math.round(size * (inline ? 1.35 : 1.6)), kind = energySign(cardId);
+    return `
+      <span class="fatigue-ring energy energy-${kind}${inline ? ' inline' : ''}${info.exhausted ? ' is-exhausted' : ''}" style="width:${s}px;height:${s}px;--left:${(left / 100).toFixed(2)}" role="img" aria-label="พลังงาน ${left}%" title="พลังงาน ${left}% • ${info.label}">
+        <svg viewBox="4 4 28 28" width="${s}" height="${s}" aria-hidden="true">${ENERGY_SIGNS[kind]('energy-' + (++soulGemId), left)}</svg>
+      </span>
+    `;
+  }
+  function buildFatigueRing(fatInfo, size = 18, inline = false, cardId = null) {
     if (!fatInfo) return '';
+    if (fatInfo.sanity) return buildSoulGem(fatInfo, size, inline);
+    if (cardId && BY_ID[cardId] && BY_ID[cardId].shadow) return buildEnergy(fatInfo, size, inline, cardId);
     const rem = Math.max(0, Math.min(100, 100 - fatInfo.fatigue));
     const r = 9;
     const circ = 2 * Math.PI * r;
     const offset = circ * (1 - rem / 100);
     const cls = `fatigue-ring${inline ? ' inline' : ''}${fatInfo.exhausted ? ' is-exhausted' : ''}`;
     return `
-      <span class="${cls}" style="width:${size}px;height:${size}px" title="${fatInfo.sanity ? `ค่าสติ ${fatInfo.text} • ${fatInfo.label}` : `ความเหนื่อยล้า ${fatInfo.fatigue}% • ${fatInfo.label}`}">
+      <span class="${cls}" style="width:${size}px;height:${size}px" title="ความเหนื่อยล้า ${fatInfo.fatigue}% • ${fatInfo.label}">
         <svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">
           <circle class="fr-bg" cx="12" cy="12" r="11" />
           <circle class="fr-track" cx="12" cy="12" r="${r}" />
@@ -531,7 +598,7 @@
           ${artMediaHtml}
           <div class="tcg-vignette"></div>
           <span class="tcg-corner-grade tier-${r.grade}">${r.grade}</span>
-          ${fatInfo ? buildFatigueRing(fatInfo, 18, false) : ''}
+          ${fatInfo ? buildFatigueRing(fatInfo, 18, false, cardId) : ''}
           <div class="tcg-badges">
             ${own && own.shiny ? '<span class="tcg-badge shiny">SHINY</span>' : ''}
             ${isPassive && !opts.badge ? '<span class="tcg-badge passive">PASSIVE 1x</span>' : ''}
@@ -1809,7 +1876,6 @@
         spd,
         fatigue: fatInfo.fatigue,
         fatigueLabel: fatInfo.label,
-        sanity: fatInfo.sanity ? { text: fatInfo.text, label: fatInfo.label, color: fatInfo.color } : null,
         energy: 40,
         evading: false,
         foresight: !!basePassive.foresightStart,
@@ -2109,7 +2175,6 @@
         <div class="hp-track"><div class="hp-fill" style="width:${pct}%"></div></div>
         <div class="en-track"><div class="en-fill" style="width:${enPct}%"></div></div>
         <div class="unit-nums"><span>HP ${fmt(u.hp)}/${fmt(u.maxHp)}</span><span>EN ${enPct}%</span></div>
-        ${u.sanity ? `<div class="unit-sanity" title="${u.sanity.label}" style="--mind:${u.sanity.color}">สติ ${u.sanity.text}</div>` : ''}
       `);
       allyRow.appendChild(wrap);
     });
@@ -2719,7 +2784,7 @@
           <div class="stat-row"><span>ประเภทการ์ด</span><strong>${E.isPassiveCard(cardId) ? 'การ์ดพาสซีพ (ไม่มีค่าพลัง • ใช้ได้ 1 ครั้ง)' : 'ตัวละครสายต่อสู้'}</strong></div>
           ${!E.isPassiveCard(cardId) && own ? (() => {
             const fi = E.getFatigueInfo(cardId);
-            return `<div class="stat-row"><span>${fi.sanity ? 'ค่าสติ' : 'ความเหนื่อยล้า'}</span><span style="display:inline-flex;align-items:center;gap:8px">${fi.sanity ? `<strong style="color:${fi.color}">${fi.text} • ${fi.label}</strong>` : ''}${buildFatigueRing(fi, 22, true)}</span></div>`;
+            return `<div class="stat-row" style="align-items:center"><span>${fi.sanity ? 'ค่าสติ' : card.shadow ? 'พลังงาน' : 'ความเหนื่อยล้า'}</span><span style="display:inline-flex;align-items:center;gap:10px">${buildFatigueRing(fi, 22, true, cardId)}</span></div>`;
           })() : ''}
           <div class="stat-row"><span>Passive</span><strong>${card.passive ? card.passive.name : '-'}</strong></div>
           <div class="stat-row"><span>มูลค่าขายคืน (ต่อใบ)</span><strong style="color:var(--gold)">${fmt(r.sellCoins)} เหรียญ</strong></div>

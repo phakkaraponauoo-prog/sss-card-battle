@@ -57,6 +57,13 @@ window.GameEngine = (() => {
     return Math.min(100, cur);
   }
 
+  // Soul Gem colours from the anime; witches and the rest use a colour of their own card
+  const GEMS = { madoka: '#ff6fb5', kaname: '#ff6fb5', homura: '#a25bff', akemi: '#a25bff', sayaka: '#3aa8ff', miki: '#3aa8ff', mami: '#ffc93c', kyoko: '#ff3b4e', nagisa: '#ff9ed8' };
+  function gemColor(card) {
+    if (card.id === 'madoka_homura_bond') return GEMS.homura;
+    return GEMS[card.id.split('_')[0]] || (card.palette && card.palette[1]) || '#c084fc';
+  }
+
   function getFatigueInfo(cardId) {
     if (isPassiveCard(cardId)) {
       return { fatigue: 0, label: 'การ์ดพาสซีพ (ใช้ครั้งเดียว)', mult: 1, exhausted: false, color: '#818cf8' };
@@ -64,7 +71,7 @@ window.GameEngine = (() => {
     const f = getFatigue(cardId);
     // Madoka cards lose sanity instead of getting tired: same number and same effect, shown as what is left of 100
     if (BY_ID[cardId] && BY_ID[cardId].madoka) {
-      const mind = { sanity: true, name: 'ค่าสติ', text: `${100 - f}%`, fatigue: f, exhausted: false };
+      const mind = { sanity: true, name: 'ค่าสติ', text: `${100 - f}%`, fatigue: f, exhausted: false, gem: gemColor(BY_ID[cardId]), gem2: cardId === 'madoka_homura_bond' ? GEMS.madoka : null }; // two girls share one gem: Homura left, Madoka right, as in the picture
       if (f >= 100) return { ...mind, label: 'สติแตก (ฟื้นสติก่อน)', mult: 0, exhausted: true, color: '#7f1d1d' };
       if (f >= 70) return { ...mind, label: 'ใกล้เสียสติ (-35%)', mult: 0.65, color: '#6d28d9' };
       if (f >= 40) return { ...mind, label: 'สติสั่นคลอน (-15%)', mult: 0.85, color: '#9333ea' };

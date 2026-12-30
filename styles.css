@@ -1799,10 +1799,28 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.unit-sanity {
-  margin-top: 3px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; text-align: center;
-  color: #fff; background: var(--mind);
-}
+.fatigue-ring.soul-gem { background: none; border: 0; box-shadow: none; border-radius: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
+/* Energy of the Shadow Slave cards */
+.fatigue-ring.energy { border-radius: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.energy .en-edge { fill: none; stroke: #0b0912; stroke-width: 2.6; stroke-linejoin: round; }
+.energy .en-lid, .energy .en-lash { fill: none; stroke: #7dd3fc; stroke-width: 1.9; stroke-linecap: round; }
+.energy .en-lash.back { stroke: #0b0912; stroke-width: 4; }
+.energy.is-exhausted :is(.en-lid, .en-lash:not(.back)) { stroke: #f87171; }
+.energy .en-dim { opacity: calc(0.06 + var(--left) * 0.94); }
+.energy .en-burn { transform-origin: 18px 30px; animation: energyBurn 1.9s ease-in-out infinite; }
+@keyframes energyBurn { 50% { transform: scale(0.95, 1.05); } }
+.energy.is-exhausted .en-edge { stroke: #ef4444; }
+@media (prefers-reduced-motion: reduce) { .energy .en-burn { animation: none; } }
+.soul-gem .sg-dark { fill: #1c0f26; }
+.soul-gem .sg-light { fill: var(--mind); animation: soulGem 3.6s ease-in-out infinite; }
+@keyframes soulGem { 50% { filter: brightness(1.35); } }
+.soul-gem .sg-murk { fill: #0b0512; opacity: calc(var(--murk) * 0.55); }
+.soul-gem .sg-facet { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.7; }
+@media (prefers-reduced-motion: reduce) { .soul-gem .sg-light { animation: none; } }
+.soul-gem .sg-shine { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.5; stroke-linecap: round; }
+.soul-gem .sg-rim { fill: none; stroke: #f5c451; stroke-width: 1.5; }
+.soul-gem .sg-gold { fill: #f5c451; }
+.soul-gem.is-exhausted .sg-rim { stroke: #ef4444; }
 .float-dmg {
   position: absolute;
   left: 50%;
@@ -2361,6 +2379,8 @@ html[data-theme="dark"] .ms-reward { color: #fde047; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .slab-inner { border-radius: 7px; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-corner-grade { left: 4px; top: 4px; padding: 1px 5px; font-size: 9px; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .fatigue-ring { left: 4px; top: 22px; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .soul-gem { transform: scale(0.62); transform-origin: 0 0; }
+  :is(.squad-slots, .squad-pick-item, .nm-unit) .energy { transform: scale(0.76); transform-origin: 0 0; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-badges { right: 3px; top: 3px; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-badge { padding: 1px 4px; font-size: 8px; }
   :is(.squad-slots, .squad-pick-item, .nm-unit) .tcg-bottom { padding: 3px 5px 4px; }
