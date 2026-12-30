@@ -24,7 +24,7 @@ window.GameData = (() => {
     // SSS - Ultimate
     {
       id: 'light_shadow', shadow: true, name: 'Sunny & Nephis, Light and Shadow', rarity: 'Celestial', element: 'Void',
-      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_shadow_shiny_poster.jpg?v=s1', shinyVideo: 'assets/light_shadow_shiny.mp4?v=s1', shinyPoster: 'assets/light_shadow_shiny_poster.jpg?v=s1',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/light_shadow.jpg', shinyImg: 'assets/light_depth_shiny_poster.jpg', shinyVideo: 'assets/light_depth_shiny.mp4', shinyPoster: 'assets/light_depth_shiny_poster.jpg',
       skill: { name: 'Light and Shadow', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและเงาโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Two Sides of One Fate', teamAtkAura: 0.22, guard: 0.22, crit: 0.20, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +22% ATK • ลดดาเมจที่ได้รับ 22% • คริ +20%' },
       palette: ['#09090b', '#3f3f46', '#e4e4e7'], emblem: ''
@@ -46,7 +46,7 @@ window.GameData = (() => {
     },
     {
       id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess of Fate', rarity: 'Astral', element: 'Solar',
-      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg', shinyImg: 'assets/priestess_curls_shiny_poster.jpg?v=s1', shinyVideo: 'assets/priestess_curls_shiny.mp4?v=s1', shinyPoster: 'assets/priestess_curls_shiny_poster.jpg?v=s1',
+      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg', shinyImg: 'assets/priestess_depth_shiny_poster.jpg', shinyVideo: 'assets/priestess_depth_shiny.mp4', shinyPoster: 'assets/priestess_depth_shiny_poster.jpg',
       skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.36, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 36% Max HP' },
       passive: { name: 'พยากรณ์ (Grand Prophecy)', foresightStart: true, evadeChance: 0.22, desc: 'พยากรณ์: เริ่มศึกพร้อมสถานะทำนาย FORESIGHT (หลบและสวนกลับ 100% ครั้งแรก) + โอกาสหลบหลีก 22%' },
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
@@ -188,7 +188,7 @@ window.GameData = (() => {
     // ===== MADOKA MAGICA ROSTER (Grade SSS -> B) =====
     {
       id: 'madoka_homura_bond', madoka: true, name: 'Madoka & Homura, Bond of Light and Dark', rarity: 'Celestial', element: 'Solar',
-      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/madoka_homura_sss.jpg?v=3', backImg: 'assets/madoka_homura_sss_back.jpg', shinyImg: 'assets/madoka_homura_sss_shiny_poster.jpg?v=s1', shinyVideo: 'assets/madoka_homura_sss_shiny.mp4', shinyPoster: 'assets/madoka_homura_sss_shiny_poster.jpg?v=s1',
+      hp: 580, atk: 154, spd: 37, live: true, img: 'assets/madoka_homura_sss.jpg?v=3', backImg: 'assets/madoka_homura_sss_back.jpg', shinyImg: 'assets/bond_depth_shiny_poster.jpg', shinyVideo: 'assets/bond_depth_shiny.mp4', shinyPoster: 'assets/bond_depth_shiny_poster.jpg',
       shinyBackVideo: 'assets/madoka_homura_sss_shiny_back.mp4', shinyBackPoster: 'assets/madoka_homura_sss_shiny_back_poster.jpg?v=s1',
       credit: '©Magica Quartet/Aniplex · Madoka Movie Project Rebellion',
       skill: { name: 'Light and Dark as One', kind: 'aoe', mult: 1.60, heal: 0.25, desc: 'แสงและความมืดโจมตีศัตรูทั้งทีม 160% ATK + ฟื้นฟูทั้งทีม 25% HP' },
@@ -197,7 +197,7 @@ window.GameData = (() => {
     },
     {
       id: 'madoka_goddess', madoka: true, name: 'Ultimate Madoka, Law of Cycles', rarity: 'Astral', element: 'Solar',
-      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess_front.jpg', shinyImg: 'assets/madoka_goddess_shiny.png?v=2', shinyPoster: 'assets/madoka_goddess_shiny_poster.jpg', shinyVideo: 'assets/madoka_goddess_shiny.mp4?v=s1',
+      hp: 545, atk: 144, spd: 35, live: true, img: 'assets/madoka_goddess_front.jpg', shinyImg: 'assets/cycles_depth_shiny_poster.jpg', shinyPoster: 'assets/cycles_depth_shiny_poster.jpg', shinyVideo: 'assets/cycles_depth_shiny.mp4',
       shinyBackVideo: 'assets/madoka_goddess_shiny_back.mp4', shinyBackPoster: 'assets/madoka_goddess_shiny_back_poster.jpg',
       skill: { name: 'Arrow of Infinite Hope', kind: 'aoe', mult: 1.50, heal: 0.25, desc: 'ศรแห่งความหวังนิรันดร์โจมตีศัตรูทั้งทีม 150% ATK + ฟื้นฟูทั้งทีม 25% HP' },
       passive: { name: 'Law of Cycles', teamAtkAura: 0.20, guard: 0.22, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +20% ATK และลดดาเมจที่ได้รับ 22%' },
@@ -205,7 +205,7 @@ window.GameData = (() => {
     },
     {
       id: 'homura_devil', madoka: true, name: 'Akemi Homura, Devil of Rebellion', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg?v=2', shinyImg: 'assets/homura_devil_shiny.png?v=3', shinyVideo: 'assets/homura_devil_shiny.mp4?v=3', shinyPoster: 'assets/homura_devil_shiny_poster.jpg',
+      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg?v=2', shinyImg: 'assets/devil_depth_shiny_poster.jpg', shinyVideo: 'assets/devil_depth_shiny.mp4', shinyPoster: 'assets/devil_depth_shiny_poster.jpg',
       shinyBackVideo: 'assets/homura_devil_shiny_back.mp4', shinyBackPoster: 'assets/homura_devil_shiny_back_poster.jpg',
       skill: { name: 'Labyrinth of Dark Love', kind: 'aoe', mult: 1.52, desc: 'เขาวงกตแห่งความมืดโจมตีศัตรูทั้งทีม 152% ATK + ดูดเลือด 20%' },
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
@@ -235,7 +235,7 @@ window.GameData = (() => {
     },
     {
       id: 'mami_finale', madoka: true, name: 'Tomoe Mami, Tiro Finale', rarity: 'Astral', element: 'Solar',
-      hp: 542, atk: 147, spd: 35, live: true, img: 'assets/mami_finale.jpg?v=2', backImg: 'assets/mami_finale_back.jpg', shinyImg: 'assets/mami_finale_shiny_poster.jpg', shinyVideo: 'assets/mami_finale_shiny.mp4', shinyPoster: 'assets/mami_finale_shiny_poster.jpg',
+      hp: 542, atk: 147, spd: 35, live: true, img: 'assets/mami_finale.jpg?v=2', backImg: 'assets/mami_finale_back.jpg', shinyImg: 'assets/mami_depth_shiny_poster.jpg', shinyVideo: 'assets/mami_depth_shiny.mp4', shinyPoster: 'assets/mami_depth_shiny_poster.jpg',
       shinyBackVideo: 'assets/mami_finale_shiny_back.mp4', shinyBackPoster: 'assets/mami_finale_shiny_back_poster.jpg',
       credit: '©Magica Quartet/Aniplex · Magia Record Partners',
       skill: { name: 'Tiro Finale', kind: 'aoe', mult: 1.55, desc: 'ปืนใหญ่สีทอง Tiro Finale ยิงถล่มศัตรูทั้งทีม 155% ATK' },
@@ -244,7 +244,7 @@ window.GameData = (() => {
     },
     {
       id: 'sayaka_octavia', madoka: true, name: 'Miki Sayaka, Blade of Justice', rarity: 'Astral', element: 'Tide',
-      hp: 538, atk: 141, spd: 35, live: true, img: 'assets/sayaka_octavia.jpg', backImg: 'assets/sayaka_octavia_back.jpg', shinyImg: 'assets/sayaka_octavia_shiny_poster.jpg?v=s1', shinyVideo: 'assets/sayaka_octavia_shiny.mp4?v=s1', shinyPoster: 'assets/sayaka_octavia_shiny_poster.jpg?v=s1',
+      hp: 538, atk: 141, spd: 35, live: true, img: 'assets/sayaka_octavia.jpg', backImg: 'assets/sayaka_octavia_back.jpg', shinyImg: 'assets/sayaka_depth_shiny_poster.jpg', shinyVideo: 'assets/sayaka_depth_shiny.mp4', shinyPoster: 'assets/sayaka_depth_shiny_poster.jpg',
       shinyBackVideo: 'assets/sayaka_octavia_shiny_back.mp4?v=s1', shinyBackPoster: 'assets/sayaka_octavia_shiny_back_poster.jpg?v=s1',
       skill: { name: 'Symphony of Blades', kind: 'aoe', mult: 1.48, heal: 0.22, desc: 'ระบำดาบสีครามโจมตีหมู่ 148% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'Healing Soul Gem', guard: 0.24, drain: 0.20, desc: 'ลดดาเมจที่ได้รับ 24% และดูดเลือด 20%' },
@@ -252,7 +252,7 @@ window.GameData = (() => {
     },
     {
       id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Astral', element: 'Flame',
-      hp: 535, atk: 148, spd: 36, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg?v=s1', shinyVideo: 'assets/kyoko_rosso_shiny.mp4?v=s1', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg?v=s1',
+      hp: 535, atk: 148, spd: 36, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_depth_shiny_poster.jpg', shinyVideo: 'assets/kyoko_depth_shiny.mp4', shinyPoster: 'assets/kyoko_depth_shiny_poster.jpg',
       shinyBackVideo: 'assets/kyoko_rosso_shiny_back.mp4?v=s1', shinyBackPoster: 'assets/kyoko_rosso_shiny_back_poster.jpg?v=s1',
       skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.52, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 152% ATK' },
       passive: { name: 'Crimson Spear', fierceBonus: 0.26, crit: 0.27, desc: 'โจมตีตรงแรงขึ้น +26% และคริ +27%' },
