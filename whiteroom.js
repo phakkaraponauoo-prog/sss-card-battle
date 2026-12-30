@@ -6,6 +6,7 @@ import { Showcase } from './whiteroom-showcase.js?v=4';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=4';
 import { createDuel } from './whiteroom-duel.js?v=6';
 import { createPlay } from './whiteroom-play.js?v=2';
+import { createHost } from './whiteroom-host.js?v=1';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
@@ -96,6 +97,8 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     onFish() { keys.clear(); stick.x = stick.y = 0; cardsUI.closeAll(); },
   });
 
+  const host = createHost({ root, scene, me, players, busy: () => duel.seated || play.fishing });
+
   // ---------- Text on screen ----------
   function log(text, name) {
     const line = el('div', name ? '' : 'wr-sys');
@@ -156,7 +159,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
       const p = players.get(id);
       p.name = name;
       p.nameEl.textContent = name;
-      if (!p.known) { p.known = true; log(`${name} เข้ามาในห้อง`); }
+      if (!p.known) { p.known = true; log(`${name} เข้ามาในห้อง`); host.welcome(id, name); }
       renderList();
     },
     leave(id) {
@@ -222,6 +225,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     net = new RoomNet(events, { room });
     net.setPose(me.x, me.y, me.z, me.yaw, me.pitch);
     net.connect(myName);
+    host.enter(myName);
     renderList();
     updateHint();
     canvas.focus();
@@ -299,6 +303,8 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     if (!entered) return;
     chatInput.blur();
     if (e.pointerType === 'mouse' && play.press(true)) return;
+    const locked = document.pointerLockElement === canvas;
+    if (host.tap(locked ? 0 : e.clientX / scene.width * 2 - 1, locked ? 0 : 1 - e.clientY / scene.height * 2)) return;
     const hit = cardAt(e);
     tap = hit && { hit, x: e.clientX, y: e.clientY, at: performance.now() };
     if (e.pointerType === 'mouse' && !hit) { cardsUI.closeAll(); lockPointer(); }
@@ -403,6 +409,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     showcase.update(dt);
     duel.update(performance.now(), dt);
     play.update(performance.now(), dt);
+    host.update(performance.now(), dt);
     scene.render(performance.now(), dt);
     updateTags(performance.now());
   }
@@ -416,6 +423,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     cardsUI.leave();
     duel.close();
     play.close();
+    host.close();
     const done = net ? net.close() : Promise.resolve();
     showcase.dispose();
     scene.dispose();
@@ -428,5 +436,5 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
   nameInput.value = name; // the account's name; it is changed on the account, not here
   nameInput.readOnly = true;
   raf = requestAnimationFrame(frame);
-  return { close, me, players, scene, showcase, duel, play, get net() { return net; } };
+  return { close, me, players, scene, showcase, duel, play, host, get net() { return net; } };
 }

@@ -15,7 +15,7 @@
     busy = true;
     sub.textContent = 'กำลังโหลดห้อง…';
     try {
-      const [mod] = await Promise.all([import('./whiteroom.js?v=12'), leaving]);
+      const [mod] = await Promise.all([import('./whiteroom.js?v=13'), leaving]);
       window.WhiteRoom = mod.openWhiteRoom({
         name: window.GameEngine.getState().username,
         room,
