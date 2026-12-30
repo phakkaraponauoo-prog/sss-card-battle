@@ -6,7 +6,7 @@ import { Showcase } from './whiteroom-showcase.js?v=4';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=4';
 import { createDuel } from './whiteroom-duel.js?v=6';
 import { createPlay } from './whiteroom-play.js?v=2';
-import { createHost } from './whiteroom-host.js?v=2';
+import { createHost } from './whiteroom-host.js?v=3';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
