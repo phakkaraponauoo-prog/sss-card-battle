@@ -2686,7 +2686,8 @@
     const overlay = $('inspect-overlay');
     const modal = $('inspect-modal');
     overlay.classList.remove('hidden');
-    warmShinyClip(card);
+    const showShiny = E.canShiny(cardId) || !!(own && own.shiny);
+    if (showShiny) warmShinyClip(card);
 
     modal.innerHTML = `
       <div class="tilt-stage" id="inspect-stage">
@@ -2724,7 +2725,7 @@
         </div>
         <div class="inspect-buttons">
           <button class="btn btn-sm" id="ins-flip">พลิกดูหลังการ์ด (Passive)</button>
-          ${(card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
+          ${showShiny && (card.shinyImg || card.shinyVideo) ? '<button class="btn btn-sm btn-gold" id="ins-shiny-preview">ดูภาพ Shiny</button>' : ''}
           ${own && !E.isPassiveCard(cardId) && E.getFatigue(cardId) > 0 ? `<button class="btn btn-sm btn-gold" id="ins-rest">พักฟื้นทันที (${E.REST_CARD_COST} เหรียญ)</button>` : ''}
           ${own ? `
             <button class="btn btn-sm btn-primary" id="ins-sell">

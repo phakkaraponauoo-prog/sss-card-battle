@@ -146,6 +146,12 @@ window.GameEngine = (() => {
     return entries[entries.length - 1][0];
   }
 
+  // Shiny exists only from grade S up to SSS; keepShiny marks a lower card that keeps its own Shiny
+  function canShiny(cardId) {
+    const c = BY_ID[cardId];
+    return !!c && (RARITIES[c.rarity].rank >= 5 || !!c.keepShiny);
+  }
+
   function openPack(packId, qty = 1) {
     const pack = PACKS.find(p => p.id === packId);
     if (!pack) return { ok: false, message: 'ไม่พบซองการ์ด' };
@@ -165,7 +171,7 @@ window.GameEngine = (() => {
       const pool = CARDS.filter(c => c.rarity === rarity && (!pack.only || !!c[pack.only]));
       const fallbackPool = pool.length > 0 ? pool : CARDS.filter(c => c.rarity === rarity);
       const card = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
-      const isShiny = Math.random() < shinyRate;
+      const isShiny = canShiny(card.id) && Math.random() < shinyRate;
       const prev = state.owned[card.id];
       const isNew = !prev;
       if (!prev) {
@@ -406,7 +412,7 @@ window.GameEngine = (() => {
     state.marketAuctions = pool.map((c, idx) => {
       const r = RARITIES[c.rarity];
       const baseVal = Math.max(350, Math.round(r.sellCoins * (6.5 + Math.random() * 3.5)));
-      const isShiny = Math.random() < 0.05;
+      const isShiny = canShiny(c.id) && Math.random() < 0.05;
       const price = Math.round((isShiny ? baseVal * 2.5 : baseVal) / 10) * 10;
       const remHrs = 4 + Math.floor(Math.random() * 20);
       return {
@@ -537,7 +543,7 @@ window.GameEngine = (() => {
   }
 
   return {
-    getState, save, calcStats, teamPower, openPack,
+    getState, save, calcStats, teamPower, canShiny, openPack,
     isPassiveCard, getFatigue, getFatigueInfo, addFatigue, restCard, restAllCards, REST_CARD_COST,
     levelUpCost, levelUp, fuseCard, evolveCard, sellCard,
     toggleLock, toggleDeck, autoFillDeck, recordStageClear,
