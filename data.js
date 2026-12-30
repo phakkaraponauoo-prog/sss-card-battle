@@ -32,7 +32,7 @@ window.GameData = (() => {
     // SS — Mythic (Supreme / Sovereign Tier: HP 525-560, ATK 138-148, SPD 34-36)
     {
       id: 'sunny_web', shadow: true, name: 'Sunny, Sovereign of Shadows', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign.jpg', backImg: 'assets/sunny_back.jpg',
+      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/sovereign_shiny_poster.jpg', shinyVideo: 'assets/sovereign_shiny.mp4', shinyPoster: 'assets/sovereign_shiny_poster.jpg',
       skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 20%' },
       passive: { name: 'หลบหลีกเงา (Shadow Evasion)', evadeChance: 0.30, drain: 0.20, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 30% และดูดเลือด 20% ทุกการโจมตี' },
       palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
@@ -46,7 +46,7 @@ window.GameData = (() => {
     },
     {
       id: 'cassie_priestess', shadow: true, name: 'Cassie, High Priestess of Fate', rarity: 'Astral', element: 'Solar',
-      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg',
+      hp: 525, atk: 138, spd: 35, live: true, img: 'assets/cassie_chains.jpg', shinyImg: 'assets/priestess_curls_shiny_poster.jpg', shinyVideo: 'assets/priestess_curls_shiny.mp4', shinyPoster: 'assets/priestess_curls_shiny_poster.jpg',
       skill: { name: 'Veil of Prophecy', kind: 'heal', mult: 0.36, desc: 'ม่านคำทำนายฟื้นฟูพลังชีวิตทั้งทีม 36% Max HP' },
       passive: { name: 'พยากรณ์ (Grand Prophecy)', foresightStart: true, evadeChance: 0.22, desc: 'พยากรณ์: เริ่มศึกพร้อมสถานะทำนาย FORESIGHT (หลบและสวนกลับ 100% ครั้งแรก) + โอกาสหลบหลีก 22%' },
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
