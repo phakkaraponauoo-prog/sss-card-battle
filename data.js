@@ -53,7 +53,7 @@ window.GameData = (() => {
     },
     {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Secret', element: 'Void',
-      hp: 560, atk: 142, spd: 35, live: true, img: 'assets/shadow_bond_v2.jpg', artVideo: 'assets/shadow_bond_live.mp4',
+      hp: 560, atk: 142, spd: 35, keepShiny: true, live: true, img: 'assets/shadow_bond_v2.jpg', shinyImg: 'assets/shadow_bond_v2.jpg', shinyVideo: 'assets/shadow_bond_live.mp4', shinyPoster: 'assets/shadow_bond_v2.jpg',
       skill: {
         name: 'True Name: Shadow Bond', kind: 'shadow_bond', nephisHpDrop: 0.80, sunnyAtkBuff: 0.80,
         desc: 'บัพพันธะเงา: เมื่อใช้คู่กับ Sunny ลด HP ของ Nephis 80% เพื่อเพิ่มพลังโจมตีให้ Sunny +80%'
