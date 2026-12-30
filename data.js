@@ -52,6 +52,13 @@ window.GameData = (() => {
       palette: ['#18181b', '#71717a', '#f4f4f5'], emblem: ''
     },
     {
+      id: 'nephis_web', shadow: true, name: 'Nephis, Immortal Changing Star', rarity: 'Astral', element: 'Solar',
+      hp: 548, atk: 141, spd: 34, live: true, img: 'assets/nephis_v2.png', shinyImg: 'assets/nephis_angel_shiny_poster.jpg', shinyVideo: 'assets/nephis_angel_shiny.mp4', shinyPoster: 'assets/nephis_angel_shiny_poster.jpg', shinyClearFoot: true,
+      skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.46, heal: 0.20, desc: 'เพลิงสีขาวโจมตีหมู่ 146% ATK + ฟื้นฟูทีม 20% HP' },
+      passive: { name: 'ปัดป้อง (Flame Parry)', guard: 0.30, reflect: 0.18, desc: 'ปัดป้อง: ลดดาเมจที่ได้รับ 30% และสะท้อนดาเมจกลับ 18%' },
+      palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
+    },
+    {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Secret', element: 'Void',
       hp: 560, atk: 142, spd: 35, keepShiny: true, live: true, img: 'assets/shadow_bond_v2.jpg', shinyImg: 'assets/shadow_bond_v2.jpg', shinyVideo: 'assets/shadow_bond_live.mp4?v=s1', shinyPoster: 'assets/shadow_bond_v2.jpg',
       skill: {
@@ -83,13 +90,6 @@ window.GameData = (() => {
       skill: { name: 'Abyssal Tempest', kind: 'aoe', mult: 1.42, desc: 'พายุเงาทมิฬซัดกระหน่ำศัตรูทั้งทีม 142% ATK' },
       passive: { name: 'ซุ่มโจมตี (Shadow Ambush)', ambush: 0.35, crit: 0.24, desc: 'ซุ่มโจมตี: โจมตีครั้งแรกหรือหลังหลบเงาแรงขึ้น +35% และคริ +24%' },
       palette: ['#09090b', '#18181b', '#d4d4d8'], emblem: ''
-    },
-    {
-      id: 'nephis_web', shadow: true, name: 'Nephis, Immortal Changing Star', rarity: 'Mythic', element: 'Solar',
-      hp: 485, atk: 122, spd: 32, live: true, img: 'assets/nephis_v2.png',
-      skill: { name: 'White Flame of Longing', kind: 'aoe', mult: 1.35, heal: 0.20, desc: 'เพลิงสีขาวโจมตีหมู่ 135% ATK + ฟื้นฟูทีม 20% HP' },
-      passive: { name: 'ปัดป้อง (Flame Parry)', guard: 0.30, reflect: 0.18, desc: 'ปัดป้อง: ลดดาเมจที่ได้รับ 30% และสะท้อนดาเมจกลับ 18%' },
-      palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
     },
     {
       id: 'nephis_ruin', shadow: true, name: 'Nephis, Star of Ruin', rarity: 'Mythic', element: 'Solar',
