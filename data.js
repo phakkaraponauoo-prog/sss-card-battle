@@ -61,6 +61,14 @@ window.GameData = (() => {
       passive: { name: 'Fated Bond', crit: 0.24, drain: 0.20, desc: 'คริ +24% และดูดเลือด 20%' },
       palette: ['#09090b', '#18181b', '#e4e4e7'], emblem: ''
     },
+    {
+      // The id keeps its first name: the server and players' copies already use it
+      id: 'effie_wolf', shadow: true, name: 'Kai, Nightingale', rarity: 'Astral', element: 'Gale',
+      hp: 528, atk: 142, spd: 37, live: true, img: 'assets/kai_nightingale.jpg', backImg: 'assets/kai_nightingale_back.jpg', shinyImg: 'assets/kai_nightingale_shiny_poster.jpg', shinyVideo: 'assets/kai_nightingale_shiny.mp4', shinyPoster: 'assets/kai_nightingale_shiny_poster.jpg',
+      skill: { name: 'Song of the Nightingale', kind: 'buff_team', atkBuff: 0.36, heal: 0.24, desc: 'บทเพลงไนติงเกลปลุกใจทั้งทีม เพิ่มพลังโจมตี +36% และฟื้นฟู 24% HP' },
+      passive: { name: 'ปีกแห่งสายลม (Winged Archer)', evadeChance: 0.26, crit: 0.24, desc: 'โบยบินยิงธนูจากฟากฟ้า: โอกาสหลบหลีก 26% และคริ +24%' },
+      palette: ['#0f2a2e', '#0d9488', '#fde68a'], emblem: ''
+    },
     // S — Legend (Transcendent / Saint Tier: HP 455-495, ATK 118-132, SPD 32-35)
     {
       id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Saint', rarity: 'Mythic', element: 'Void',
@@ -138,14 +146,6 @@ window.GameData = (() => {
       },
       passive: { name: 'Unbroken Trio', crit: 0.18, guard: 0.15, desc: 'คริ +18% และลดดาเมจ 15%' },
       palette: ['#18181b', '#3f3f46', '#e4e4e7'], emblem: ''
-    },
-    {
-      // Waiting for artwork: add img when a picture arrives
-      id: 'effie_wolf', shadow: true, name: 'Effie, Raised by Wolves', rarity: 'Legendary', element: 'Gale',
-      hp: 420, atk: 111, spd: 31, live: true,
-      skill: { name: 'Huntress of the Shore', kind: 'aoe', mult: 1.33, desc: 'นักล่าแห่งชายฝั่งที่ถูกลืมกวาดศัตรูทั้งทีม 133% ATK' },
-      passive: { name: 'ร่างเหล็กกล้า (Steel Body)', guard: 0.22, crit: 0.12, desc: 'ลดดาเมจที่ได้รับ 22% และคริ +12%' },
-      palette: ['#1c1917', '#78350f', '#fcd34d'], emblem: ''
     },
     {
       id: 'phantom_escape', shadow: true, name: 'Nephis, Phantom of Ash', rarity: 'Epic', element: 'Void',

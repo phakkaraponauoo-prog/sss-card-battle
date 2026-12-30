@@ -532,10 +532,10 @@
     nephis: flame,
     duo: twoHalves,
     cassie: eye,
-    effie: dimming('M8 7.4L13.8 11.6H22.2L28 7.4L28.8 17L23.4 22.2L18 29.4L12.6 22.2L7.2 17Z', '#33230f', '#fcc64a', '<path fill="#2a1505" d="M11.4 15.8L15.8 17.6L13 18.9ZM24.6 15.8L20.2 17.6L23 18.9ZM16 23.8H20L18 26.4Z" />'),
+    nightingale: dimming('M5.8 14.8L10.8 12.6C11.8 9.4 14.4 7.4 17.4 7.4C21 7.4 23.6 9.8 24.2 13L30.4 20.2L24 20.4C22.6 25 19 27.8 14.4 28L17 24C12.4 23 10 19.8 10.4 15.8Z', '#12302f', '#5eead4', '<path fill="#0f766e" d="M15.6 17.4C18.6 15.4 22 15.6 24.4 18.4C22.6 21.8 19.4 23 16.4 21.6C18 20.8 18.6 20 18.8 19C17.6 19 16.4 18.4 15.6 17.4Z" /><circle fill="#04201e" cx="15.4" cy="12.2" r="1.4" />'),
     group: dimming('M18 5.8L28.4 9.6V17.4C28.4 23.6 24.2 28 18 30.2C11.8 28 7.6 23.6 7.6 17.4V9.6Z', '#3a1f27', '#fb7185', '<path fill="none" stroke="#fff1f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12.6 16L18 12.4L23.4 16M12.6 22L18 18.4L23.4 22" />'),
   };
-  const ENERGY_OF = { light_shadow: 'duo', shadow_bond: 'duo', phantom_escape: 'nephis', forgotten_trio: 'group', cohort_support: 'group' };
+  const ENERGY_OF = { effie_wolf: 'nightingale', light_shadow: 'duo', shadow_bond: 'duo', phantom_escape: 'nephis', forgotten_trio: 'group', cohort_support: 'group' };
   const energySign = id => ENERGY_OF[id] || (ENERGY_SIGNS[id.split('_')[0]] ? id.split('_')[0] : 'group');
 
   function buildEnergy(info, size, inline, cardId) {
