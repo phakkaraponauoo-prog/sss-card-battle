@@ -629,6 +629,9 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent 48%, rgba(6,7,14,0.92) 86%, #070810 100%);
 }
+/* Shiny art whose bottom matters (flames): the shade covers only the name */
+.tcg-card.clear-foot .tcg-vignette { background: linear-gradient(180deg, transparent 80%, rgba(6,7,14,0.66) 91%, rgba(6,7,14,0.84) 100%); }
+.tcg-card.clear-foot .tcg-bottom { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,0.8); }
 .tcg-corner-grade {
   position: absolute; left: 8px; top: 8px; z-index: 4;
   padding: 3px 9px; border-radius: 6px;

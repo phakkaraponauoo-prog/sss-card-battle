@@ -39,7 +39,7 @@ window.GameData = (() => {
     },
     {
       id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
-      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png',
+      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg', shinyVideo: 'assets/nephis_fire_shiny.mp4', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg', shinyClearFoot: true,
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.50, heal: 0.22, desc: 'เพลิงสีขาวเผาผลาญศัตรูทั้งทีม 150% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'เผาตัวเอง (Self-Immolation)', selfBurn: 0.12, burnAtkBonus: 0.45, desc: 'เผาตัวเอง: เสีย HP 12% ทุกครั้งที่โจมตี เพื่อเพิ่มความแรงการโจมตี +45%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''

@@ -510,7 +510,7 @@
 
     const isShinyCard = !locked && !!(opts.isShiny || (own && own.shiny));
     const div = document.createElement('div');
-    div.className = `tcg-card grade-${r.grade}${locked ? ' locked-card' : ''}${isLive ? ' is-live' : ''}${isShinyCard ? ' is-shiny' : ''}`;
+    div.className = `tcg-card grade-${r.grade}${locked ? ' locked-card' : ''}${isLive ? ' is-live' : ''}${isShinyCard ? ' is-shiny' : ''}${isShinyCard && card.shinyClearFoot ? ' clear-foot' : ''}`;
     div.style.setProperty('--rc', r.color);
     const activeBorder = opts.packBorder || (PACKS[activePackIdx] && PACKS[activePackIdx].gradient);
     if (activeBorder) div.style.setProperty('--pack-border', activeBorder);
