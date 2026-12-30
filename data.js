@@ -39,7 +39,7 @@ window.GameData = (() => {
     },
     {
       id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
-      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg?v=s1', shinyVideo: 'assets/nephis_fire_shiny.mp4?v=s1', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg?v=s1', shinyClearFoot: true,
+      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/sovereign_depth_shiny_poster.jpg', shinyVideo: 'assets/sovereign_depth_shiny.mp4', shinyPoster: 'assets/sovereign_depth_shiny_poster.jpg', shinyClearFoot: true,
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.50, heal: 0.22, desc: 'เพลิงสีขาวเผาผลาญศัตรูทั้งทีม 150% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'เผาตัวเอง (Self-Immolation)', selfBurn: 0.12, burnAtkBonus: 0.45, desc: 'เผาตัวเอง: เสีย HP 12% ทุกครั้งที่โจมตี เพื่อเพิ่มความแรงการโจมตี +45%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
@@ -205,7 +205,7 @@ window.GameData = (() => {
     },
     {
       id: 'homura_devil', madoka: true, name: 'Akemi Homura, Devil of Rebellion', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg?v=2', shinyImg: 'assets/devil_depth_shiny_poster.jpg', shinyVideo: 'assets/devil_depth_shiny.mp4', shinyPoster: 'assets/devil_depth_shiny_poster.jpg',
+      hp: 540, atk: 148, spd: 36, live: true, img: 'assets/homura_devil.jpg?v=2', shinyImg: 'assets/devil_live_shiny_poster.jpg', shinyVideo: 'assets/devil_live_shiny.mp4', shinyPoster: 'assets/devil_live_shiny_poster.jpg',
       shinyBackVideo: 'assets/homura_devil_shiny_back.mp4', shinyBackPoster: 'assets/homura_devil_shiny_back_poster.jpg',
       skill: { name: 'Labyrinth of Dark Love', kind: 'aoe', mult: 1.52, desc: 'เขาวงกตแห่งความมืดโจมตีศัตรูทั้งทีม 152% ATK + ดูดเลือด 20%' },
       passive: { name: 'Time Stop: Rebellion', evadeChance: 0.28, drain: 0.20, crit: 0.24, desc: 'หยุดเวลาหลบหลีก 28% • คริ +24% • ดูดเลือด 20%' },
