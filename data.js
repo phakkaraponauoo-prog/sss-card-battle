@@ -32,14 +32,14 @@ window.GameData = (() => {
     // SS — Mythic (Supreme / Sovereign Tier: HP 525-560, ATK 138-148, SPD 34-36)
     {
       id: 'sunny_web', shadow: true, name: 'Sunny, Sovereign of Shadows', rarity: 'Astral', element: 'Void',
-      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/sovereign_shiny_poster.jpg', shinyVideo: 'assets/sovereign_shiny.mp4', shinyPoster: 'assets/sovereign_shiny_poster.jpg',
+      hp: 540, atk: 144, spd: 36, live: true, img: 'assets/sunny_sovereign.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/sovereign_shiny_poster.jpg?v=2', shinyVideo: 'assets/sovereign_shiny.mp4?v=2', shinyPoster: 'assets/sovereign_shiny_poster.jpg?v=2',
       skill: { name: 'Shadow Dance: Manifest', kind: 'aoe', mult: 1.48, desc: 'อัญเชิญเงาโจมตีศัตรูทั้งทีม 148% ATK + ดูดเลือด 20%' },
       passive: { name: 'หลบหลีกเงา (Shadow Evasion)', evadeChance: 0.30, drain: 0.20, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 30% และดูดเลือด 20% ทุกการโจมตี' },
       palette: ['#09090b', '#27272a', '#a1a1aa'], emblem: ''
     },
     {
       id: 'nephis_crown', shadow: true, name: 'Nephis, Sovereign of White Flame', rarity: 'Astral', element: 'Solar',
-      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg', shinyVideo: 'assets/nephis_fire_shiny.mp4', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg', shinyClearFoot: true,
+      hp: 550, atk: 146, spd: 34, live: true, img: 'assets/nephis_crown.png', shinyImg: 'assets/nephis_fire_shiny_poster.jpg?v=2', shinyVideo: 'assets/nephis_fire_shiny.mp4?v=2', shinyPoster: 'assets/nephis_fire_shiny_poster.jpg?v=2', shinyClearFoot: true,
       skill: { name: 'Sovereign of White Flame', kind: 'aoe', mult: 1.50, heal: 0.22, desc: 'เพลิงสีขาวเผาผลาญศัตรูทั้งทีม 150% ATK + ฟื้นฟูทีม 22% HP' },
       passive: { name: 'เผาตัวเอง (Self-Immolation)', selfBurn: 0.12, burnAtkBonus: 0.45, desc: 'เผาตัวเอง: เสีย HP 12% ทุกครั้งที่โจมตี เพื่อเพิ่มความแรงการโจมตี +45%' },
       palette: ['#18181b', '#e4e4e7', '#ffffff'], emblem: ''
