@@ -205,14 +205,14 @@ window.GameData = (() => {
     },
     // SECRET - between S and SS, Madoka pack only
     {
-      id: 'homura_nocturne', madoka: true, name: 'Akemi Homura, Midnight Artillery', rarity: 'Secret', element: 'Void',
+      id: 'homura_nocturne', madoka: true, keepShiny: true, name: 'Akemi Homura, Midnight Artillery', rarity: 'Secret', element: 'Void',
       hp: 510, atk: 139, spd: 35, live: true, img: 'assets/homura_nocturne.jpg', shinyImg: 'assets/homura_nocturne_shiny_poster.jpg?v=3', shinyVideo: 'assets/homura_nocturne_shiny.mp4?v=3', shinyPoster: 'assets/homura_nocturne_shiny_poster.jpg?v=3',
       skill: { name: 'Midnight Barrage', kind: 'aoe', mult: 1.46, desc: 'ยิงบาซูก้าถล่มศัตรูทั้งทีมยามเที่ยงคืน 146% ATK' },
       passive: { name: 'Silent Trigger', ambush: 0.30, crit: 0.22, desc: 'ซุ่มโจมตีแรงขึ้น +30% และคริ +22%' },
       palette: ['#0b1026', '#4338ca', '#c4b5fd'], emblem: ''
     },
     {
-      id: 'madoka_dawn', madoka: true, name: 'Ultimate Madoka, Wings of Dawn', rarity: 'Secret', element: 'Solar',
+      id: 'madoka_dawn', madoka: true, keepShiny: true, name: 'Ultimate Madoka, Wings of Dawn', rarity: 'Secret', element: 'Solar',
       hp: 522, atk: 133, spd: 34, live: true, img: 'assets/madoka_dawn.jpg', shinyImg: 'assets/madoka_dawn_shiny_poster.jpg?v=3', shinyVideo: 'assets/madoka_dawn_shiny.mp4?v=3', shinyPoster: 'assets/madoka_dawn_shiny_poster.jpg?v=3',
       skill: { name: 'Dawn of Every Wish', kind: 'buff_team', atkBuff: 0.28, heal: 0.24, desc: 'แสงรุ่งอรุณเพิ่มพลังโจมตีทั้งทีม +28% และฟื้นฟู 24% HP' },
       passive: { name: 'Embrace of Hope', teamAtkAura: 0.18, guard: 0.16, desc: 'บัพทีม: เพิ่มพลังโจมตีทั้งทีม +18% และลดดาเมจที่ได้รับ 16%' },
@@ -243,11 +243,11 @@ window.GameData = (() => {
       palette: ['#0c4a6e', '#0284c7', '#7dd3fc'], emblem: ''
     },
     {
-      id: 'kyoko_rosso', madoka: true, keepShiny: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Legendary', element: 'Flame',
-      hp: 410, atk: 114, spd: 33, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg?v=3', shinyVideo: 'assets/kyoko_rosso_shiny.mp4?v=3', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg?v=3',
+      id: 'kyoko_rosso', madoka: true, name: 'Sakura Kyoko, Rosso Fantasma', rarity: 'Astral', element: 'Flame',
+      hp: 535, atk: 148, spd: 36, live: true, img: 'assets/kyoko_rosso_garden.jpg?v=2', backImg: 'assets/kyoko_rosso_garden_back.jpg', shinyImg: 'assets/kyoko_rosso_shiny_poster.jpg?v=4', shinyVideo: 'assets/kyoko_rosso_shiny.mp4?v=4', shinyPoster: 'assets/kyoko_rosso_shiny_poster.jpg?v=4',
       shinyBackVideo: 'assets/kyoko_rosso_shiny_back.mp4?v=2', shinyBackPoster: 'assets/kyoko_rosso_shiny_back_poster.jpg?v=2',
-      skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.36, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 136% ATK' },
-      passive: { name: 'Crimson Spear', fierceBonus: 0.20, crit: 0.22, desc: 'โจมตีตรงแรงขึ้น +20% และคริ +22%' },
+      skill: { name: 'Rosso Fantasma', kind: 'aoe', mult: 1.52, desc: 'หอกโซ่แยกร่างสีแดงเพลิงโจมตีหมู่ 152% ATK' },
+      passive: { name: 'Crimson Spear', fierceBonus: 0.26, crit: 0.27, desc: 'โจมตีตรงแรงขึ้น +26% และคริ +27%' },
       palette: ['#450a0a', '#dc2626', '#fca5a5'], emblem: ''
     },
     {

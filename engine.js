@@ -146,10 +146,10 @@ window.GameEngine = (() => {
     return entries[entries.length - 1][0];
   }
 
-  // Shiny exists only from grade S up to SSS; keepShiny marks a lower card that keeps its own Shiny
+  // Shiny exists only for grades SS and SSS; keepShiny marks a lower card that keeps its own Shiny
   function canShiny(cardId) {
     const c = BY_ID[cardId];
-    return !!c && (RARITIES[c.rarity].rank >= 5 || !!c.keepShiny);
+    return !!c && (RARITIES[c.rarity].rank >= RARITIES.Astral.rank || !!c.keepShiny);
   }
 
   function openPack(packId, qty = 1) {
