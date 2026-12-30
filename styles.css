@@ -2507,3 +2507,30 @@ html[data-theme="dark"] .ms-reward { color: #fde047; }
   .td .td-top, .td .td-name { font-size: 12px; } .nm-arena.td { padding: 10px 14px 84px; } .td .nm-arena-head { margin-bottom: 4px; }
   .td-field { grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); } .td-side { gap: 3px; }
 }
+
+/* ---------- ETERNAL LOVE: duo passive that turns back time ---------- */
+.duo-banner.eternal_love {
+  background: linear-gradient(135deg, rgba(30, 20, 48, 0.97), rgba(72, 34, 74, 0.94));
+  border-color: rgba(244, 170, 214, 0.5);
+}
+.duo-banner.eternal_love .duo-tag { color: #f9a8d4; }
+.duo-banner.spent { opacity: 0.6; }
+.duo-rewind { flex-shrink: 0; min-height: 44px; background: #f9a8d4; border-color: #f9a8d4; color: #2a1238; }
+.duo-rewind:disabled { opacity: 0.45; }
+.rewind-scene {
+  position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: rgba(14, 9, 26, 0.95); color: #fbe7f3; pointer-events: none; animation: rwFade 1.7s ease both;
+}
+.rw-art { position: relative; width: min(60vw, 44vh); aspect-ratio: 2 / 3; }
+.rw-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; animation: rwPull 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rw-clock { position: absolute; left: 50%; top: 38%; width: 118%; transform: translate(-50%, -50%); fill: none; stroke: #fbd5ea; stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
+.rw-clock .rw-hour, .rw-clock .rw-min { transform-origin: 100px 100px; stroke-width: 2.6; animation: rwBack 1.5s cubic-bezier(0.5, 0, 0.3, 1) both; }
+.rw-clock .rw-hour { --turn: -120deg; }
+.rw-clock .rw-min { --turn: -1080deg; }
+.rewind-scene b { margin-top: 12px; font-size: 22px; letter-spacing: 3px; }
+.rewind-scene span { font-size: 15px; font-weight: 700; color: #f9a8d4; }
+@keyframes rwFade { 0%, 100% { opacity: 0; } 14%, 82% { opacity: 1; } }
+@keyframes rwPull { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes rwBack { from { transform: rotate(40deg); } to { transform: rotate(var(--turn)); } }
+@media (prefers-reduced-motion: reduce) { .rw-art img, .rw-clock .rw-hour, .rw-clock .rw-min { animation: none; } }
+@media (max-width: 560px) { .duo-banner { flex-wrap: wrap; } .duo-rewind { width: 100%; } }

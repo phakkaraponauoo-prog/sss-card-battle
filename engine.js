@@ -297,28 +297,37 @@ window.GameEngine = (() => {
     save();
   }
 
-  function toggleDeck(cardId) {
+  // Every pack has a team of its own, up to four cards each. state.deck holds the teams one after the other.
+  const packOf = id => (BY_ID[id] && BY_ID[id].madoka ? 'madoka' : 'shadow');
+  const teamOf = pack => state.deck.filter(id => state.owned[id] && packOf(id) === pack);
+  function changedDeck(cardId) {
     if (!state.owned[cardId]) return { ok: false, message: 'ยังไม่มีการ์ดใบนี้' };
-    const idx = state.deck.indexOf(cardId);
-    if (idx >= 0) {
-      if (state.deck.length <= 1) return { ok: false, message: 'ทีมต้องมีการ์ดอย่างน้อย 1 ใบ' };
-      state.deck.splice(idx, 1);
-    } else {
-      if (state.deck.length >= 4) return { ok: false, message: 'ทีมเต็ม 4 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
-      state.deck.push(cardId);
+    const team = teamOf(packOf(cardId));
+    if (state.deck.includes(cardId)) {
+      if (team.length <= 1) return { ok: false, message: 'ทีมต้องมีการ์ดอย่างน้อย 1 ใบ' };
+      return { ok: true, deck: state.deck.filter(id => id !== cardId) };
     }
-    save();
-    return { ok: true };
+    if (team.length >= 4) return { ok: false, message: 'ทีมเต็ม 4 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
+    return { ok: true, deck: [...state.deck, cardId] };
+  }
+  function toggleDeck(cardId) {
+    const res = changedDeck(cardId);
+    if (res.ok) { state.deck = res.deck; save(); }
+    return res;
   }
 
-  function autoFillDeck() {
-    if (state.deck.length > 0) return state.deck;
-    const ownedIds = Object.keys(state.owned).filter(id => BY_ID[id]);
-    const fighters = ownedIds.filter(id => !isPassiveCard(id)).sort((a, b) => calcStats(b).power - calcStats(a).power);
-    const passives = ownedIds.filter(id => isPassiveCard(id));
-    state.deck = [...fighters, ...passives].slice(0, 4);
-    save();
-    return state.deck;
+  // Fills an empty team with the strongest cards of its pack. Says whether anything changed.
+  function fillTeam(pack) {
+    if (teamOf(pack).length) return false;
+    const ids = Object.keys(state.owned).filter(id => BY_ID[id] && packOf(id) === pack);
+    if (!ids.length) return false;
+    const fighters = ids.filter(id => !isPassiveCard(id)).sort((a, b) => calcStats(b).power - calcStats(a).power);
+    state.deck = [...state.deck, ...[...fighters, ...ids.filter(isPassiveCard)].slice(0, 4)];
+    return true;
+  }
+  function autoFillDeck(pack) {
+    if (fillTeam(pack)) save();
+    return teamOf(pack);
   }
 
   function recordStageClear(stageId) {
@@ -561,7 +570,7 @@ window.GameEngine = (() => {
     getState, save, calcStats, teamPower, canShiny, openPack,
     isPassiveCard, getFatigue, getFatigueInfo, addFatigue, restCard, restAllCards, REST_CARD_COST,
     levelUpCost, levelUp, fuseCard, evolveCard, sellCard,
-    toggleLock, toggleDeck, autoFillDeck, recordStageClear,
+    toggleLock, toggleDeck, autoFillDeck, packOf, teamOf, changedDeck, fillTeam, recordStageClear,
     AUCTION_FEE, listCardForAuction, resolveExpiredAuctions, ensureMarketAuctions, buyMarketAuction,
     claimBonus, generateOpponents, recordArenaResult, setCustomArt,
   };

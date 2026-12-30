@@ -342,7 +342,7 @@ window.GameData = (() => {
 
   const DUO_SYNERGIES = [
     {
-      id: 'sunphis_bond',
+      id: 'sunphis_bond', pack: 'shadow',
       name: 'Shadow & Flame (พันธะเงาและเพลิง)',
       img: 'assets/duo_sunphis.png',
       req: 'ลงสนามพร้อมกัน: Sunny + Nephis',
@@ -350,6 +350,14 @@ window.GameData = (() => {
       atkBonus: 0.25,
       critBonus: 0.15,
       guardBonus: 0.15,
+    },
+    {
+      id: 'eternal_love', pack: 'madoka',
+      name: 'Eternal Love (รักนิรันดร์)',
+      img: 'assets/eternal_love.jpg',
+      req: 'ลงสนามพร้อมกัน: Madoka + Homura',
+      desc: 'ย้อนเวลา 1 ครั้งต่อศึก: เลือดของ Madoka และ Homura กลับไปเป็นเหมือน 3 ตาก่อน (ได้อย่างน้อยครึ่งหลอด) กดใช้เองได้โดยไม่เสียตา หรือทำงานเองเมื่อใครคนหนึ่งกำลังจะล้ม',
+      rewind: 3, least: 0.5, thumb: 'assets/eternal_love_thumb.jpg',
     },
   ];
 

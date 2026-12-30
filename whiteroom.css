@@ -248,3 +248,46 @@
   .wr-stick, .wr-jump { bottom: calc(66px + env(safe-area-inset-bottom)); }
   .wr-log { left: calc(150px + env(safe-area-inset-left)); bottom: 66px; }
 }
+
+
+/* Things to do between duels: pond, fish album, tower clock */
+.wr-pond { position: absolute; left: 50%; bottom: 160px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; }
+.wr-pond .wr-sit-like { min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 0; background: #00c4dc; color: #052a32; font-weight: 800; white-space: nowrap; }
+.wr-pond .wr-btn { min-height: 44px; background: #fff; }
+.wr-fish {
+  position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; width: min(400px, calc(100vw - 28px));
+  display: grid; gap: 10px; padding: 14px 16px; border: 1px solid #cfe9ee; border-radius: 16px; background: rgba(255, 255, 255, 0.96); text-align: center;
+}
+.wr-fish-line { font-size: 17px; font-weight: 800; color: #0b3a44; }
+.wr-fish-sub { font-size: 13px; line-height: 1.5; color: #3d6c77; }
+.wr-fish .wr-duel-row { display: flex; gap: 8px; justify-content: center; }
+.wr-fish .wr-btn { min-height: 44px; }
+.wr-fish .wr-enter { min-height: 46px; padding: 8px 20px; border: 0; border-radius: 10px; background: #00c4dc; color: #052a32; font-weight: 800; }
+.wr-fish .wr-hold { min-height: 58px; font-size: 16px; touch-action: none; }
+.wr-fish .wr-hold:active { background: #00a9c2; }
+.wr-fish .bite { background: #ff5a5f; color: #fff; }
+.wr-reel { position: relative; height: 34px; border-radius: 10px; background: #e6f3f6; overflow: hidden; }
+.wr-reel i { position: absolute; top: 0; bottom: 0; }
+.wr-reel .zone { background: #a5e6f2; border-radius: 8px; }
+.wr-reel .zone.on { background: #00c4dc; }
+.wr-reel .pin { width: 6px; margin-left: -3px; border-radius: 3px; background: #0b3a44; }
+.wr-fish .wr-hp { height: 10px; border-radius: 5px; background: #e6f3f6; overflow: hidden; }
+.wr-fish .wr-hp i { display: block; height: 100%; background: #22b573; }
+.wr-fish .wr-hp i.low { background: #ff5a5f; }
+.wr-catch svg { width: 170px; height: 100px; animation: wrCatch 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes wrCatch { from { transform: translateY(40px) rotate(-18deg) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.wr-book { max-height: calc(100% - 150px); }
+.wr-book h3 { font-size: 14px; }
+.wr-fishes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wr-fishcard { display: grid; gap: 2px; justify-items: center; align-content: start; padding: 8px 4px; border: 1px solid #dbeef2; border-radius: 10px; text-align: center; }
+.wr-fishcard svg { width: 76px; height: 45px; display: block; }
+.wr-fishcard b { font-size: 12px; line-height: 1.35; }
+.wr-fishcard small { font-size: 11px; line-height: 1.35; color: #45707b; }
+.wr-fishcard.unknown b { color: #6b8b93; }
+.wr-topfish { display: grid; gap: 4px; padding-left: 20px; font-size: 13px; }
+.wr-topfish li span { margin-left: 8px; color: #45707b; }
+.wr-topfish .you b { color: #0089a8; }
+.wr-climb { position: absolute; left: 50%; top: calc(60px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); border: 1px solid #ffd976; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.wr-fishing .wr-stick, .wr-fishing .wr-jump, .wr-fishing .wr-bottom, .wr-fishing .wr-greet, .wr-fishing .wr-hint, .wr-fishing .wr-log { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .wr-catch svg { animation: none; } }
+@media (max-width: 720px), (pointer: coarse) { .wr-pond { bottom: calc(260px + env(safe-area-inset-bottom)); } }

@@ -41,7 +41,7 @@ window.StageTactics = (() => {
 
   // allies come ready from ui.js. Together the enemies hold as much health as the player's team, then power scales them:
   // more in health than in attack, so a hard stage is long enough to think in.
-  function create(allies, foes, power) {
+  function create(allies, foes, power, rewind) {
     const mine = allies.map(u => ({ ...u, ...kindOf(window.GameData.BY_ID[u.id]), skillInfo: u.skill, fresh: true, entered: false }));
     const health = mine.reduce((s, u) => s + u.maxHp, 0), force = mine.reduce((s, u) => s + u.atk, 0) / mine.length, speed = mine.reduce((s, u) => s + u.spd, 0) / mine.length;
     const hpSum = foes.reduce((s, n) => s + n.hp, 0), atkMean = foes.reduce((s, n) => s + n.atk, 0) / foes.length;
@@ -50,7 +50,7 @@ window.StageTactics = (() => {
       return { uid: 'enemy_' + i, side: 'enemy', id: nm.id, name: nm.name, hp, maxHp: hp, atk: Math.max(1, Math.round(force * nm.atk / atkMean * power ** 0.65)),
         spd: Math.round(speed + (nm.spd - 33) * 0.8), ...enemyKind(nm), skillInfo: nm.skill, fresh: true, entered: false };
     });
-    const t = { sides: [mine, team].map(list => ({ team: list, cur: 0, en: 1, tired: false })), round: 1, over: false, winner: -1, ref: force * 3.2 };
+    const t = { sides: [mine, team].map(list => ({ team: list, cur: 0, en: 1, tired: false })), round: 1, over: false, winner: -1, ref: force * 3.2, rewind: rewind ? timeline(rewind) : null };
     enter(t, 0); enter(t, 1);
     return t;
   }
@@ -98,9 +98,28 @@ window.StageTactics = (() => {
     return { act: m, dmg, heal, gain, dodged, note };
   }
 
+  // ---------- Turning back time (duo passive of Madoka and Homura) ----------
+  // ids: the cards it saves; back: how many rounds their health returns; least: the share of full health they get at the very least. One charge for a battle.
+  function timeline({ ids, back, least = 0 }) { return { ids, back, least, left: 1, past: [] }; }
+  function remember(line, team) { line.past.push(Object.fromEntries(team.filter(u => line.ids.includes(u.id)).map(u => [u.uid, u.hp]))); }
+  function rewindGain(line, team) {
+    const then = line && line.left && line.past[Math.max(0, line.past.length - line.back)];
+    return then ? team.filter(u => line.ids.includes(u.id)).map(u => ({ uid: u.uid, before: u.hp, after: Math.max(then[u.uid], Math.round(u.maxHp * line.least)) })).filter(s => s.after > s.before) : [];
+  }
+  function turnBack(line, team) {
+    const saved = rewindGain(line, team);
+    if (!saved.length) return null;
+    line.left = 0;
+    for (const s of saved) team.find(u => u.uid === s.uid).hp = s.after;
+    return saved;
+  }
+
   // Plays both moves ('attack', 'defend', 'dodge', 'skill' or 'swap2' = bring in card 2) and moves the battle on
   function resolve(t, moves) {
-    const S = t.sides, act = moves.map((a, i) => {
+    const S = t.sides;
+    if (t.rewind) remember(t.rewind, S[0].team);
+    let rewound = null;
+    const act = moves.map((a, i) => {
       if (!a.startsWith('swap')) return a;
       S[i].cur = Number(a.slice(4)); enter(t, i);
       return 'swap';
@@ -113,6 +132,7 @@ window.StageTactics = (() => {
       if (r.act[1 - i] === 'attack' || SKILLS[r.act[1 - i]]?.mult) c[i].foresight = c[i].evading = false; // a prepared dodge is used up by one blow
       S[i].en = Math.max(0, Math.min(MAX_EN, S[i].en + r.gain[i]));
       S[i].tired = act[i] === 'defend' && !was[i];
+      if (i === 0 && c[i].hp <= 0 && t.rewind && t.rewind.ids.includes(c[i].id)) rewound = turnBack(t.rewind, S[0].team);
       if (c[i].hp > 0) continue;
       ko[i] = true; S[i].tired = false;
       const next = S[i].team.findIndex(u => u.hp > 0);
@@ -121,7 +141,7 @@ window.StageTactics = (() => {
     const alive = S.map(s => s.team.some(u => u.hp > 0)), left = S.map(s => s.team.reduce((n, u) => n + u.hp, 0));
     if (!alive[0] || !alive[1]) { t.over = true; t.winner = alive[0] ? 0 : 1; }
     else if (t.round >= LIMIT) { t.over = true; t.winner = left[0] > left[1] ? 0 : 1; }
-    const last = { ...r, round: t.round, ko, played, cards: c };
+    const last = { ...r, round: t.round, ko, played, cards: c, rewound };
     if (!t.over) t.round++;
     return last;
   }
@@ -167,11 +187,11 @@ window.StageTactics = (() => {
     }
     return best;
   }
-  function simulate(allies, foes, power, style) {
-    const t = create(allies, foes, power);
+  function simulate(allies, foes, power, style, rewind) {
+    const t = create(allies, foes, power, rewind);
     while (!t.over) resolve(t, [testMove(t, style), enemyMove(t)]);
     return t.winner === 0;
   }
 
-  return { MOVES, SKILLS, TRAITS, NOTES, MAX_EN, STYLES, create, resolve, enemyMove, simulate, front, bench, cost };
+  return { MOVES, SKILLS, TRAITS, NOTES, MAX_EN, STYLES, create, resolve, enemyMove, simulate, front, bench, cost, timeline, remember, rewindGain, turnBack };
 })();

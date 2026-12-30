@@ -66,27 +66,14 @@
   }
 
   async function toggleDeck(cardId) {
-    const deck = [...E.getState().deck];
-    const at = deck.indexOf(cardId);
-    if (at >= 0) {
-      if (deck.length <= 1) return { ok: false, message: 'ทีมต้องมีการ์ดอย่างน้อย 1 ใบ' };
-      deck.splice(at, 1);
-    } else {
-      if (deck.length >= 4) return { ok: false, message: 'ทีมเต็ม 4 ใบแล้ว (กดการ์ดในทีมเพื่อถอดออกก่อน)' };
-      deck.push(cardId);
-    }
-    return call('set_deck', { p_deck: deck });
+    const res = E.changedDeck(cardId);
+    return res.ok ? call('set_deck', { p_deck: res.deck }) : res;
   }
 
   // Called while drawing, so it fills the team at once and saves in the background
-  function autoFillDeck() {
-    const st = E.getState();
-    const owned = Object.keys(st.owned);
-    if (!st.deck.length && owned.length) {
-      st.deck = owned.sort((a, b) => E.calcStats(b).power - E.calcStats(a).power).slice(0, 4);
-      call('set_deck', { p_deck: st.deck });
-    }
-    return st.deck;
+  function autoFillDeck(pack) {
+    if (E.fillTeam(pack)) call('set_deck', { p_deck: E.getState().deck });
+    return E.teamOf(pack);
   }
 
   let runStartedAt = 0;
