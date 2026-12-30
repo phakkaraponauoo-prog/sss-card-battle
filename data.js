@@ -59,6 +59,13 @@ window.GameData = (() => {
       palette: ['#422006', '#ca8a04', '#fef08a'], emblem: ''
     },
     {
+      id: 'sunny_assassin', shadow: true, name: 'Sunny, Madprince', rarity: 'Astral', element: 'Void',
+      hp: 532, atk: 147, spd: 37, live: true, img: 'assets/sunny_madprince.jpg', backImg: 'assets/sunny_back.jpg', shinyImg: 'assets/saint_depth_shiny_poster.jpg', shinyVideo: 'assets/saint_depth_shiny.mp4', shinyPoster: 'assets/saint_depth_shiny_poster.jpg', shinyClearFoot: true,
+      skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.48, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 148% ATK' },
+      passive: { name: 'หลบหลีก (Phantom Step)', evadeChance: 0.25, drain: 0.16, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 25% และดูดเลือด 16%' },
+      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
+    },
+    {
       id: 'shadow_bond', shadow: true, name: 'Shadow Bond: Fated Eclipse', rarity: 'Secret', element: 'Void',
       hp: 560, atk: 142, spd: 35, keepShiny: true, live: true, img: 'assets/shadow_bond_v2.jpg', shinyImg: 'assets/shadow_bond_v2.jpg', shinyVideo: 'assets/shadow_bond_live.mp4?v=s1', shinyPoster: 'assets/shadow_bond_v2.jpg',
       skill: {
@@ -77,13 +84,6 @@ window.GameData = (() => {
       palette: ['#0f2a2e', '#0d9488', '#fde68a'], emblem: ''
     },
     // S — Legend (Transcendent / Saint Tier: HP 455-495, ATK 118-132, SPD 32-35)
-    {
-      id: 'sunny_assassin', shadow: true, name: 'Sunny, Shadow Saint', rarity: 'Mythic', element: 'Void',
-      hp: 475, atk: 128, spd: 35, live: true, img: 'assets/sunny_assassin.png', backImg: 'assets/sunny_back.jpg',
-      skill: { name: 'Shadow Step: Ambush', kind: 'aoe', mult: 1.38, desc: 'เคลื่อนเงาจู่โจมสายฟ้าแลบ โจมตีศัตรูทั้งทีม 138% ATK' },
-      passive: { name: 'หลบหลีก (Phantom Step)', evadeChance: 0.25, drain: 0.16, desc: 'หลบหลีก: มีโอกาสหลบการโจมตีพ้น 25% และดูดเลือด 16%' },
-      palette: ['#09090b', '#27272a', '#e4e4e7'], emblem: ''
-    },
     {
       id: 'sunny_storm', shadow: true, name: 'Sunny, Devil of the Storm', rarity: 'Mythic', element: 'Void',
       hp: 485, atk: 132, spd: 34, live: true, img: 'assets/sunny_storm_v2.jpg', backImg: 'assets/sunny_back.jpg',
