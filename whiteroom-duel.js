@@ -172,7 +172,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       later(450, () => {
         if (last.dmg[i]) pop(i, `-${last.dmg[i]}`, 'wr-hit', 0.14);
         else if (note || last.dodged[i]) pop(i, note || 'หลบได้!', 'wr-dodged', 0.14);
-        if (note && last.dmg[i]) pop(i, note, 'wr-dodged', 0.27);
+        if (note && last.dmg[i]) pop(i, note, 'wr-dodged', seat >= 0 && phone.matches ? -0.26 : 0.27); // on a phone the score is right above the card
       });
       if (last.heal?.[i]) later(750, () => pop(i, `+${last.heal[i]}`, 'wr-heal', 0.02));
     });
@@ -271,7 +271,12 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
     if (mode === 'ready') { const row = el('div', 'wr-duel-row'); row.append(leaveBtn('ลุกจากโต๊ะ')); box.replaceChildren(el('p', 'wr-duel-line', other?.rid ? `รอ ${other.name} เลือกการ์ด…` : 'พร้อมแล้ว รอคู่แข่งมานั่งอีกฝั่ง'), row); }
     if (mode === 'fight' || mode === 'reveal') {
       const cur = Math.min(3, state.seats[seat].cur), card = mine.team[cur], locked = busy || mode === 'reveal' || !!mine.mine;
-      const quit = leaveBtn('ยอมแพ้'); quit.classList.add('wr-quit');
+      // Two taps, because one slip of the thumb next to the moves would lose the duel
+      const quit = button('ยอมแพ้', () => {
+        if (quit.dataset.sure) { act('duel_leave', {}); return; }
+        quit.dataset.sure = '1'; quit.textContent = 'แตะอีกครั้งเพื่อยอมแพ้';
+        setTimeout(() => { delete quit.dataset.sure; quit.textContent = 'ยอมแพ้'; }, 3000);
+      }, 'wr-btn wr-quit');
       if (swapping && !locked) {
         const row = el('div', 'wr-moves');
         mine.team.forEach((c, n) => {
@@ -311,7 +316,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
 
   // Names, health and time left; also for anyone watching nearby
   function drawScore() {
-    const live = state && state.phase !== 'wait' && state.seats.every(s => s?.team?.length) && (seat >= 0 || Math.hypot(me.x, me.z) < 7);
+    const live = state && state.phase !== 'wait' && state.seats.every(s => s?.team?.length) && (seat >= 0 ? !(picking && state.phase === 'done') : Math.hypot(me.x, me.z) < 7); // choosing cards for the next duel hides the old score
     hud.hidden = !live;
     if (!live) return;
     const order = seat === 1 ? [1, 0] : [0, 1]; // the player's own side is always on the left
@@ -364,7 +369,33 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
   // The two cards in play stand side by side as seen from where the viewer is, each toward its owner's side
   const spread = { x: -0.44, z: 0.1 };
   let flip = 1, fit = 1; // fit shrinks the pair on a narrow phone screen
+  // On a phone the score and the buttons take most of the screen: the cards are sized and moved to stay in the gap between them
+  const phone = matchMedia('(max-width: 720px), (pointer: coarse), (max-height: 480px)'), gap = { top: 0, bottom: 0, at: -1e9, shift: 0 };
+  function measure(now) {
+    if (now - gap.at < 150) return;
+    gap.at = now;
+    const top = root.getBoundingClientRect().top, h = scene.height;
+    gap.top = hud.hidden || win ? 56 : hud.getBoundingClientRect().bottom - top;
+    const boxTop = box.hidden ? h : box.getBoundingClientRect().top - top;
+    gap.bottom = Math.min(boxTop, banner.hidden ? h : banner.getBoundingClientRect().top - top);
+    root.style.setProperty('--duel-h', `${Math.round(h - boxTop)}px`);
+  }
+  function frameCards(dt) {
+    const { camera, width: w, height: h } = scene;
+    if (seat < 0 || !phone.matches) { if (camera.view?.enabled) camera.clearViewOffset(); gap.shift = 0; return false; }
+    measure(performance.now());
+    const f = h / 2 / Math.tan(camera.fov * Math.PI / 360), room = Math.max(90, gap.bottom - gap.top - 14); // f: pixels per metre at 1 m
+    const wide = Math.min(1, (w / 2 - 10) * 1.04 / (0.68 * f));
+    fit = Math.min(wide, Math.max(0.28, room * 1.04 / (0.76 * f)));
+    spread.x = -0.44 * wide; spread.z = 0.1;
+    const y = h / 2 - f * Math.tan(Math.atan((1.24 - 0.06 * fit - camera.position.y) / SEAT_Z) + 0.12); // where the pair is without a shift, at the resting pitch
+    const want = Math.max(-0.45 * h, Math.min(0.45 * h, y - (gap.top + gap.bottom) / 2));
+    gap.shift += (want - gap.shift) * Math.min(1, dt * 8);
+    camera.setViewOffset(w, h, 0, gap.shift, w, h);
+    return true;
+  }
   function aim(cam, dt) {
+    if (frameCards(dt)) return;
     const { fov, aspect } = scene.camera;
     fit = seat >= 0 ? Math.min(1, Math.tan(fov * Math.PI / 360) * aspect * 1.05 / 0.7) : 1;
     if (seat >= 0) { spread.x = -0.44 * fit; spread.z = 0.1; return; }
@@ -376,7 +407,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
   function pop(i, text, cls, lift) {
     const node = el('div', `wr-pop ${cls}`, text);
     const [x, y, z] = spot(i);
-    node.at = [x, y + lift, z];
+    node.at = [x, y + lift * Math.min(1, fit * 1.4), z];
     pops.append(node);
     setTimeout(() => node.remove(), REVEAL_MS);
   }
@@ -439,6 +470,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
 
   return {
     get seated() { return seat >= 0; },
+    get home() { return seat === 1 ? Math.PI : 0; }, // the way a seated player faces
     sitDrop: SIT_DROP,
     // Keeps standing players out of the table
     block() {
@@ -459,6 +491,7 @@ export function createDuel({ root, scene, showcase, engine, me, players, getNet,
       clearTimeout(timer); clearTimeout(soon);
       if (seat >= 0) { call('duel_leave', { p_room: room }).then(() => {}); getNet()?.pokeDuel(); }
       for (const c of [...cards.flat(), ...leaving]) c?.dispose();
+      scene.camera.clearViewOffset();
       table.dispose(); glow.dispose();
     },
   };

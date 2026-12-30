@@ -4,7 +4,7 @@ import { WhiteRoomScene, EYE, clampToRoom } from './whiteroom-scene.js?v=3';
 import { RoomNet, cleanText, NAME_MAX, CHAT_MAX, EMOTES } from './whiteroom-net.js?v=5';
 import { Showcase } from './whiteroom-showcase.js?v=3';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=3';
-import { createDuel } from './whiteroom-duel.js?v=3';
+import { createDuel } from './whiteroom-duel.js?v=4';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
@@ -378,6 +378,11 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     if (entered) { if (!duel.seated) step(dt); net.setPose(me.x, me.y, me.z, me.yaw, me.pitch); }
+    if (duel.seated && document.pointerLockElement !== canvas) { // a swipe may glance around, but the view always comes back to the table
+      const home = duel.home, back = look ? 0 : 1 - Math.exp(-dt * 6);
+      me.yaw = home + Math.max(-0.5, Math.min(0.5, me.yaw - home)) * (1 - back);
+      me.pitch = -0.12 + Math.max(-0.35, Math.min(0.35, me.pitch + 0.12)) * (1 - back);
+    }
     const k = 1 - Math.exp(-dt * 30);
     me.camYaw += (me.yaw - me.camYaw) * k;
     me.camPitch += (me.pitch - me.camPitch) * k;
