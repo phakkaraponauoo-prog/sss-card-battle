@@ -449,8 +449,7 @@
 
   // Animated Shiny art: download each clip once and keep it in memory, so opening a card starts it at once
   const shinyClips = {};
-  function warmShinyClip(card) {
-    const src = card.shinyVideo || card.artVideo;
+  function warmShinyClip(card, src = card.shinyVideo) {
     if (!src || shinyClips[src]) return;
     const clip = shinyClips[src] = { url: null };
     if (card.shinyPoster) new Image().src = card.shinyPoster;
@@ -462,7 +461,7 @@
 
   function warmOwnedShinyClips() {
     const owned = E.getState().owned;
-    CARDS.forEach(c => { if (owned[c.id] && (c.artVideo || (c.shinyVideo && owned[c.id].shiny))) warmShinyClip(c); });
+    CARDS.forEach(c => { if (owned[c.id]) warmShinyClip(c, owned[c.id].shiny && c.shinyVideo ? c.shinyVideo : c.artVideo); });
   }
 
   // Only the top layer plays its clips; the ones hidden behind an open card would make it stutter

@@ -64,7 +64,7 @@ window.GameData = (() => {
     {
       // The id keeps its first name: the server and players' copies already use it
       id: 'effie_wolf', shadow: true, name: 'Kai, Nightingale', rarity: 'Secret', element: 'Gale',
-      hp: 528, atk: 142, spd: 37, live: true, img: 'assets/kai_nightingale_v2.jpg', backImg: 'assets/kai_nightingale_back.jpg',
+      hp: 528, atk: 142, spd: 37, keepShiny: true, live: true, img: 'assets/kai_nightingale_v2.jpg', backImg: 'assets/kai_nightingale_back.jpg', shinyImg: 'assets/kai_nightingale_shiny_poster.jpg?v=2', shinyVideo: 'assets/kai_nightingale_shiny.mp4?v=2', shinyPoster: 'assets/kai_nightingale_shiny_poster.jpg?v=2',
       skill: { name: 'Song of the Nightingale', kind: 'buff_team', atkBuff: 0.36, heal: 0.24, desc: 'บทเพลงไนติงเกลปลุกใจทั้งทีม เพิ่มพลังโจมตี +36% และฟื้นฟู 24% HP' },
       passive: { name: 'ปีกแห่งสายลม (Winged Archer)', evadeChance: 0.26, crit: 0.24, desc: 'โบยบินยิงธนูจากฟากฟ้า: โอกาสหลบหลีก 26% และคริ +24%' },
       palette: ['#0f2a2e', '#0d9488', '#fde68a'], emblem: ''
