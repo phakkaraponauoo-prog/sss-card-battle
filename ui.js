@@ -2856,7 +2856,7 @@
               <div class="cb-card-name" style="margin-top:6px">${card.name}</div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="cb-scroll" id="cb-scroll">
               <div class="cb-box">
                 <div class="cb-box-tag">PASSIVE ABILITY</div>
                 <div class="cb-box-title">${p.name}</div>
@@ -2873,7 +2873,7 @@
               ` : ''}
             </div>
 
-            <div class="cb-foot">กดอีกครั้งเพื่อซ่อน Passive</div>
+            <div class="cb-foot"><span class="cb-more">เลื่อนขึ้นลงเพื่ออ่านต่อ • </span>กดอีกครั้งเพื่อซ่อน</div>
           </div>
         </div>
       </div>
@@ -2943,7 +2943,27 @@
       syncShinyClips();
     }
 
+    // Long text on the back: dragging up or down over it scrolls, dragging sideways still turns the card
+    const textBox = flipInner.querySelector('#cb-scroll');
+    let reading = null;   // where a drag that began on the text started
+    let scrolling = false;
+    let scrollV = 0;
+    let scrollGlide = 0;
+    const markText = () => {
+      const rest = textBox.scrollHeight - textBox.clientHeight;
+      textBox.classList.toggle('long', rest > 2);
+      textBox.classList.toggle('more-up', rest > 2 && textBox.scrollTop > 2);
+      textBox.classList.toggle('more-down', rest > 2 && textBox.scrollTop < rest - 2);
+    };
+    textBox.addEventListener('scroll', markText, { passive: true });
+    new ResizeObserver(() => requestAnimationFrame(markText)).observe(textBox);
+    document.fonts?.ready.then(markText);
+
     stage3d.addEventListener('pointerdown', (e) => {
+      cancelAnimationFrame(scrollGlide);
+      scrolling = false;
+      reading = textBox.classList.contains('long') && isShowingBack() && textBox.contains(e.target) ? { top: textBox.scrollTop, y: e.clientY, at: performance.now() } : null;
+      scrollV = 0;
       dragging = true;
       moved = false;
       startX = e.clientX;
@@ -2960,7 +2980,18 @@
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      const far = Math.abs(dx) > 5 || Math.abs(dy) > 5;
+      if (reading && !moved && far) scrolling = Math.abs(dy) > Math.abs(dx);
+      if (far) moved = true;
+      if (reading && !moved) return; // not clear yet which way the finger is going
+      if (scrolling) {
+        const now = performance.now();
+        scrollV = scrollV * 0.6 + (reading.y - e.clientY) / Math.max(1, now - reading.at) * 0.4; // px per ms
+        reading.y = e.clientY;
+        reading.at = now;
+        textBox.scrollTop = reading.top - dy;
+        return;
+      }
       rotY = baseY + dx * 0.72;
       rotX = Math.max(-26, Math.min(26, baseX - dy * 0.30));
       applyCard3D();
@@ -2970,10 +3001,26 @@
       if (!dragging) return;
       dragging = false;
       flipInner.classList.remove('dragging');
+      if (scrolling) { // let go: the text glides to a stop
+        scrolling = false;
+        let v = performance.now() - reading.at > 80 ? 0 : scrollV;
+        let last = performance.now();
+        const glide = (now) => {
+          const dt = Math.max(0, Math.min(40, now - last));
+          last = now;
+          textBox.scrollTop += v * dt;
+          v *= Math.exp(-dt / 260);
+          if (Math.abs(v) > 0.02 && textBox.isConnected) scrollGlide = requestAnimationFrame(glide);
+        };
+        scrollGlide = requestAnimationFrame(glide);
+        return;
+      }
       if (!moved) {
         if (isShowingBack()) {
           playSfx('inspect');
           flipInner.querySelector('#card-back-inner')?.classList.toggle('show-passive');
+          textBox.scrollTop = 0;
+          markText();
         }
         return;
       }

@@ -1026,7 +1026,29 @@ html[data-theme="dark"] .pill-shards { color: #c4b5fd; }
   color: #fde047;
   border: 1px solid rgba(250, 204, 21, 0.35);
 }
+/* The text between the name and the foot scrolls when it is longer than the card */
+.cb-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+.cb-scroll > .cb-box { flex: none; }
+.cb-scroll > :first-child { margin-top: auto; }
+.cb-scroll > :last-child { margin-bottom: auto; }
+.cb-scroll.long { padding-right: 4px; }
+.cb-scroll.more-down { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.cb-scroll.more-up { -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); }
+.cb-scroll.more-up.more-down { -webkit-mask-image: linear-gradient(transparent, #000 26px calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 26px calc(100% - 26px), transparent); }
+.cb-more { display: none; }
+.cb-scroll.long + .cb-foot .cb-more { display: inline; }
 .cb-foot {
+  flex: none;
   text-align: center;
   font-size: 10px;
   font-weight: 700;
@@ -2320,7 +2342,8 @@ html[data-theme="dark"] .ms-reward { color: #fde047; }
     max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
     padding: 14px 14px 0; gap: 10px; border-radius: 20px; align-items: start; align-content: start;
   }
-  .tilt-card-wrap { width: min(150px, 24vh); margin: 0 auto; }
+  .tilt-card-wrap { width: min(150px, 24vh); margin: 0 auto; transition: width .28s ease; }
+  .tilt-card-wrap:has(.show-passive) { width: min(240px, 42vh); } /* room to read the back */
   .inspect-modal h2 { font-size: 18px !important; margin: 8px 0 2px !important; }
   .inspect-modal .stat-bars { gap: 5px; margin: 8px 0; }
   .inspect-modal .stat-row { padding: 6px 10px; font-size: 12.5px; gap: 10px; }
