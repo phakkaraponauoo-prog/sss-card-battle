@@ -6,11 +6,13 @@ import { Showcase } from './whiteroom-showcase.js?v=4';
 import { createShowcaseUI } from './whiteroom-showcase-ui.js?v=4';
 import { createDuel } from './whiteroom-duel.js?v=6';
 import { createPlay } from './whiteroom-play.js?v=2';
-import { createHost } from './whiteroom-host.js?v=3';
+import { createHosts } from './whiteroom-host.js?v=4';
 
 const SPEED = 4.2, JUMP = 5, GRAVITY = 14;
 const GREET_RANGE = 4.5;
 const EMOTE_LABEL = { wave: 'โบกมือ', bow: 'โค้ง', clap: 'ปรบมือ', dance: 'เต้น', cheer: 'เย้!' };
+// Haru's model asks for its maker to be named wherever it is used
+const CREDIT = 'ฮารุดัดแปลงจากโมเดล <a href="https://sketchfab.com/3d-models/maid-style-anime-11feebc8120f4a7fa678be8e1667f4fd" target="_blank" rel="noopener">Maid Style Anime</a> โดย neutralize (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)';
 const STATUS = {
   connecting: 'กำลังเชื่อมต่อ…', online: '', offline: 'อินเทอร์เน็ตหลุด กำลังรอเชื่อมต่อใหม่',
   unreachable: 'เชื่อมต่อห้องไม่ได้ ลองออกแล้วเข้าใหม่', full: 'ห้องเต็มทุกห้อง ลองใหม่ภายหลัง',
@@ -53,6 +55,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
       <label>ชื่อที่ผู้เล่นอื่นจะเห็น<input name="name" maxlength="${NAME_MAX}" autocomplete="off" required /></label>
       <button class="wr-enter" type="submit">เข้าห้อง</button>
       <p>ผู้เล่นเชื่อมต่อถึงกันโดยตรง คนในห้องจึงอาจเห็นที่อยู่ IP ของกันได้ ถ้าต่อตรงไม่ได้ ข้อความจะส่งผ่านเซิร์ฟเวอร์สาธารณะ อย่าแชร์ข้อมูลส่วนตัวในแชต</p>
+      <p class="wr-credit">${CREDIT}</p>
     </form>`;
   document.body.append(root);
   const $ = sel => root.querySelector(sel);
@@ -97,7 +100,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
     onFish() { keys.clear(); stick.x = stick.y = 0; cardsUI.closeAll(); },
   });
 
-  const host = createHost({ root, scene, me, players, busy: () => duel.seated || play.fishing });
+  const host = createHosts({ root, scene, me, players, busy: () => duel.seated || play.fishing });
 
   // ---------- Text on screen ----------
   function log(text, name) {
@@ -132,6 +135,7 @@ export function openWhiteRoom({ name, room, onClose } = {}) {
       row.append(el('span', '', p.name), greet, mute);
       list.append(row);
     }
+    const credit = el('p', 'wr-credit'); credit.innerHTML = CREDIT; list.append(credit);
   }
 
   // ---------- Network events ----------

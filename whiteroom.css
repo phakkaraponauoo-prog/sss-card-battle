@@ -300,3 +300,6 @@
 .wr-fishing .wr-stick, .wr-fishing .wr-jump, .wr-fishing .wr-bottom, .wr-fishing .wr-greet, .wr-fishing .wr-hint, .wr-fishing .wr-log { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .wr-catch svg { animation: none; } }
 @media (max-width: 720px), (pointer: coarse) { .wr-pond { bottom: calc(260px + env(safe-area-inset-bottom)); } }
+
+.wr-credit { font-size: 11px; line-height: 1.5; color: #4d747e; } .wr-credit a { color: #00677d; text-decoration: underline; }
+.wr-list .wr-credit { margin: 6px 0 2px; }

@@ -1,14 +1,35 @@
-// WHITE ROOM — Yuki, the little host who strolls around and welcomes players.
-// She was sculpted for this game in Blender (assets/yuki_model3.bin). Every browser runs its own Yuki: nothing about her goes over the network.
+// WHITE ROOM — Yuki and Haru, two little maids who stroll around, welcome players and chat with each other.
+// Yuki was sculpted for this game. Haru is "Maid Style Anime" by neutralize (CC BY 4.0, https://sketchfab.com/3d-models/maid-style-anime-11feebc8120f4a7fa678be8e1667f4fd),
+// recoloured, posed and simplified. Every browser runs its own pair: nothing about them goes over the network.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/+esm';
 
-const NAME = 'ยูกิ', HIP = 0.8, SPEED = 1.25, STOP = 1.7; // STOP: how far from a player she halts
+const HIP = 0.8, SPEED = 1.25, STOP = 1.7; // STOP: how far from a player she halts
 // Things she walks around: the three tables, the pond, the drinks machine
 const AVOID = [[0, 0, 2.2], [7, -6, 2.2], [7, 6, 2.2], [-7.4, -7.4, 3.1], [-11.4, 5, 1.5]];
 const SPOTS = [[-3.6, -5.2], [-8.6, 4.2], [3.4, 3.4], [3.6, -3.2], [-4, 2], [0, 7.5], [-7.5, 9], [3.5, 9.5], [9.8, 0], [0, -8], [-9.5, -1.5]];
-const TIPS = ['ตกปลาที่บ่อมุมห้องได้เหรียญด้วยนะคะ', 'หิวน้ำไหมคะ? ตู้กดน้ำฟรีทุกอย่างเลย', 'มีโต๊ะประชันการ์ด 3 ตัว ชวนเพื่อนมาสู้กันสิคะ', 'กด "โชว์การ์ด" อวดใบเก่งให้คนอื่นดูได้นะ',
-  'ปลาวาฬแห่งกฎวัฏจักรหายากมากเลยค่ะ เคยเห็นไหม?', 'ดื่มรามูเนะแล้วกระโดดได้สูงขึ้นนะคะ', 'วันนี้เปิดซองได้ใบไหนมาบ้างคะ?', 'ถ้าเหนื่อยก็เดินเล่นกับยูกิก่อนก็ได้ค่ะ'];
-const HAPPY = ['เย้! ดีใจจังที่มาคุยด้วย', 'ฮิฮิ จั๊กจี้ค่ะ', 'สู้ๆ นะคะ ยูกิเชียร์อยู่!', 'ขอให้วันนี้ได้การ์ดหายากนะคะ'];
+const PEOPLE = {
+  yuki: {
+    name: 'ยูกิ', role: 'บอทต้อนรับ', file: 'assets/yuki_model3.bin?v=1', start: [-3, 0.5], curtsy: true,
+    first: name => [`${hello()} ยินดีต้อนรับ ${name}!`, 'ยูกิเป็นคนดูแลห้องนี้ค่ะ อยากคุยก็แตะที่ตัวยูกิได้เลย'], welcome: name => `ยินดีต้อนรับ ${name}!`,
+    tips: ['ตกปลาที่บ่อมุมห้องได้เหรียญด้วยนะคะ', 'หิวน้ำไหมคะ? ตู้กดน้ำฟรีทุกอย่างเลย', 'มีโต๊ะประชันการ์ด 3 ตัว ชวนเพื่อนมาสู้กันสิคะ', 'กด "โชว์การ์ด" อวดใบเก่งให้คนอื่นดูได้นะ',
+      'ปลาวาฬแห่งกฎวัฏจักรหายากมากเลยค่ะ เคยเห็นไหม?', 'ดื่มรามูเนะแล้วกระโดดได้สูงขึ้นนะคะ', 'วันนี้เปิดซองได้ใบไหนมาบ้างคะ?', 'ถ้าเหนื่อยก็เดินเล่นกับยูกิก่อนก็ได้ค่ะ'],
+    happy: ['เย้! ดีใจจังที่มาคุยด้วย', 'ฮิฮิ จั๊กจี้ค่ะ', 'สู้ๆ นะคะ ยูกิเชียร์อยู่!', 'ขอให้วันนี้ได้การ์ดหายากนะคะ'],
+    // skin, hair, dress, cloth, ribbon, shoe, silver, fold lines: in the light, in the shade, outline
+    tints: [['#fff4ee', '#fadbd0', '#b98780'], ['#eef2f7', '#a9b5cf', '#66758f'], ['#474d64', '#282c3e', '#151824'], ['#ffffff', '#d0d5e8', '#969db6'], ['#a4e4f2', '#5aafc8', '#35788d'], ['#3d4050', '#1e202c', '#0d0e15'], ['#f4f9fb', '#a7bcc8', '#6a8290'], ['#5aafc8', '#45909f', '#45909f']],
+    ends: ['#99cce6', '#5785a8'], eyes: ['#1b2f5c', '#2f6fae', '#58b9e6', '#c4f5ff'], brow: 'rgba(126,142,164,0.9)', gaze: [1.45, 1.36], glow: '214,252,255',
+  },
+  haru: {
+    name: 'ฮารุ', role: 'ผู้ช่วยยูกิ', file: 'assets/haru_model.bin?v=1', start: [-9, 1.5], curtsy: false,
+    first: name => [`สวัสดี ${name}! ฮารุเองค่ะ ผู้ช่วยของยูกิ`, 'มีอะไรให้ช่วยก็เรียกฮารุได้เลยน้า'], welcome: name => `${name} มาแล้ว! เย้~`,
+    tips: ['ตกปลาตัวใหญ่สุดประจำวัน จะได้ขึ้นอันดับในสมุดปลาด้วยน้า', 'ฮารุชอบน้ำส้มที่สุดเลย ดื่มแล้ววิ่งเร็วขึ้นด้วย!', 'ดวลการ์ด: ป้องกันชนะต่อสู้ ต่อสู้ชนะหลบหลีก จำไว้น้า', 'ด่านไหน Pack ไหน ต้องใช้การ์ดของ Pack นั้นน้า',
+      'ใส่ Madoka กับ Homura คู่กันสิ มีพลังพิเศษด้วย!', 'ทำภารกิจเปิดซองครบ ได้เหรียญเพิ่มด้วยน้า', 'ลองกดเลข 1 ถึง 5 ทำท่าทางเล่นกันไหม?'],
+    happy: ['เอ๊ะ! ตกใจหมดเลย~', 'แฮะๆ เขินจัง', 'ไปตกปลากันไหม?', 'วันนี้โชคดีแน่นอน ฮารุรับประกัน!'],
+    tints: [['#fff3ec', '#fad3c8', '#b57f78'], ['#ffeaf0', '#f0b6ca', '#a5607c'], ['#775b92', '#44325c', '#261a38'], ['#ffffff', '#e4d6e8', '#a893b2'], ['#ffabc4', '#dc6d94', '#96385d'], ['#4b3b52', '#261c2c', '#120c16'], ['#ffe9b8', '#dcae5a', '#92692a'], ['#dc6d94', '#b04f74', '#b04f74']],
+    ends: ['#ff9db4', '#bf5c80'], eyes: ['#57204a', '#a93f7a', '#f28ba8', '#ffe4cc'], brow: 'rgba(196,128,148,0.95)', gaze: [1.2, 1.16], glow: '255,232,214',
+  },
+};
+// Small talk between the two
+const CHATS = [['ฮารุ วันนี้ปลาในบ่อเยอะไหม?', 'เยอะเลยค่ะ เมื่อกี้เห็นตัวใหญ่มาก!'], ['ฮารุ อย่าลืมเติมน้ำในตู้นะ', 'เติมแล้วค่า แอบดื่มไปขวดนึงด้วย แฮะๆ'], ['ฮารุ โต๊ะประชันเช็ดหรือยัง?', 'เรียบร้อยค่ะ วิบวับเลย!'], ['ฮารุ ชุดวันนี้น่ารักนะ', 'จริงเหรอคะ! ยูกิก็สวยที่สุดเลย~'], ['ฮารุ ถ้าได้การ์ด SSS จะทำยังไง?', 'กรี๊ดก่อนเลยค่ะ!']];
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'ดึกแล้วนะคะ' : h < 12 ? 'สวัสดีตอนเช้าค่ะ' : h < 17 ? 'สวัสดีตอนบ่ายค่ะ' : 'สวัสดีตอนเย็นค่ะ'; };
@@ -21,19 +42,17 @@ const VERTEX = `
     vec4 w = modelMatrix * vec4(p + uBend * aInfo.z, 1.0); vN = normalize(mat3(modelMatrix) * lit); w.xyz += normalize(mat3(modelMatrix) * edge) * uGrow * clamp(distance(cameraPosition, w.xyz) * 0.9, 0.4, 4.5); // the outline is as wide on screen from any distance
     vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const colour = c => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace);
-// skin, hair, dress, cloth, ribbon, shoe, silver, fold lines: in the light, in the shade, outline
-const TINTS = [['#fff4ee', '#fadbd0', '#b98780'], ['#eef2f7', '#a9b5cf', '#66758f'], ['#474d64', '#282c3e', '#151824'], ['#ffffff', '#d0d5e8', '#969db6'], ['#a4e4f2', '#5aafc8', '#35788d'], ['#3d4050', '#1e202c', '#0d0e15'], ['#f4f9fb', '#a7bcc8', '#6a8290'], ['#5aafc8', '#45909f', '#45909f']];
-function buildHost(scene) {
+function buildHost(scene, who) {
   const root = new THREE.Group(), trash = []; root.visible = false;
-  const list = k => TINTS.map(t => colour(t[k])), light = list(0), dark = list(1), line = list(2);
+  const list = k => who.tints.map(t => colour(t[k])), light = list(0), dark = list(1), line = list(2);
   const pick = 'vec3 pick(vec3 c[8], float k) { for (int i = 0; i < 8; i++) if (abs(float(i) - k) < 0.5) return c[i]; return c[0]; }';
   const brush = new THREE.TextureLoader().load('assets/yuki_paint3.jpg?v=1', () => { inked.value = 1; }), inked = { value: 0 }; brush.flipY = false; brush.anisotropy = 8; trash.push(brush); // folds, lace and strands: grey is plain, darker is shade, lighter is shine
   const paint = (bend, fore) => {
-    const fill = new THREE.ShaderMaterial({ uniforms: { uGrow: { value: 0 }, uBend: bend, uFore: fore, uA: { value: light }, uB: { value: dark }, uC: { value: line }, uMap: { value: brush }, uInk: inked }, side: THREE.DoubleSide, vertexShader: VERTEX,
-      fragmentShader: `uniform vec3 uA[8]; uniform vec3 uB[8]; uniform vec3 uC[8]; uniform sampler2D uMap; uniform float uInk; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vInfo; ${pick}
+    const fill = new THREE.ShaderMaterial({ uniforms: { uGrow: { value: 0 }, uBend: bend, uFore: fore, uA: { value: light }, uB: { value: dark }, uC: { value: line }, uTipA: { value: colour(who.ends[0]) }, uTipB: { value: colour(who.ends[1]) }, uMap: { value: brush }, uInk: inked }, side: THREE.DoubleSide, vertexShader: VERTEX,
+      fragmentShader: `uniform vec3 uA[8]; uniform vec3 uB[8]; uniform vec3 uC[8]; uniform vec3 uTipA; uniform vec3 uTipB; uniform sampler2D uMap; uniform float uInk; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vInfo; ${pick}
         void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float l = dot(n, normalize(normalize(vV) * 0.85 + vec3(0.12, 0.7, 0.2))) - (1.0 - vInfo.y) * 0.85; float hair = 1.0 - step(0.5, abs(vInfo.x - 1.0)), stroke = (texture2D(uMap, vUv).r - 0.502) * 2.0 * uInk; l += stroke * 0.35;
           vec3 a = pick(uA, vInfo.x), b = pick(uB, vInfo.x);
-          if (hair > 0.5) { a = mix(a, vec3(0.60, 0.80, 0.90), smoothstep(0.35, 1.0, vInfo.z)); b = mix(b, vec3(0.34, 0.52, 0.66), smoothstep(0.25, 1.0, vInfo.z)); }
+          if (hair > 0.5) { a = mix(a, uTipA, smoothstep(0.35, 1.0, vInfo.z)); b = mix(b, uTipB, smoothstep(0.25, 1.0, vInfo.z)); }
           vec3 c = mix(b, a, smoothstep(-0.18, 0.42, l)); c = mix(c, a, 0.25 * smoothstep(0.4, 0.9, l));
           c = mix(c, mix(pick(uC, vInfo.x), b, 0.35), clamp(-stroke, 0.0, 1.0) * 0.8); c = mix(c, vec3(1.0), clamp(stroke, 0.0, 1.0) * (vInfo.x > 1.5 && vInfo.x < 2.5 ? 0.35 : 0.85) * (0.45 + 0.55 * smoothstep(-0.1, 0.5, l)));
           c = mix(c, vec3(1.0), hair * 0.22 * smoothstep(0.78, 0.86, l) * smoothstep(0.97, 0.90, l) * (1.0 - vInfo.z));
@@ -56,7 +75,7 @@ function buildHost(scene) {
   for (const name of Object.keys(holders)) { spots[name] = name === 'body' ? body : new THREE.Group(); bends[name] = { value: new THREE.Vector3() }; folds[name] = { value: new THREE.Matrix4() }; }
   for (const [name, to] of Object.entries(holders)) if (name !== 'body') (to || spots.head).add(spots[name]);
   let gone = false;
-  fetch('assets/yuki_model3.bin?v=1').then(r => { if (!r.ok) throw new Error(`host ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(data => {
+  fetch(who.file).then(r => { if (!r.ok) throw new Error(`host ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(data => {
     if (gone) return;
     const size = new DataView(data).getInt32(0, true), parts = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size))), pivot = Object.fromEntries(parts.map(p => [p.name, p.pivot]));
     let at = 4 + size;
@@ -95,12 +114,12 @@ function buildHost(scene) {
     }
     for (const s of [-1, 1]) {
       const x = 320 + s * 130, y = 266, X = d => x + s * d; // d: away from the nose
-      g.save(); g.translate(x, y); g.scale(1.45, 1.36); g.translate(-x, -y);
+      g.save(); g.translate(x, y); g.scale(...who.gaze); g.translate(-x, -y);
       const by = y + 76, blush = g.createRadialGradient(X(12), by, 3, X(12), by, 46), deep = glad ? 0.5 : 0.3; blush.addColorStop(0, `rgba(255,118,130,${deep})`); blush.addColorStop(0.5, `rgba(255,136,145,${deep * 0.5})`); blush.addColorStop(1, 'rgba(255,130,140,0)');
       g.save(); g.translate(X(12), by); g.scale(1.25, 0.72); g.translate(-X(12), -by); g.fillStyle = blush; g.fillRect(x - 100, y + 10, 200, 130); g.restore();
       if (glad) { g.strokeStyle = 'rgba(228,100,118,0.5)'; g.lineWidth = 2.2; for (let k = -1; k < 2; k++) { g.beginPath(); g.moveTo(X(16 + k * 11), y + 69); g.lineTo(X(10 + k * 11), y + 81); g.stroke(); } }
       // Brow: thin, a little raised toward the middle
-      const lift = glad ? -7 : 0; g.fillStyle = 'rgba(126,142,164,0.9)'; g.beginPath(); g.moveTo(X(-38), y - 74 + lift); g.quadraticCurveTo(X(6), y - 92 + lift, X(54), y - 70 + lift); g.quadraticCurveTo(X(8), y - 86 + lift, X(-38), y - 70 + lift); g.fill();
+      const lift = glad ? -7 : 0; g.fillStyle = who.brow; g.beginPath(); g.moveTo(X(-38), y - 74 + lift); g.quadraticCurveTo(X(6), y - 92 + lift, X(54), y - 70 + lift); g.quadraticCurveTo(X(8), y - 86 + lift, X(-38), y - 70 + lift); g.fill();
       if (mood === 'happy' || open < 0.12) {
         const up = mood === 'happy' ? -1 : 0.55; g.fillStyle = dark; g.beginPath(); g.moveTo(X(-46), y + 20); g.quadraticCurveTo(X(4), y + 20 + up * 50, X(58), y + 15); g.quadraticCurveTo(X(4), y + 20 + up * 50 - 13, X(-46), y + 20); g.fill();
         g.strokeStyle = dark; g.lineWidth = 3; for (const [a, b] of [[52, 8], [44, 4]]) { g.beginPath(); g.moveTo(X(a), y + 16 - (up < 0 ? 4 : -3)); g.lineTo(X(a + 13), y + 16 + (up < 0 ? b : b + 1)); g.stroke(); }
@@ -110,14 +129,14 @@ function buildHost(scene) {
       const eye = () => { g.beginPath(); g.moveTo(X(-47), T(12)); g.bezierCurveTo(X(-38), T(-22), X(-16), T(-41), X(10), T(-42)); g.bezierCurveTo(X(36), T(-41), X(52), T(-20), X(57), T(9)); g.bezierCurveTo(X(49), y + 38, X(26), y + 46, X(6), y + 46); g.bezierCurveTo(X(-20), y + 46, X(-40), y + 36, X(-47), T(12)); g.closePath(); };
       eye(); g.fillStyle = '#fbfcff'; g.fill(); g.save(); eye(); g.clip();
       const cx = X(4) + gx, cy = y - 1 + gy, love = mood === 'love', iris = g.createLinearGradient(0, cy - 48, 0, cy + 48);
-      (love ? [[0, '#8f2f5e'], [0.45, '#e0608c'], [0.8, '#ffa9c4'], [1, '#ffdbe6']] : [[0, '#1b2f5c'], [0.38, '#2f6fae'], [0.7, '#58b9e6'], [1, '#c4f5ff']]).forEach(([t, c]) => iris.addColorStop(t, c));
+      (love ? [[0, '#8f2f5e'], [0.45, '#e0608c'], [0.8, '#ffa9c4'], [1, '#ffdbe6']] : [[0, who.eyes[0]], [0.38, who.eyes[1]], [0.7, who.eyes[2]], [1, who.eyes[3]]]).forEach(([t, c]) => iris.addColorStop(t, c));
       g.fillStyle = iris; g.beginPath(); g.ellipse(cx, cy, 38, 49, 0, 0, 7); g.fill();
-      const pool = g.createRadialGradient(cx, cy + 30, 2, cx, cy + 26, 34); pool.addColorStop(0, love ? 'rgba(255,240,246,0.95)' : 'rgba(214,252,255,0.95)'); pool.addColorStop(1, 'rgba(214,252,255,0)'); g.fillStyle = pool; g.beginPath(); g.ellipse(cx, cy + 25, 29, 21, 0, 0, 7); g.fill();
+      const pool = g.createRadialGradient(cx, cy + 30, 2, cx, cy + 26, 34); pool.addColorStop(0, love ? 'rgba(255,240,246,0.95)' : `rgba(${who.glow},0.95)`); pool.addColorStop(1, `rgba(${who.glow},0)`); g.fillStyle = pool; g.beginPath(); g.ellipse(cx, cy + 25, 29, 21, 0, 0, 7); g.fill();
       if (!love) {
         g.strokeStyle = 'rgba(20,52,104,0.35)'; g.lineWidth = 1.6; for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 17, cy + Math.sin(a) * 23); g.lineTo(cx + Math.cos(a) * (27 + k % 3 * 3), cy + Math.sin(a) * (36 + k % 3 * 3)); g.stroke(); }
         const pupil = g.createRadialGradient(cx, cy - 2, 3, cx, cy - 2, 22); pupil.addColorStop(0, '#0c1838'); pupil.addColorStop(0.62, '#132450'); pupil.addColorStop(1, 'rgba(19,36,80,0)'); g.fillStyle = pupil; g.beginPath(); g.ellipse(cx, cy - 2, 18, 24, 0, 0, 7); g.fill();
       } else { g.fillStyle = '#fff4f8'; g.beginPath(); g.moveTo(cx, cy + 25); g.bezierCurveTo(cx - 40, cy, cx - 22, cy - 30, cx, cy - 10); g.bezierCurveTo(cx + 22, cy - 30, cx + 40, cy, cx, cy + 25); g.fill(); }
-      g.strokeStyle = love ? '#8f2f5e' : '#1a2c58'; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy, 37, 48, 0, 0, 7); g.stroke();
+      g.strokeStyle = love ? '#8f2f5e' : who.eyes[0]; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy, 37, 48, 0, 0, 7); g.stroke();
       const lid = g.createLinearGradient(0, T(-46), 0, T(-46) + 46); lid.addColorStop(0, 'rgba(72,74,122,0.72)'); lid.addColorStop(0.55, 'rgba(90,96,150,0.26)'); lid.addColorStop(1, 'rgba(90,96,150,0)'); g.fillStyle = lid; g.fillRect(x - 70, y - 60, 140, 110);
       g.fillStyle = '#fff'; if (love) { g.beginPath(); g.ellipse(cx - 21, cy - 25, 6, 7, 0, 0, 7); g.fill(); }
       else { g.beginPath(); g.ellipse(cx - 14, cy - 17, 11.5, 14, -0.35, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx + 17, cy + 17, 5.5, 7, 0.3, 0, 7); g.fill(); g.fillStyle = 'rgba(222,206,255,0.6)'; g.beginPath(); g.ellipse(cx + 15, cy - 19, 7, 10, 0.4, 0, 7); g.fill(); }
@@ -147,21 +166,22 @@ function buildHost(scene) {
 }
 
 // me: the player's own pose. busy(): the player is in a duel or fishing. players: id -> { name, known, holo }.
-export function createHost({ root, scene, me, players, busy }) {
-  const doll = buildHost(scene), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// pal(): the other maid
+function createHost({ root, scene, me, players, busy, who, pal, far }) {
+  const doll = buildHost(scene, who), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tag = document.createElement('div'); tag.className = 'wr-tag wr-host'; tag.hidden = true;
   const bubble = document.createElement('div'); bubble.className = 'wr-bubble'; bubble.hidden = true; bubble.setAttribute('role', 'status');
-  const label = document.createElement('div'); label.className = 'wr-name'; label.textContent = `${NAME} • บอทต้อนรับ`;
+  const label = document.createElement('div'); label.className = 'wr-name'; label.textContent = `${who.name} • ${who.role}`;
   tag.append(bubble, label); root.querySelector('.wr-tags').append(tag);
 
-  const at = { x: -3, z: 0.5, yaw: 0, stride: 0, phase: 0 };
+  const at = { x: who.start[0], z: who.start[1], yaw: 0, stride: 0, phase: 0 };
   const queue = []; // people still to be welcomed: { id, lines }
-  let goal = null, guest = null, lines = [], sayUntil = 0, waveUntil = 0, bowUntil = 0, happyUntil = 0, restUntil = 0, chatAt = 0, blinkAt = 0, awake = false, tip = 0, slow = 0, cheer = 0, sweet = false;
+  let goal = null, guest = null, lines = [], sayUntil = 0, waveUntil = 0, bowUntil = 0, happyUntil = 0, restUntil = 0, chatAt = 0, blinkAt = 0, awake = false, tip = 0, slow = 0, cheer = 0, sweet = false, later = null;
 
-  const spotOf = id => { if (id === 'me') return me; const p = players.get(id); return p?.holo.group.visible ? p.holo.group.position : null; };
+  const spotOf = id => { if (id === 'me') return me; if (id === 'pal') return pal()?.at; const p = players.get(id); return p?.holo.group.visible ? p.holo.group.position : null; };
   function say(text, now, wave) {
     bubble.textContent = text; bubble.hidden = false; sayUntil = now + 2600 + text.length * 55;
-    if (wave) { bowUntil = now + 1900; waveUntil = now + 4400; } // a curtsy, then a wave
+    if (wave) { bowUntil = who.curtsy ? now + 1900 : 0; waveUntil = now + (who.curtsy ? 4400 : 2400); } // Yuki curtsies before she waves
   }
   function wander(now) { guest = null; goal = pickOne(SPOTS); restUntil = now + 1500 + Math.random() * 3500; }
 
@@ -169,7 +189,7 @@ export function createHost({ root, scene, me, players, busy }) {
     let dx = tx - at.x, dz = tz - at.z; const far = Math.hypot(dx, dz);
     if (far <= halt) return true;
     dx /= far; dz /= far;
-    for (const [x, z, r] of guest === 'me' ? AVOID : [...AVOID, [me.x, me.z, 1]]) { // go around whatever is in the way
+    for (const [x, z, r] of [...AVOID, ...(guest === 'me' ? [] : [[me.x, me.z, 1]]), ...(guest === 'pal' || !pal() ? [] : [[pal().at.x, pal().at.z, 0.95]])]) { // go around whatever is in the way
       const cx = x - at.x, cz = z - at.z, d = Math.hypot(cx, cz) || 1;
       if (d > r + 0.6 || d > far + r || dx * cx + dz * cz <= 0) continue;
       const side = dx * cz - dz * cx > 0 ? 1 : -1, push = d < r ? 0.5 : 0; // along the edge, and a little outwards when too close
@@ -184,20 +204,21 @@ export function createHost({ root, scene, me, players, busy }) {
 
   function think(now, dt) {
     let walking = false;
+    if (later && now > later.when) { queue.push(later.item); later = null; }
     if (!guest && queue.length && now > sayUntil) { const next = queue.shift(); if (spotOf(next.id)) { guest = next.id; lines = next.lines; slow = now + 14000; } }
-    const who = guest && spotOf(guest);
-    if (guest && (!who || (guest === 'me' && busy()))) { lines = []; wander(now); }
-    else if (who) {
-      const close = Math.hypot(who.x - at.x, who.z - at.z) <= STOP + 0.15 || now > slow; // someone who keeps running away is greeted from afar
-      if (!close) walking = !steer(who.x, who.z, dt, STOP);
+    const them = guest && spotOf(guest);
+    if (guest && (!them || (guest === 'me' && busy()))) { lines = []; wander(now); }
+    else if (them) {
+      const close = Math.hypot(them.x - at.x, them.z - at.z) <= STOP + 0.15 || now > slow; // someone who keeps running away is greeted from afar
+      if (!close) walking = !steer(them.x, them.z, dt, STOP);
       else {
-        at.yaw += turnTo(at.yaw, Math.atan2(who.x - at.x, who.z - at.z)) * Math.min(1, dt * 7); slow = Math.min(slow, now);
-        if (now > sayUntil) { if (lines.length) say(lines.shift(), now, !waveUntil || now > waveUntil + 4000); else { chatAt = now; wander(now); } }
+        at.yaw += turnTo(at.yaw, Math.atan2(them.x - at.x, them.z - at.z)) * Math.min(1, dt * 7); slow = Math.min(slow, now);
+        if (now > sayUntil) { if (lines.length) say(lines.shift(), now, guest !== 'pal' && (!waveUntil || now > waveUntil + 4000)); else { chatAt = now; wander(now); } }
       }
     } else if (now > restUntil) {
       if (!goal || steer(goal[0], goal[1], dt, 0.5)) wander(now); else walking = true;
       // A player passing by gets a wave and a hint, but not too often
-      if (!busy() && now - chatAt > 40000 && Math.hypot(me.x - at.x, me.z - at.z) < 3) { guest = 'me'; slow = now + 6000; lines = [TIPS[tip++ % TIPS.length]]; }
+      if (!busy() && now - chatAt > 40000 && Math.hypot(me.x - at.x, me.z - at.z) < 3) { guest = 'me'; slow = now + 6000; lines = [who.tips[tip++ % who.tips.length]]; }
     }
     at.stride += ((walking ? 1 : 0) - at.stride) * Math.min(1, dt * 7);
     if (walking && at.stride < 0.2) at.stride = 0.2;
@@ -264,11 +285,12 @@ export function createHost({ root, scene, me, players, busy }) {
   function place(now) {
     if (!bubble.hidden && now > sayUntil) bubble.hidden = true;
     const d = Math.hypot(scene.camera.position.x - at.x, scene.camera.position.z - at.z);
-    if (doll.outlined !== d < 7) { doll.outlined = d < 7; doll.inks.forEach(m => { m.visible = d < 7; }); } // outlines cost as much as she does and cannot be seen from afar
+    if (doll.outlined !== d < far) { doll.outlined = d < far; doll.inks.forEach(m => { m.visible = d < far; }); } // outlines cost as much as she does and cannot be seen from afar
     point.set(at.x, 1.68, at.z).project(scene.camera);
     tag.hidden = !awake || !doll.ready || point.z > 1 || d > 13 || busy();
     if (tag.hidden) return;
-    tag.style.transform = `translate(${((point.x + 1) / 2 * scene.width).toFixed(1)}px, ${((1 - point.y) / 2 * scene.height).toFixed(1)}px) translate(-50%, -100%) scale(${Math.max(0.72, Math.min(1.05, 4 / d)).toFixed(3)})`;
+    let x = (point.x + 1) / 2 * scene.width; if (!bubble.hidden && x > 0 && x < scene.width) { const half = Math.min(scene.width / 2, tag.offsetWidth / 2 + 8); x = Math.max(half, Math.min(scene.width - half, x)); } // words stay on the screen
+    tag.style.transform = `translate(${x.toFixed(1)}px, ${((1 - point.y) / 2 * scene.height).toFixed(1)}px) translate(-50%, -100%) scale(${Math.max(0.72, Math.min(1.05, 4 / d)).toFixed(3)})`;
     tag.style.zIndex = String(1000 - Math.round(d * 10));
   }
 
@@ -276,11 +298,16 @@ export function createHost({ root, scene, me, players, busy }) {
     at, doll,
     get state() { return { guest, goal, saying: bubble.hidden ? '' : bubble.textContent, queue: queue.length }; },
     // The player has just walked in
-    enter(name) {
-      awake = true; chatAt = performance.now();
-      queue.unshift({ id: 'me', lines: [`${hello()} ยินดีต้อนรับ ${name}!`, `${NAME}เป็นคนดูแลห้องนี้ค่ะ อยากคุยก็แตะที่ตัว${NAME}ได้เลย`, TIPS[tip++]] });
+    enter(name, wait = 0) {
+      awake = true; chatAt = performance.now(); const item = { id: 'me', lines: [...who.first(name), ...(wait ? [] : [who.tips[tip++]])] };
+      if (wait) later = { when: chatAt + wait, item }; else queue.unshift(item);
     },
-    welcome(id, name) { if (awake && queue.length < 4) queue.push({ id, lines: [`ยินดีต้อนรับ ${name}!`] }); },
+    get free() { return awake && doll.ready && !guest && !queue.length && !later; },
+    // A word with the other maid. text null: only wait and look at her
+    meet(text) { const now = performance.now(); if (text) { guest = 'pal'; lines = [text]; slow = now + 15000; } else { restUntil = now + 11000; } },
+    get meeting() { return guest === 'pal'; },
+    distance: () => Math.hypot(scene.camera.position.x - at.x, scene.camera.position.z - at.z),
+    welcome(id, name) { if (awake && queue.length < 4) queue.push({ id, lines: [who.welcome(name)] }); },
     // Tapping her: true when she was hit
     tap(x, y) {
       if (!awake || !doll.ready || busy()) return false;
@@ -289,10 +316,31 @@ export function createHost({ root, scene, me, players, busy }) {
       const px = point.x, top = point.set(at.x, 1.55, at.z).project(scene.camera).y;
       if (y < low || y > top || Math.abs(x - px) * scene.width / scene.height > (top - low) * 0.2) return false;
       const now = performance.now(); guest = 'me'; lines = []; slow = now; happyUntil = now + 1700; sweet = !sweet; chatAt = now;
-      say(Math.random() < 0.5 ? pickOne(HAPPY) : TIPS[tip++ % TIPS.length], now, false);
+      say(Math.random() < 0.5 ? pickOne(who.happy) : who.tips[tip++ % who.tips.length], now, false);
       return true;
     },
     update(now, dt) { if (awake && doll.ready) think(now, dt); at.phase += dt * 6.4 * at.stride; pose(now, dt); place(now); },
     close() { tag.remove(); doll.dispose(); },
+  };
+}
+
+// The two of them, used by the room as if they were one
+export function createHosts(options) {
+  const far = matchMedia('(pointer: coarse)').matches ? 4.5 : 7, both = [];
+  both.push(createHost({ ...options, far, who: PEOPLE.yuki, pal: () => both[1] }), createHost({ ...options, far, who: PEOPLE.haru, pal: () => both[0] }));
+  const [yuki, haru] = both;
+  let turn = 0, chatAt = 0, chat = null, next = 0;
+  function gossip(now) {
+    if (!chatAt) chatAt = now + 45000;
+    if (chat && !chat.answered && !yuki.meeting) { chat.answered = true; if (haru.free) haru.meet(chat.lines[1]); chat = null; chatAt = now + 60000 + Math.random() * 60000; }
+    if (!chat && now > chatAt) { if (yuki.free && haru.free && !options.busy()) { chat = { lines: CHATS[next++ % CHATS.length] }; haru.meet(null); yuki.meet(chat.lines[0]); } else chatAt = now + 5000; }
+  }
+  return {
+    both,
+    enter(name) { yuki.enter(name); haru.enter(name, 11000); }, // Haru comes along once Yuki has said hello
+    welcome(id, name) { both[turn++ % 2].welcome(id, name); },
+    tap(x, y) { return [...both].sort((a, b) => a.distance() - b.distance()).some(h => h.tap(x, y)); },
+    update(now, dt) { gossip(now); both.forEach(h => h.update(now, dt)); },
+    close() { both.forEach(h => h.close()); },
   };
 }
